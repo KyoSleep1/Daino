@@ -1,0 +1,35 @@
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDEs
+.idea/
+.vscode/
+*.iml
+
+# Local environment
+.env
+.env.*
+!.env.example
+
+# Java / Maven
+backend/target/
+backend/.mvn/wrapper/maven-wrapper.jar
+*.class
+*.log
+
+# Frontend tooling, if added later
+frontend/node_modules/
+frontend/dist/
+frontend/build/
+
+# Runtime data and generated backups
+database/backups/*.sql
+database/backups/*.dump
+database/backups/*.gz
+!database/backups/.gitkeep
+
+# Temporary files
+tmp/
+*.tmp
+*.swp

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Daino | Estado tecnico</title>
+    <link rel="stylesheet" href="./css/styles.css">
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="header-band">
+        <div>
+          <p class="eyebrow">Daino</p>
+          <h1>Estado tecnico del prototipo</h1>
+          <p class="summary">Verificacion rapida del monolito: frontend, backend Spring Boot y conexion MySQL.</p>
+        </div>
+        <button id="refresh-status" type="button">Actualizar</button>
+      </section>
+
+      <section class="status-grid" aria-label="Estado del sistema">
+        <article class="status-card" id="frontend-card">
+          <span class="status-dot ok"></span>
+          <div>
+            <h2>Frontend</h2>
+            <p>HTML, CSS y JavaScript cargados correctamente.</p>
+          </div>
+        </article>
+
+        <article class="status-card" id="backend-card">
+          <span class="status-dot pending"></span>
+          <div>
+            <h2>Backend</h2>
+            <p data-status-text>Esperando verificacion...</p>
+          </div>
+        </article>
+
+        <article class="status-card" id="database-card">
+          <span class="status-dot pending"></span>
+          <div>
+            <h2>MySQL</h2>
+            <p data-status-text>Esperando consulta de prueba...</p>
+          </div>
+        </article>
+      </section>
+
+      <section class="details-panel">
+        <h2>Configuracion esperada</h2>
+        <dl>
+          <div>
+            <dt>API</dt>
+            <dd><code id="api-base-label">/api</code></dd>
+          </div>
+          <div>
+            <dt>Backend</dt>
+            <dd>Spring Boot en puerto <code>8080</code></dd>
+          </div>
+          <div>
+            <dt>Base de datos</dt>
+            <dd>MySQL <code>daino_db</code> con usuario de aplicacion</dd>
+          </div>
+        </dl>
+      </section>
+    </main>
+
+    <script src="./js/app.js"></script>
+  </body>
+</html>
