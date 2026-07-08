@@ -1,0 +1,91 @@
+package com.daino.app.api;
+
+import java.util.List;
+
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.daino.app.api.dto.UserDto;
+import com.daino.app.domain.Role;
+import com.daino.app.store.DainoStore;
+
+@RestController
+@RequestMapping("/api/users")
+public class UserController {
+
+    private final DainoStore store;
+
+    public UserController(DainoStore store) {
+        this.store = store;
+    }
+
+    @GetMapping
+    public List<UserDto> users() {
+        return store.users().stream().map(UserDto::from).toList();
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public UserDto createUser(@Valid @RequestBody CreateUserRequest request) {
+        return UserDto.from(store.createUser(request.nombre(), request.correo(), request.rol()));
+    }
+
+    @PutMapping("/{id}")
+    public UserDto updateUser(@PathVariable long id, @Valid @RequestBody UpdateUserRequest request) {
+        return UserDto.from(store.updateUser(id, request.nombre(), request.correo(), request.activo()));
+    }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteUser(@PathVariable long id) {
+        store.deleteUser(id);
+    }
+
+    @PatchMapping("/{id}/profile")
+    public UserDto updateProfile(@PathVariable long id, @Valid @RequestBody ProfileRequest request) {
+        return UserDto.from(store.updateProfile(id, request.nombre(), request.correo()));
+    }
+
+    @PatchMapping("/{id}/password")
+    public UserDto changePassword(@PathVariable long id, @Valid @RequestBody PasswordRequest request) {
+        return UserDto.from(store.changePassword(id, request.currentPassword(), request.password(), request.confirmPassword()));
+    }
+
+    public record CreateUserRequest(
+            @NotBlank String nombre,
+            @NotBlank @Email String correo,
+            @NotNull
+            Role rol) {
+    }
+
+    public record UpdateUserRequest(
+            @NotBlank String nombre,
+            @NotBlank @Email String correo,
+            Boolean activo) {
+    }
+
+    public record ProfileRequest(
+            @NotBlank String nombre,
+            @NotBlank @Email String correo) {
+    }
+
+    public record PasswordRequest(
+            @NotBlank String currentPassword,
+            @NotBlank String password,
+            @NotBlank String confirmPassword) {
+    }
+}

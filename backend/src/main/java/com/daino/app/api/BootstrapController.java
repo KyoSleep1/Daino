@@ -1,0 +1,35 @@
+package com.daino.app.api;
+
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.daino.app.api.dto.BootstrapResponse;
+import com.daino.app.api.dto.UserDto;
+import com.daino.app.store.DainoStore;
+
+@RestController
+@RequestMapping("/api/bootstrap")
+public class BootstrapController {
+
+    private final DainoStore store;
+
+    public BootstrapController(DainoStore store) {
+        this.store = store;
+    }
+
+    @GetMapping
+    public BootstrapResponse bootstrap() {
+        return new BootstrapResponse(
+                store.careers(),
+                store.users().stream().map(UserDto::from).toList(),
+                store.teachers(),
+                store.subjects(),
+                store.groups(),
+                store.enrollments(),
+                store.events(),
+                store.notes(),
+                store.faculties(),
+                store.notifications());
+    }
+}
