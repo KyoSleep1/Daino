@@ -1,0 +1,116 @@
+/* ============================================================
+   LOGIN / LOGOUT — app shell
+   ============================================================ */
+function login(user, role){
+  SESSION = { loggedIn:true, role, user };
+  $('#auth-root').style.display = 'none';
+  $('#app-root').hidden = false;
+
+  buildSidebarNav(role);
+
+  const roleLabel = { alumno:'Alumno', profesor:'Profesor', admin:'Administrador' }[role];
+  $('#sidebar-user-name').textContent = user.nombre;
+  $('#sidebar-user-role').textContent = roleLabel;
+  $('#sidebar-avatar').textContent = initials(user.nombre);
+  $('#topbar-avatar').textContent = initials(user.nombre);
+
+  updateMailBadge();
+  toast('success', `¡Hola, ${user.nombre}!`, `Iniciaste sesión como ${roleLabel.toLowerCase()}.`);
+  navigate('home');
+}
+
+function logout(){
+  closeModal();
+  SESSION = { loggedIn:false, role:null, user:null };
+  $('#app-root').hidden = true;
+  $('#auth-root').style.display = 'flex';
+  $('#form-login').reset();
+  setError('login-email',''); setError('login-pass','');
+  showAuthScreen('login');
+  toast('info','Sesión cerrada','Vuelve pronto a DAINO.');
+}
+$('#btn-logout').addEventListener('click', ()=> confirmModal({
+  title:'¿Cerrar sesión?',
+  body:'Tendrás que iniciar sesión de nuevo para acceder a tu cuenta.',
+  confirmText:'Cerrar sesión',
+  confirmClass:'btn-danger',
+  onConfirm: logout
+}));
+
+/* ---- Sidebar open/close (mobile) ---- */
+const sidebar = $('#sidebar');
+const overlay = $('#sidebar-overlay');
+function openSidebar(){ sidebar.classList.add('open'); overlay.classList.add('show'); }
+function closeSidebar(){ sidebar.classList.remove('open'); overlay.classList.remove('show'); }
+$('#menu-btn').addEventListener('click', openSidebar);
+$('#sidebar-close').addEventListener('click', closeSidebar);
+overlay.addEventListener('click', closeSidebar);
+
+$('#sidebar-user').addEventListener('click', ()=>{ navigate('profile'); closeSidebar(); });
+$('#topbar-avatar-btn').addEventListener('click', ()=> navigate('profile'));
+
+/* ---- Nav config + dynamic build per role ---- */
+const NAV_ITEMS = [
+  { view:'home',     icon:'🏠', label:'Inicio',          roles:['alumno','profesor','admin'] },
+  { view:'teachers', icon:'👨‍🏫', label:'Profesores',      roles:['alumno','profesor','admin'] },
+  { view:'subjects',   icon:'📚', label:'Materias',        roles:['alumno','profesor','admin'] },
+  { view:'calendar', icon:'📅', label:'Calendario',      roles:['alumno','profesor','admin'] },
+  { view:'notifications',     icon:'🔔', label:'Notificaciones',  roles:['alumno','profesor','admin'], badge:true },
+  { view:'users',   icon:'👥', label:'Usuarios',        roles:['admin'] },
+  { view:'settings',     icon:'⚙️', label:'Configuración',   roles:['admin'] },
+  { view:'profile',     icon:'👤', label:'Mi cuenta',       roles:['alumno','profesor','admin'] },
+];
+
+function buildSidebarNav(role){
+  const nav = $('.sidebar-nav');
+  nav.innerHTML = NAV_ITEMS.filter(item => item.roles.includes(role)).map(item => `
+    <button class="nav-item" data-view="${item.view}">
+      <span class="nav-ico">${item.icon}</span>${item.label}
+      ${item.badge ? `<span class="nav-badge" id="mail-badge">0</span>` : ''}
+    </button>
+  `).join('');
+}
+
+$('.sidebar-nav').addEventListener('click', (e)=>{
+  const btn = e.target.closest('.nav-item[data-view]');
+  if(!btn) return;
+  navigate(btn.dataset.view);
+  closeSidebar();
+});
+
+let currentView = 'home';
+let pendingCalendarTarget = null; // {year, month, day} — set right before jumping to a specific date
+let highlightDay = null;          // day number to pulse-highlight on next calendar render
+
+function navigate(view){
+  if(view === 'users' || view === 'settings'){
+    if(SESSION.role !== 'admin'){ renderAccessDenied(); currentView='denied'; setActiveNav(null); return; }
+  }
+  if(view === 'calendar'){
+    if(pendingCalendarTarget){
+      calState.year = pendingCalendarTarget.year;
+      calState.month = pendingCalendarTarget.month;
+      highlightDay = pendingCalendarTarget.day;
+      pendingCalendarTarget = null;
+    } else {
+      const now = new Date();
+      calState.year = now.getFullYear();
+      calState.month = now.getMonth();
+      highlightDay = null;
+    }
+  }
+  currentView = view;
+  setActiveNav(view);
+  render();
+}
+function setActiveNav(view){
+  $$('.nav-item[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === view));
+}
+
+function goToCalendarDate(iso, openDetail=false){
+  if(!iso) return;
+  const d = new Date(iso+'T00:00:00');
+  pendingCalendarTarget = { year:d.getFullYear(), month:d.getMonth(), day:d.getDate() };
+  navigate('calendar');
+  if(openDetail) setTimeout(()=>viewDay(iso), 350);
+}

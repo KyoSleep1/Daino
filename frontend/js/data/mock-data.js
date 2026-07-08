@@ -1,8 +1,8 @@
 // ============================================================
-// DAINO — Mock data (prototipo, sin conexión a base de datos)
-// Dominio institucional: @upsin.edu.mx
-// Plan de estudios por cuatrimestres. Generaciones vigentes: 3°, 6° y 9°.
-// El 6° cuatrimestre está en estadías (sin materias en curso).
+// DAINO - Mock data (prototype, no database connection)
+// Institutional domain: @upsin.edu.mx
+// Study plan by terms. Active cohorts: 3rd, 6th, and 9th terms.
+// The 6th term is in internship placement, so it has no active subjects.
 // ============================================================
 
 const EMAIL_DOMAIN = 'upsin.edu.mx';
@@ -22,8 +22,8 @@ const CARRERAS = [
 
 const DB = {
 
-  // Nota de prototipo: las contraseñas se guardan en texto plano solo para
-  // fines de demostración. En un backend real nunca se haría así.
+  // Prototype note: passwords are stored as plain text only for demo purposes.
+  // A real backend must never store passwords this way.
   usuarios: [
     { id:1, nombre:'Ana Pérez', correo:'ana.perez@upsin.edu.mx', password:'Alumno123', rol:'alumno', matricula:'2023500378', carrera:'Tecnologías de la Información e Innovación Digital', cuatrimestre:3, activo:true },
     { id:2, nombre:'Luis García', correo:'luis.garcia@upsin.edu.mx', password:'Profesor123', rol:'profesor', academia:'Ciencias Básicas', activo:true },
@@ -34,15 +34,15 @@ const DB = {
     { id:7, nombre:'Juan Pérez', correo:'juan.perez@upsin.edu.mx', password:'Alumno123', rol:'alumno', matricula:'2023500221', carrera:'Mecatrónica', cuatrimestre:9, activo:true },
   ],
 
-  // Facultades (administrable desde Configuración)
+  // Faculties (managed from Settings)
   facultades: [
     { id:1, nombre:'Facultad de Ingeniería' },
     { id:2, nombre:'Facultad de Ciencias' },
   ],
 
-  // Catálogo general de materias. La clave es general a la materia
-  // (no a un grupo en particular) y puede impartirse en varios grupos
-  // por distintos profesores.
+  // General subject catalog. The key belongs to the subject itself,
+  // not a specific group, and a subject can be taught across multiple groups
+  // by different teachers.
   materias: [
     { id:1,  nombre:'Inglés III', clave:'ING-III', carrera:'Tecnologías de la Información e Innovación Digital', cuatrimestre:3, creditos:6, descripcion:'Desarrollo de habilidades comunicativas en inglés, nivel intermedio.' },
     { id:2,  nombre:'Desarrollo Del Pensamiento Y Toma De Decisiones', clave:'DPTD', carrera:'Administración', cuatrimestre:3, creditos:6, descripcion:'Herramientas para el análisis crítico y la toma de decisiones efectivas.' },
@@ -60,9 +60,9 @@ const DB = {
     { id:14, nombre:'Proyecto Integrador III', clave:'PI-III', carrera:'Tecnologías de la Información e Innovación Digital', cuatrimestre:9, creditos:8, descripcion:'Proyecto final que integra las competencias adquiridas a lo largo de la carrera.' },
   ],
 
-  // Grupos activos este cuatrimestre: relación muchos-a-muchos entre
-  // materias y profesores. Solo existen grupos para generaciones vigentes
-  // sin estadías (3° y 9°). El 6° cuatrimestre no tiene grupos activos.
+  // Active groups this term: many-to-many relationship between subjects
+  // and teachers. Groups exist only for active cohorts without internship
+  // placement (3rd and 9th terms). The 6th term has no active groups.
   grupos: [
     { id:1, materiaId:1, profesorId:5, grupo:'3-1', alumnos:30 },               // Inglés III — Ana Torres
     { id:2, materiaId:2, profesorId:4, grupo:'3-1', alumnos:28 },               // Desarrollo del Pensamiento — Carlos Hernández
@@ -74,7 +74,7 @@ const DB = {
     { id:8, materiaId:13, profesorId:5, grupo:'9-1', alumnos:18 },              // Optativa III — Ana Torres (2da materia de Ana)
   ],
 
-  // Inscripciones de alumnos a materias (para "Materias en curso")
+  // Student subject enrollments for "current subjects".
   inscripciones: [
     { alumnoId:1, materiaId:1 }, { alumnoId:1, materiaId:2 }, { alumnoId:1, materiaId:4 }, { alumnoId:1, materiaId:7 },
     { alumnoId:7, materiaId:9 }, { alumnoId:7, materiaId:14 }, { alumnoId:7, materiaId:13 },
@@ -88,7 +88,7 @@ const DB = {
     { id:5, tipo:'aviso', titulo:'Mantenimiento de plataforma', fecha:'2026-07-05', hora:'02:00', creador:'Sistema' },
   ],
 
-  // Las notas pertenecen a un usuario específico (usuarioId)
+  // Notes belong to a specific user (usuarioId).
   notas: [
     { id:1, usuarioId:1, titulo:'Repasar integrales antes del parcial', fecha:'2026-07-07', info:'Enfocarme en integración por partes y sustitución trigonométrica.' },
   ],
@@ -103,9 +103,9 @@ const DB = {
 
 };
 
-// Vista dedicada de profesores, derivada de DB.usuarios (rol:'profesor').
-// app.js espera un arreglo DB.profesores con estos campos (academia, carreras,
-// materias, bio, tel) para las vistas de Inicio, Profesores y Materias.
+// Dedicated teachers view model derived from DB.usuarios (rol:'profesor').
+// View modules expect DB.profesores to expose these fields: academia,
+// carreras, materias, bio, and tel.
 DB.profesores = DB.usuarios.filter(u => u.rol === 'profesor').map(u => {
   const carrerasSet = new Set(
     DB.grupos

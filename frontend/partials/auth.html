@@ -1,0 +1,204 @@
+<!-- ============ AUTH SCREENS ============ -->
+<div id="auth-root" class="auth-wrap">
+
+  <!-- LOADING -->
+  <section class="auth-screen" id="screen-loading" data-screen>
+    <div class="loading-box">
+      <img src="assets/logo.png" alt="Daino" class="loading-logo">
+      <h1 class="brand-name">DAINO</h1>
+      <p class="brand-tag">Comunidad universitaria inteligente</p>
+      <div class="loading-bar"><span></span></div>
+    </div>
+  </section>
+
+  <!-- LOGIN -->
+  <section class="auth-screen" id="screen-login" data-screen hidden>
+    <div class="auth-card">
+      <img src="assets/logo.png" alt="Daino" class="auth-logo">
+      <h1 class="brand-name">DAINO</h1>
+      <p class="brand-tag">Comunidad universitaria inteligente</p>
+      <h2 class="auth-title">Inicia sesión para continuar</h2>
+
+      <form id="form-login" novalidate>
+        <div class="field">
+          <label for="login-email">Correo institucional</label>
+          <input type="email" id="login-email" placeholder="ana.perez@upsin.edu.mx" autocomplete="username">
+          <span class="field-error" data-error-for="login-email"></span>
+        </div>
+        <div class="field">
+          <label for="login-pass">Contraseña</label>
+          <div class="pass-wrap">
+            <input type="password" id="login-pass" placeholder="••••••••" autocomplete="current-password">
+            <button type="button" class="pass-toggle" data-toggle="login-pass" aria-label="Mostrar contraseña">👁</button>
+          </div>
+          <span class="field-error" data-error-for="login-pass"></span>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">Iniciar sesión</button>
+        <div class="auth-links">
+          <a href="#" data-goto="recover">¿Olvidaste tu contraseña?</a>
+          <a href="#" data-goto="register">Crear cuenta</a>
+        </div>
+      </form>
+
+      <button type="button" class="demo-accounts-toggle" id="demo-accounts-toggle">🔑 Cuentas de prueba (prototipo)</button>
+      <div class="demo-accounts" id="demo-accounts" hidden>
+        <div class="demo-account-row"><span>🎓 Alumno</span><code>ana.perez@upsin.edu.mx</code><code>Alumno123</code></div>
+        <div class="demo-account-row"><span>📘 Profesor</span><code>luis.garcia@upsin.edu.mx</code><code>Profesor123</code></div>
+        <div class="demo-account-row"><span>🛠 Admin</span><code>admin@upsin.edu.mx</code><code>Admin123</code></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- REGISTER -->
+  <section class="auth-screen" id="screen-register" data-screen hidden>
+    <div class="auth-card">
+      <img src="assets/logo.png" alt="Daino" class="auth-logo">
+      <h1 class="brand-name">DAINO</h1>
+      <h2 class="auth-title">Crear cuenta</h2>
+
+      <form id="form-register" novalidate>
+        <div class="field">
+          <label for="reg-name">Nombre completo</label>
+          <input type="text" id="reg-name" placeholder="Ana Pérez">
+          <span class="field-error" data-error-for="reg-name"></span>
+        </div>
+        <div class="field">
+          <label for="reg-email">Correo institucional</label>
+          <input type="email" id="reg-email" placeholder="ana.perez@upsin.edu.mx">
+          <span class="field-error" data-error-for="reg-email"></span>
+        </div>
+        <div class="field">
+          <label for="reg-pass">Contraseña</label>
+          <div class="pass-wrap">
+            <input type="password" id="reg-pass" placeholder="Mínimo 8 caracteres">
+            <button type="button" class="pass-toggle" data-toggle="reg-pass" aria-label="Mostrar contraseña">👁</button>
+          </div>
+          <span class="field-hint">Usa mayúsculas, minúsculas y al menos un número.</span>
+          <span class="field-error" data-error-for="reg-pass"></span>
+        </div>
+        <div class="field">
+          <label for="reg-pass2">Confirmar contraseña</label>
+          <div class="pass-wrap">
+            <input type="password" id="reg-pass2" placeholder="Repite tu contraseña">
+            <button type="button" class="pass-toggle" data-toggle="reg-pass2" aria-label="Mostrar contraseña">👁</button>
+          </div>
+          <span class="field-error" data-error-for="reg-pass2"></span>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Crear cuenta</button>
+        <div class="auth-links center">
+          <a href="#" data-goto="login">¿Ya tienes cuenta? Inicia sesión</a>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- RECOVER — step 1: email -->
+  <section class="auth-screen" id="screen-recover" data-screen hidden>
+    <div class="auth-card">
+      <img src="assets/logo.png" alt="Daino" class="auth-logo">
+      <h1 class="brand-name">DAINO</h1>
+      <h2 class="auth-title">Recuperar contraseña</h2>
+
+      <form id="form-recover-step1" novalidate>
+        <p class="auth-desc">Escribe tu correo institucional y te enviaremos un código de verificación.</p>
+        <div class="field">
+          <label for="rec-email">Correo</label>
+          <input type="email" id="rec-email" placeholder="ana.perez@upsin.edu.mx">
+          <span class="field-error" data-error-for="rec-email"></span>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Enviar código</button>
+        <div class="auth-links center">
+          <a href="#" data-goto="login">Volver a inicio de sesión</a>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- RECOVER — step 2: verify code only -->
+  <section class="auth-screen" id="screen-recover-code" data-screen hidden>
+    <div class="auth-card">
+      <img src="assets/logo.png" alt="Daino" class="auth-logo">
+      <h1 class="brand-name">DAINO</h1>
+      <h2 class="auth-title">Verifica tu código</h2>
+
+      <form id="form-recover-step2" novalidate>
+        <p class="auth-desc">Hemos enviado un código de confirmación a <strong id="rec-email-display">tu correo</strong>.</p>
+        <div class="field">
+          <label for="rec-code">Código de verificación</label>
+          <div class="code-inputs" id="code-inputs">
+            <input maxlength="1" inputmode="numeric">
+            <input maxlength="1" inputmode="numeric">
+            <input maxlength="1" inputmode="numeric">
+            <input maxlength="1" inputmode="numeric">
+            <input maxlength="1" inputmode="numeric">
+          </div>
+          <span class="field-error" data-error-for="rec-code"></span>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Verificar código</button>
+        <button type="button" class="btn btn-ghost btn-block" id="btn-cancel-recover">Cancelar</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- RECOVER — step 3: set new password (only reachable after correct code) -->
+  <section class="auth-screen" id="screen-recover-newpass" data-screen hidden>
+    <div class="auth-card">
+      <img src="assets/logo.png" alt="Daino" class="auth-logo">
+      <h1 class="brand-name">DAINO</h1>
+      <h2 class="auth-title">Restablecer contraseña</h2>
+
+      <form id="form-recover-step3" novalidate>
+        <p class="auth-desc">Crea una nueva contraseña para tu cuenta.</p>
+        <div class="field">
+          <label for="rec-pass">Nueva contraseña</label>
+          <div class="pass-wrap">
+            <input type="password" id="rec-pass" placeholder="Mínimo 8 caracteres">
+            <button type="button" class="pass-toggle" data-toggle="rec-pass" aria-label="Mostrar contraseña">👁</button>
+          </div>
+          <span class="field-error" data-error-for="rec-pass"></span>
+        </div>
+        <div class="field">
+          <label for="rec-pass2">Confirmar contraseña</label>
+          <div class="pass-wrap">
+            <input type="password" id="rec-pass2" placeholder="Repite tu contraseña">
+            <button type="button" class="pass-toggle" data-toggle="rec-pass2" aria-label="Mostrar contraseña">👁</button>
+          </div>
+          <span class="field-error" data-error-for="rec-pass2"></span>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Restablecer contraseña</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- VERIFY EMAIL (after register) -->
+  <section class="auth-screen" id="screen-verify" data-screen hidden>
+    <div class="auth-card small">
+      <div class="verify-icon">✉️</div>
+      <h2 class="auth-title">Verifica tu correo</h2>
+      <p class="auth-desc">Hemos enviado un código de confirmación a<br><strong id="verify-email-display">tu correo</strong></p>
+      <p class="auth-desc muted">Revisa tu bandeja de entrada y confirma tu correo para activar tu cuenta.</p>
+      <div class="code-inputs" id="verify-code-inputs">
+        <input maxlength="1" inputmode="numeric">
+        <input maxlength="1" inputmode="numeric">
+        <input maxlength="1" inputmode="numeric">
+        <input maxlength="1" inputmode="numeric">
+        <input maxlength="1" inputmode="numeric">
+      </div>
+      <span class="field-error" data-error-for="verify-code"></span>
+      <button class="btn btn-primary btn-block" id="btn-verify">Verificar</button>
+      <div class="auth-links center"><a href="#" id="resend-code">¿No recibiste el código? Reenviar</a></div>
+    </div>
+  </section>
+
+  <!-- VERIFIED SUCCESS -->
+  <section class="auth-screen" id="screen-verified" data-screen hidden>
+    <div class="auth-card small center-content">
+      <div class="success-icon">✓</div>
+      <h2 class="auth-title">Cuenta verificada</h2>
+      <p class="auth-desc">Tu correo se confirmó correctamente. Ya puedes iniciar sesión.</p>
+      <button class="btn btn-primary btn-block" data-goto="login">Iniciar sesión</button>
+    </div>
+  </section>
+
+</div>

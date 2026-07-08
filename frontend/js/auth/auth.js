@@ -1,0 +1,239 @@
+/* ============================================================
+   AUTH SCREEN ROUTER
+   ============================================================ */
+let pendingEmail = '';
+let pendingRegistration = null;
+const PASSWORD_ICON_RARE = '\uD83D\uDC41';
+const PASSWORD_ICON_CLOSED = '\uD83D\uDE48';
+
+function passwordHiddenIcon(){
+  return Math.random() < 0.067 ? PASSWORD_ICON_RARE : PASSWORD_ICON_CLOSED;
+}
+
+function resetPasswordToggles(ctx=document){
+  $$('.pass-toggle', ctx).forEach(btn=>{
+    const input = document.getElementById(btn.dataset.toggle);
+    if(input) input.type = 'password';
+    btn.textContent = passwordHiddenIcon();
+  });
+}
+
+function showAuthScreen(name){
+  resetPasswordToggles($('#auth-root'));
+  $$('#auth-root [data-screen]').forEach(s => s.hidden = true);
+  const target = document.getElementById(`screen-${name}`);
+  if(target) target.hidden = false;
+}
+
+document.addEventListener('click', (e)=>{
+  const gotoBtn = e.target.closest('[data-goto]');
+  if(gotoBtn){
+    e.preventDefault();
+    showAuthScreen(gotoBtn.dataset.goto);
+  }
+});
+
+// Password visibility toggles
+document.addEventListener('click', (e)=>{
+  const btn = e.target.closest('.pass-toggle');
+  if(!btn) return;
+  const input = document.getElementById(btn.dataset.toggle);
+  if(!input) return;
+  const isPass = input.type === 'password';
+  input.type = isPass ? 'text' : 'password';
+  btn.textContent = isPass ? PASSWORD_ICON_CLOSED : passwordHiddenIcon();
+});
+
+// Demo accounts helper toggle
+function wireDemoAccountsToggle(){
+  const toggleBtn = $('#demo-accounts-toggle');
+  if(toggleBtn) toggleBtn.addEventListener('click', ()=>{
+    const box = $('#demo-accounts');
+    box.hidden = !box.hidden;
+  });
+}
+if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wireDemoAccountsToggle);
+else wireDemoAccountsToggle();
+
+/* ---- Simulated boot / loading screen ---- */
+function bootAuthScreens(){
+  showAuthScreen('loading');
+  setTimeout(()=> showAuthScreen('login'), 1300);
+}
+if(document.readyState === 'loading') window.addEventListener('DOMContentLoaded', bootAuthScreens);
+else bootAuthScreens();
+
+/* ---- LOGIN (credentials looked up against DB, role comes from the profile) ---- */
+$('#form-login').addEventListener('submit', (e)=>{
+  e.preventDefault();
+  const email = $('#login-email').value.trim();
+  const pass = $('#login-pass').value;
+  let ok = true;
+
+  const emailCheck = validateEmailUpsin(email);
+  if(!emailCheck.valid){ setError('login-email', emailCheck.message); ok=false; } else setError('login-email','');
+
+  if(!pass){ setError('login-pass','Escribe tu contraseña.'); ok=false; } else setError('login-pass','');
+
+  if(!ok){ toast('error','Revisa el formulario','Corrige los campos marcados antes de continuar.'); return; }
+
+  const user = DB.usuarios.find(u => u.correo.toLowerCase() === email.toLowerCase());
+  if(!user || user.password !== pass){
+    setError('login-pass','Correo o contraseña incorrectos.');
+    toast('error','No pudimos iniciar sesión','Verifica tu correo y contraseña.');
+    return;
+  }
+  if(!user.activo){
+    toast('error','Cuenta inactiva','Tu cuenta está inactiva. Contacta al administrador.');
+    return;
+  }
+
+  const btn = e.target.querySelector('button[type="submit"]');
+  btn.disabled = true; btn.textContent = 'Ingresando…';
+  setTimeout(()=>{
+    btn.disabled = false; btn.textContent = 'Iniciar sesión';
+    resetPasswordToggles($('#auth-root'));
+    login(user, user.rol);
+  }, 600);
+});
+
+/* ---- REGISTER ---- */
+wireNombreAutoClean('reg-name');
+$('#form-register').addEventListener('submit', (e)=>{
+  e.preventDefault();
+  const nameRaw = $('#reg-name').value;
+  const email = $('#reg-email').value.trim();
+  const pass = $('#reg-pass').value;
+  const pass2 = $('#reg-pass2').value;
+  let ok = true;
+
+  const nameCheck = validateNombre(nameRaw);
+  if(!nameCheck.valid){ setError('reg-name', nameCheck.message); ok=false; } else { setError('reg-name',''); $('#reg-name').value = nameCheck.normalized; }
+
+  const emailCheck = validateEmailUpsin(email);
+  if(!emailCheck.valid){ setError('reg-email', emailCheck.message); ok=false; } else setError('reg-email','');
+  if(emailCheck.valid && DB.usuarios.some(u=>u.correo.toLowerCase()===email.toLowerCase())){
+    setError('reg-email','Ya existe una cuenta con ese correo.');
+    ok=false;
+  }
+
+  const strongPass = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/.test(pass);
+  if(!pass){ setError('reg-pass','Crea una contraseña.'); ok=false; }
+  else if(!strongPass){ setError('reg-pass','Usa mínimo 8 caracteres, mayúsculas, minúsculas y un número.'); ok=false; }
+  else setError('reg-pass','');
+
+  if(!pass2){ setError('reg-pass2','Confirma tu contraseña.'); ok=false; }
+  else if(pass !== pass2){ setError('reg-pass2','Las contraseñas no coinciden.'); ok=false; }
+  else setError('reg-pass2','');
+
+  if(!ok){ toast('error','No pudimos crear tu cuenta','Revisa los campos marcados en rojo.'); return; }
+
+  pendingEmail = email;
+  pendingRegistration = {
+    id: nextId(DB.usuarios),
+    nombre: nameCheck.normalized,
+    correo: email,
+    password: pass,
+    rol: 'alumno',
+    matricula: String(Date.now()).slice(-10),
+    carrera: '',
+    cuatrimestre: null,
+    activo: true,
+  };
+  $('#verify-email-display').textContent = email;
+  toast('success','Cuenta creada','Te enviamos un código de verificación.');
+  showAuthScreen('verify');
+});
+
+/* ---- RECOVER PASSWORD — step 1: email ---- */
+$('#form-recover-step1').addEventListener('submit', (e)=>{
+  e.preventDefault();
+  const email = $('#rec-email').value.trim();
+  const emailCheck = validateEmailUpsin(email);
+  if(!emailCheck.valid){ setError('rec-email', emailCheck.message); toast('error','Correo inválido', emailCheck.message); return; }
+  setError('rec-email','');
+  pendingEmail = email;
+  $('#rec-email-display').textContent = email;
+  toast('info','Código enviado', `Revisa la bandeja de ${email}`);
+  showAuthScreen('recover-code');
+});
+
+/* ---- RECOVER PASSWORD — step 2: verify code only ---- */
+$('#form-recover-step2').addEventListener('submit', (e)=>{
+  e.preventDefault();
+  const code = $$('#code-inputs input').map(i=>i.value).join('');
+  if(code.length < 5){
+    setError('rec-code','Ingresa el código completo de 5 dígitos.');
+    toast('error','Código incompleto','Escribe los 5 dígitos que enviamos a tu correo.');
+    return;
+  }
+  setError('rec-code','');
+  toast('success','Código verificado','Ahora puedes crear tu nueva contraseña.');
+  showAuthScreen('recover-newpass');
+});
+$('#btn-cancel-recover').addEventListener('click', ()=>{
+  $('#form-recover-step2').reset();
+  $$('#code-inputs input').forEach(i=>i.value='');
+  showAuthScreen('login');
+});
+
+/* ---- RECOVER PASSWORD — step 3: set new password ---- */
+$('#form-recover-step3').addEventListener('submit', (e)=>{
+  e.preventDefault();
+  const pass = $('#rec-pass').value;
+  const pass2 = $('#rec-pass2').value;
+  let ok = true;
+
+  if(!pass){ setError('rec-pass','Escribe una nueva contraseña.'); ok=false; }
+  else if(pass.length < 8){ setError('rec-pass','Debe tener al menos 8 caracteres.'); ok=false; }
+  else setError('rec-pass','');
+
+  if(pass !== pass2){ setError('rec-pass2','Las contraseñas no coinciden.'); ok=false; }
+  else setError('rec-pass2','');
+
+  if(!ok){ toast('error','Revisa el formulario','Corrige los campos marcados.'); return; }
+
+  const user = DB.usuarios.find(u=>u.correo.toLowerCase()===pendingEmail.toLowerCase());
+  if(user) user.password = pass;
+  toast('success','Contraseña actualizada','Ya puedes iniciar sesión con tu nueva contraseña.');
+  e.target.reset();
+  showAuthScreen('login');
+});
+
+/* ---- Code inputs auto-advance (recover + verify) ---- */
+function wireCodeInputs(containerId){
+  const inputs = $$(`#${containerId} input`);
+  inputs.forEach((inp, idx)=>{
+    inp.addEventListener('input', ()=>{
+      inp.value = inp.value.replace(/[^0-9]/g,'');
+      if(inp.value && idx < inputs.length-1) inputs[idx+1].focus();
+    });
+    inp.addEventListener('keydown', (e)=>{
+      if(e.key === 'Backspace' && !inp.value && idx>0) inputs[idx-1].focus();
+    });
+  });
+}
+wireCodeInputs('code-inputs');
+wireCodeInputs('verify-code-inputs');
+
+/* ---- VERIFY EMAIL ---- */
+$('#btn-verify').addEventListener('click', ()=>{
+  const code = $$('#verify-code-inputs input').map(i=>i.value).join('');
+  if(code.length < 5){
+    setError('verify-code','Ingresa el código completo de 5 dígitos.');
+    toast('error','Código incompleto','Escribe los 5 dígitos que enviamos a tu correo.');
+    return;
+  }
+  setError('verify-code','');
+  if(pendingRegistration && !DB.usuarios.some(u=>u.correo.toLowerCase()===pendingRegistration.correo.toLowerCase())){
+    DB.usuarios.push(pendingRegistration);
+  }
+  pendingRegistration = null;
+  $('#form-register').reset();
+  $$('#verify-code-inputs input').forEach(i=>i.value='');
+  showAuthScreen('verified');
+});
+$('#resend-code').addEventListener('click', (e)=>{
+  e.preventDefault();
+  toast('info','Código reenviado', `Enviamos un nuevo código a ${pendingEmail || 'tu correo'}`);
+});

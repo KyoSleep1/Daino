@@ -1,5 +1,0 @@
-al crear un profesor el formulario de "academia" debe ser de opciones preestablecidas y no abierto.
-al editar un perfil de profesor debe poder editar las materias que imparte.
-editar base de datos provisional los perfiles a 3 nombres por usuario(por la validación)
-al editar una materia poder asignar a que grupo se le imparte.
-en configuración cambiar "facultades" por carreras y al editar una materia tener formulario para asignarle una carrera a la materia como al crearla

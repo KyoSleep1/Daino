@@ -1,0 +1,58 @@
+<!-- ============ APP SHELL ============ -->
+<div id="app-root" class="app-shell" hidden>
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-top">
+      <div class="sidebar-brand">
+        <img src="assets/logo.png" alt="Daino">
+        <span class="brand-name">DAINO</span>
+      </div>
+      <button class="sidebar-close" id="sidebar-close" aria-label="Cerrar menú">✕</button>
+    </div>
+
+    <nav class="sidebar-nav">
+      <button class="nav-item active" data-view="home"><span class="nav-ico">🏠</span>Inicio</button>
+      <button class="nav-item" data-view="teachers"><span class="nav-ico">👨‍🏫</span>Profesores</button>
+      <button class="nav-item" data-view="subjects"><span class="nav-ico">📚</span>Materias</button>
+      <button class="nav-item" data-view="calendar"><span class="nav-ico">📅</span>Calendario</button>
+      <button class="nav-item" data-view="notifications"><span class="nav-ico">🔔</span>Notificaciones <span class="nav-badge" id="mail-badge">3</span></button>
+      <button class="nav-item admin-only" data-view="users"><span class="nav-ico">👥</span>Usuarios</button>
+      <button class="nav-item admin-only" data-view="settings"><span class="nav-ico">⚙️</span>Configuración</button>
+      <button class="nav-item" data-view="profile"><span class="nav-ico">👤</span>Mi cuenta</button>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <button class="sidebar-user" id="sidebar-user" aria-label="Ir a mi cuenta">
+        <span class="avatar" id="sidebar-avatar">AP</span>
+        <span class="sidebar-user-info">
+          <strong id="sidebar-user-name">Ana Pérez</strong>
+          <span id="sidebar-user-role">Alumno</span>
+        </span>
+      </button>
+      <button class="nav-item logout" id="btn-logout"><span class="nav-ico">🚪</span>Cerrar sesión</button>
+    </div>
+  </aside>
+  <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+  <!-- Main -->
+  <div class="main-col">
+    <header class="topbar">
+      <button class="menu-btn" id="menu-btn" aria-label="Abrir menú">☰</button>
+      <div class="topbar-search" id="search-wrap">
+        <input type="text" placeholder="Buscar profesores, materias, notificaciones…" id="global-search" autocomplete="off">
+        <div class="search-results" id="search-results" hidden></div>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" id="btn-bell" aria-label="Notificaciones">🔔<span class="dot"></span></button>
+        <button class="avatar-btn" id="topbar-avatar-btn" aria-label="Ir a mi cuenta">
+          <span class="avatar small" id="topbar-avatar">AP</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="view-area" id="view-area">
+      <!-- Views injected by JS -->
+    </main>
+  </div>
+</div>
