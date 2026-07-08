@@ -8,14 +8,14 @@ function login(user, role){
 
   buildSidebarNav(role);
 
-  const roleLabel = { alumno:'Alumno', profesor:'Profesor', admin:'Administrador' }[role];
-  $('#sidebar-user-name').textContent = user.nombre;
+  const roleLabel = { student:'Alumno', teacher:'Profesor', admin:'Administrador' }[role];
+  $('#sidebar-user-name').textContent = user.name;
   $('#sidebar-user-role').textContent = roleLabel;
-  $('#sidebar-avatar').textContent = initials(user.nombre);
-  $('#topbar-avatar').textContent = initials(user.nombre);
+  $('#sidebar-avatar').textContent = initials(user.name);
+  $('#topbar-avatar').textContent = initials(user.name);
 
   updateMailBadge();
-  toast('success', `¡Hola, ${user.nombre}!`, `Iniciaste sesión como ${roleLabel.toLowerCase()}.`);
+  toast('success', `¡Hola, ${user.name}!`, `Iniciaste sesión como ${roleLabel.toLowerCase()}.`);
   navigate('home');
 }
 
@@ -51,14 +51,14 @@ $('#topbar-avatar-btn').addEventListener('click', ()=> navigate('profile'));
 
 /* ---- Nav config + dynamic build per role ---- */
 const NAV_ITEMS = [
-  { view:'home',     icon:'🏠', label:'Inicio',          roles:['alumno','profesor','admin'] },
-  { view:'teachers', icon:'👨‍🏫', label:'Profesores',      roles:['alumno','profesor','admin'] },
-  { view:'subjects',   icon:'📚', label:'Materias',        roles:['alumno','profesor','admin'] },
-  { view:'calendar', icon:'📅', label:'Calendario',      roles:['alumno','profesor','admin'] },
-  { view:'notifications',     icon:'🔔', label:'Notificaciones',  roles:['alumno','profesor','admin'], badge:true },
+  { view:'home',     icon:'🏠', label:'Inicio',          roles:['student','teacher','admin'] },
+  { view:'teachers', icon:'👨‍🏫', label:'Profesores',      roles:['student','teacher','admin'] },
+  { view:'subjects',   icon:'📚', label:'Materias',        roles:['student','teacher','admin'] },
+  { view:'calendar', icon:'📅', label:'Calendario',      roles:['student','teacher','admin'] },
+  { view:'notifications',     icon:'🔔', label:'Notificaciones',  roles:['student','teacher','admin'], badge:true },
   { view:'users',   icon:'👥', label:'Usuarios',        roles:['admin'] },
   { view:'settings',     icon:'⚙️', label:'Configuración',   roles:['admin'] },
-  { view:'profile',     icon:'👤', label:'Mi cuenta',       roles:['alumno','profesor','admin'] },
+  { view:'profile',     icon:'👤', label:'Mi cuenta',       roles:['student','teacher','admin'] },
 ];
 
 function buildSidebarNav(role){
@@ -88,14 +88,14 @@ function navigate(view){
   }
   if(view === 'calendar'){
     if(pendingCalendarTarget){
-      calState.year = pendingCalendarTarget.year;
-      calState.month = pendingCalendarTarget.month;
+      calendarState.year = pendingCalendarTarget.year;
+      calendarState.month = pendingCalendarTarget.month;
       highlightDay = pendingCalendarTarget.day;
       pendingCalendarTarget = null;
     } else {
       const now = new Date();
-      calState.year = now.getFullYear();
-      calState.month = now.getMonth();
+      calendarState.year = now.getFullYear();
+      calendarState.month = now.getMonth();
       highlightDay = null;
     }
   }

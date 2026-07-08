@@ -8,18 +8,18 @@ function runGlobalSearch(q){
   q = q.trim().toLowerCase();
   if(!q){ searchResultsBox.hidden = true; searchResultsBox.innerHTML=''; return; }
 
-  const profMatches = DB.profesores.filter(p =>
-    p.nombre.toLowerCase().includes(q) || p.academia.toLowerCase().includes(q) ||
-    subjectsByTeacher(p.id).some(g=>g.materia && g.materia.nombre.toLowerCase().includes(q)) ||
-    p.carreras.some(c=>c.toLowerCase().includes(q))
+  const profMatches = DB.teachers.filter(p =>
+    p.name.toLowerCase().includes(q) || p.academy.toLowerCase().includes(q) ||
+    subjectsByTeacher(p.id).some(g=>g.subject && g.subject.name.toLowerCase().includes(q)) ||
+    p.careers.some(c=>c.toLowerCase().includes(q))
   ).slice(0,4);
 
-  const matMatches = DB.materias.filter(m =>
-    m.nombre.toLowerCase().includes(q) || m.clave.toLowerCase().includes(q) || m.carrera.toLowerCase().includes(q)
+  const matMatches = DB.subjects.filter(m =>
+    m.name.toLowerCase().includes(q) || m.code.toLowerCase().includes(q) || m.career.toLowerCase().includes(q)
   ).slice(0,4);
 
-  const mailMatches = DB.correos.filter(c =>
-    c.asunto.toLowerCase().includes(q) || c.de.toLowerCase().includes(q) || c.preview.toLowerCase().includes(q)
+  const mailMatches = DB.notifications.filter(c =>
+    c.subject.toLowerCase().includes(q) || c.sender.toLowerCase().includes(q) || c.preview.toLowerCase().includes(q)
   ).slice(0,4);
 
   const total = profMatches.length + matMatches.length + mailMatches.length;
@@ -32,17 +32,17 @@ function runGlobalSearch(q){
   let html = '';
   if(profMatches.length){
     html += `<div class="search-result-group"><div class="search-result-group-label">Profesores</div>
-      ${profMatches.map(p=>`<div class="search-result-item" data-search-action="teacher" data-id="${p.id}">👨‍🏫 ${p.nombre} <span class="res-sub">· ${p.academia}</span></div>`).join('')}
+      ${profMatches.map(p=>`<div class="search-result-item" data-search-action="teacher" data-id="${p.id}">👨‍🏫 ${p.name} <span class="res-sub">· ${p.academy}</span></div>`).join('')}
     </div>`;
   }
   if(matMatches.length){
     html += `<div class="search-result-group"><div class="search-result-group-label">Materias</div>
-      ${matMatches.map(m=>`<div class="search-result-item" data-search-action="subject" data-id="${m.id}">📘 ${m.nombre} <span class="res-sub">· ${m.clave}</span></div>`).join('')}
+      ${matMatches.map(m=>`<div class="search-result-item" data-search-action="subject" data-id="${m.id}">📘 ${m.name} <span class="res-sub">· ${m.code}</span></div>`).join('')}
     </div>`;
   }
   if(mailMatches.length){
     html += `<div class="search-result-group"><div class="search-result-group-label">Notificaciones</div>
-      ${mailMatches.map(c=>`<div class="search-result-item" data-search-action="notification" data-id="${c.id}">🔔 ${c.asunto} <span class="res-sub">· ${c.de}</span></div>`).join('')}
+      ${mailMatches.map(c=>`<div class="search-result-item" data-search-action="notification" data-id="${c.id}">🔔 ${c.subject} <span class="res-sub">· ${c.sender}</span></div>`).join('')}
     </div>`;
   }
   searchResultsBox.innerHTML = html;

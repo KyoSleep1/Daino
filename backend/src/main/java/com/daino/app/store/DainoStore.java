@@ -1,6 +1,6 @@
 package com.daino.app.store;
 
-import static com.daino.app.common.ValidationUtils.CARRERAS;
+import static com.daino.app.common.ValidationUtils.CAREERS;
 import static com.daino.app.common.ValidationUtils.normalizeName;
 import static com.daino.app.common.ValidationUtils.requireText;
 import static com.daino.app.common.ValidationUtils.stripAccents;
@@ -64,7 +64,7 @@ public class DainoStore {
     }
 
     public synchronized List<String> careers() {
-        return CARRERAS;
+        return CAREERS;
     }
 
     public synchronized List<User> users() {
@@ -84,11 +84,11 @@ public class DainoStore {
     }
 
     public synchronized List<CalendarEvent> events() {
-        return events.values().stream().sorted(Comparator.comparing(CalendarEvent::fecha)).toList();
+        return events.values().stream().sorted(Comparator.comparing(CalendarEvent::date)).toList();
     }
 
     public synchronized List<UserNote> notes() {
-        return notes.values().stream().sorted(Comparator.comparing(UserNote::fecha)).toList();
+        return notes.values().stream().sorted(Comparator.comparing(UserNote::date)).toList();
     }
 
     public synchronized List<Faculty> faculties() {
@@ -101,7 +101,7 @@ public class DainoStore {
 
     public synchronized List<TeacherProfile> teachers() {
         return users.values().stream()
-                .filter(user -> user.rol() == Role.profesor)
+                .filter(user -> user.role() == Role.teacher)
                 .map(this::teacherProfileFor)
                 .toList();
     }
@@ -109,13 +109,13 @@ public class DainoStore {
     public synchronized User login(String rawEmail, String password) {
         String email = validateInstitutionalEmail(rawEmail);
         User user = users.values().stream()
-                .filter(candidate -> candidate.correo().equalsIgnoreCase(email))
+                .filter(candidate -> candidate.email().equalsIgnoreCase(email))
                 .findFirst()
                 .orElseThrow(() -> ApiException.badRequest("Correo o contraseña incorrectos."));
         if (!Objects.equals(user.password(), password)) {
             throw ApiException.badRequest("Correo o contraseña incorrectos.");
         }
-        if (!user.activo()) {
+        if (!user.active()) {
             throw ApiException.forbidden("La cuenta está inactiva.");
         }
         return user;
@@ -131,7 +131,7 @@ public class DainoStore {
         }
         ensureEmailAvailable(email, null);
 
-        User pending = new User(nextUserId, name, email, password, Role.alumno,
+        User pending = new User(nextUserId, name, email, password, Role.student,
                 String.valueOf(System.currentTimeMillis()).substring(3), "", null, null, true);
         pendingRegistrations.put(email, pending);
         return pending;
@@ -145,8 +145,8 @@ public class DainoStore {
             throw ApiException.notFound("No hay un registro pendiente para ese correo.");
         }
         ensureEmailAvailable(email, null);
-        User created = new User(nextUserId++, pending.nombre(), pending.correo(), pending.password(), pending.rol(),
-                pending.matricula(), pending.carrera(), pending.cuatrimestre(), pending.academia(), pending.activo());
+        User created = new User(nextUserId++, pending.name(), pending.email(), pending.password(), pending.role(),
+                pending.studentNumber(), pending.career(), pending.term(), pending.academy(), pending.active());
         users.put(created.id(), created);
         return created;
     }
@@ -159,7 +159,7 @@ public class DainoStore {
             throw ApiException.badRequest("Las contraseñas no coinciden.");
         }
         User user = users.values().stream()
-                .filter(candidate -> candidate.correo().equalsIgnoreCase(email))
+                .filter(candidate -> candidate.email().equalsIgnoreCase(email))
                 .findFirst()
                 .orElseThrow(() -> ApiException.notFound("No existe una cuenta con ese correo."));
         User updated = user.withPassword(newPassword);
@@ -173,12 +173,12 @@ public class DainoStore {
         String email = validateInstitutionalEmail(rawEmail);
         ensureEmailAvailable(email, null);
         long id = nextUserId++;
-        String matricula = role == Role.alumno ? String.valueOf(System.currentTimeMillis()).substring(3) : null;
-        User created = new User(id, name, email, "Temporal123", role, matricula, "", null,
-                role == Role.profesor ? "Sin academia" : null, true);
+        String studentNumber = role == Role.student ? String.valueOf(System.currentTimeMillis()).substring(3) : null;
+        User created = new User(id, name, email, "Temporal123", role, studentNumber, "", null,
+                role == Role.teacher ? "Sin academia" : null, true);
         users.put(created.id(), created);
-        if (role == Role.profesor) {
-            teacherExtras.put(id, new TeacherProfile(id, name, email, created.academia(), List.of(), List.of(), "", "", true));
+        if (role == Role.teacher) {
+            teacherExtras.put(id, new TeacherProfile(id, name, email, created.academy(), List.of(), List.of(), "", "", true));
         }
         return created;
     }
@@ -189,10 +189,10 @@ public class DainoStore {
         String name = normalizeName(rawName);
         String email = validateInstitutionalEmail(rawEmail);
         ensureEmailAvailable(email, id);
-        User updated = new User(current.id(), name, email, current.password(), current.rol(), current.matricula(),
-                current.carrera(), current.cuatrimestre(), current.academia(), active == null ? current.activo() : active);
+        User updated = new User(current.id(), name, email, current.password(), current.role(), current.studentNumber(),
+                current.career(), current.term(), current.academy(), active == null ? current.active() : active);
         users.put(id, updated);
-        if (updated.rol() == Role.profesor) {
+        if (updated.role() == Role.teacher) {
             teacherExtras.put(id, mergeTeacherExtra(updated, teacherExtras.get(id)));
         }
         return updated;
@@ -202,14 +202,14 @@ public class DainoStore {
         User user = requireUser(id);
         users.remove(id);
         teacherExtras.remove(id);
-        enrollments.removeIf(enrollment -> enrollment.alumnoId() == id);
-        groups.replaceAll((groupId, group) -> Objects.equals(group.profesorId(), id)
-                ? new CourseGroup(group.id(), group.materiaId(), null, group.grupo(), group.alumnos())
+        enrollments.removeIf(enrollment -> enrollment.studentId() == id);
+        groups.replaceAll((groupId, group) -> Objects.equals(group.teacherId(), id)
+                ? new CourseGroup(group.id(), group.subjectId(), null, group.group(), group.students())
                 : group);
-        if (user.rol() == Role.profesor) {
-            events.replaceAll((eventId, event) -> Objects.equals(event.profesorId(), id)
-                    ? new CalendarEvent(event.id(), event.tipo(), event.titulo(), event.fecha(), event.hora(), event.creador(),
-                            event.grupoId(), event.materiaId(), null, event.salon())
+        if (user.role() == Role.teacher) {
+            events.replaceAll((eventId, event) -> Objects.equals(event.teacherId(), id)
+                    ? new CalendarEvent(event.id(), event.type(), event.title(), event.date(), event.time(), event.creator(),
+                            event.groupId(), event.subjectId(), null, event.room())
                     : event);
         }
     }
@@ -232,34 +232,34 @@ public class DainoStore {
         return updated;
     }
 
-    public synchronized List<Subject> filterSubjects(String career, boolean mineOnly, Long alumnoId) {
-        Set<Long> mySubjectIds = mineOnly ? enrolledSubjectIds(requireStudentId(alumnoId)) : Set.of();
+    public synchronized List<Subject> filterSubjects(String career, boolean mineOnly, Long studentId) {
+        Set<Long> mySubjectIds = mineOnly ? enrolledSubjectIds(requireStudentId(studentId)) : Set.of();
         return subjects.values().stream()
-                .filter(subject -> career == null || career.isBlank() || subject.carrera().equals(career))
+                .filter(subject -> career == null || career.isBlank() || subject.career().equals(career))
                 .filter(subject -> !mineOnly || mySubjectIds.contains(subject.id()))
                 .toList();
     }
 
-    public synchronized Subject createSubject(String nombre, String clave, String carrera, Integer cuatrimestre, Integer creditos, String descripcion) {
-        String name = requireText(nombre, "El nombre de la materia es obligatorio.");
-        String key = requireText(clave, "La clave de la materia es obligatoria.").toUpperCase();
-        String validatedCareer = validateCareer(carrera);
-        int term = validateTerm(cuatrimestre);
-        int subjectCredits = creditos == null ? 6 : validatePositive(creditos, "Los créditos deben ser mayores a 0.");
-        Subject created = new Subject(nextSubjectId++, name, key, validatedCareer, term, subjectCredits, descripcion == null ? "" : descripcion.trim());
+    public synchronized Subject createSubject(String name, String code, String career, Integer term, Integer credits, String description) {
+        String subjectName = requireText(name, "El nombre de la materia es obligatorio.");
+        String subjectCode = requireText(code, "La clave de la materia es obligatoria.").toUpperCase();
+        String validatedCareer = validateCareer(career);
+        int subjectTerm = validateTerm(term);
+        int subjectCredits = credits == null ? 6 : validatePositive(credits, "Los créditos deben ser mayores a 0.");
+        Subject created = new Subject(nextSubjectId++, subjectName, subjectCode, validatedCareer, subjectTerm, subjectCredits, description == null ? "" : description.trim());
         subjects.put(created.id(), created);
         return created;
     }
 
-    public synchronized Subject updateSubject(long id, String nombre, String clave, String carrera, Integer cuatrimestre, Integer creditos, String descripcion) {
+    public synchronized Subject updateSubject(long id, String name, String code, String career, Integer term, Integer credits, String description) {
         Subject current = requireSubject(id);
-        String name = nombre == null ? current.nombre() : requireText(nombre, "El nombre de la materia es obligatorio.");
-        String key = clave == null ? current.clave() : requireText(clave, "La clave de la materia es obligatoria.").toUpperCase();
-        String newCareer = carrera == null || carrera.isBlank() ? current.carrera() : validateCareer(carrera);
-        int term = cuatrimestre == null ? current.cuatrimestre() : validateTerm(cuatrimestre);
-        int newCredits = creditos == null ? current.creditos() : validatePositive(creditos, "Los créditos deben ser mayores a 0.");
-        String desc = descripcion == null ? current.descripcion() : descripcion.trim();
-        Subject updated = new Subject(id, name, key, newCareer, term, newCredits, desc);
+        String subjectName = name == null ? current.name() : requireText(name, "El nombre de la materia es obligatorio.");
+        String subjectCode = code == null ? current.code() : requireText(code, "La clave de la materia es obligatoria.").toUpperCase();
+        String newCareer = career == null || career.isBlank() ? current.career() : validateCareer(career);
+        int subjectTerm = term == null ? current.term() : validateTerm(term);
+        int newCredits = credits == null ? current.credits() : validatePositive(credits, "Los créditos deben ser mayores a 0.");
+        String desc = description == null ? current.description() : description.trim();
+        Subject updated = new Subject(id, subjectName, subjectCode, newCareer, subjectTerm, newCredits, desc);
         subjects.put(id, updated);
         return updated;
     }
@@ -267,119 +267,118 @@ public class DainoStore {
     public synchronized void deleteSubject(long id) {
         requireSubject(id);
         subjects.remove(id);
-        groups.values().removeIf(group -> group.materiaId() == id);
-        enrollments.removeIf(enrollment -> enrollment.materiaId() == id);
-        events.values().removeIf(event -> Objects.equals(event.materiaId(), id));
+        groups.values().removeIf(group -> group.subjectId() == id);
+        enrollments.removeIf(enrollment -> enrollment.subjectId() == id);
+        events.values().removeIf(event -> Objects.equals(event.subjectId(), id));
     }
 
-    public synchronized List<TeacherProfile> filterTeachers(String materia, String carrera, boolean mineOnly, Long alumnoId) {
-        Set<Long> myTeacherIds = mineOnly ? enrolledTeacherIds(requireStudentId(alumnoId)) : Set.of();
+    public synchronized List<TeacherProfile> filterTeachers(String subject, String career, boolean mineOnly, Long studentId) {
+        Set<Long> myTeacherIds = mineOnly ? enrolledTeacherIds(requireStudentId(studentId)) : Set.of();
         return teachers().stream()
-                .filter(teacher -> materia == null || materia.isBlank() || teacher.materias().contains(materia))
-                .filter(teacher -> carrera == null || carrera.isBlank() || teacher.carreras().contains(carrera))
+                .filter(teacher -> subject == null || subject.isBlank() || teacher.subjects().contains(subject))
+                .filter(teacher -> career == null || career.isBlank() || teacher.careers().contains(career))
                 .filter(teacher -> !mineOnly || myTeacherIds.contains(teacher.id()))
                 .toList();
     }
 
-    public synchronized TeacherProfile updateTeacher(long id, String rawName, String rawEmail, String academia, String bio, String tel) {
+    public synchronized TeacherProfile updateTeacher(long id, String rawName, String rawEmail, String academy, String bio, String phone) {
         User current = requireUser(id);
-        if (current.rol() != Role.profesor) {
+        if (current.role() != Role.teacher) {
             throw ApiException.badRequest("El usuario no es profesor.");
         }
-        User updated = updateUser(id, rawName, rawEmail, current.activo());
-        User withAcademia = new User(updated.id(), updated.nombre(), updated.correo(), updated.password(), updated.rol(),
-                updated.matricula(), updated.carrera(), updated.cuatrimestre(), requireText(academia, "La academia es obligatoria."), updated.activo());
-        users.put(id, withAcademia);
-        TeacherProfile old = teacherExtras.get(id);
-        TeacherProfile merged = mergeTeacherExtra(withAcademia, new TeacherProfile(id, withAcademia.nombre(), withAcademia.correo(),
-                withAcademia.academia(), List.of(), List.of(), bio, tel, withAcademia.activo()));
+        User updated = updateUser(id, rawName, rawEmail, current.active());
+        User withAcademy = new User(updated.id(), updated.name(), updated.email(), updated.password(), updated.role(),
+                updated.studentNumber(), updated.career(), updated.term(), requireText(academy, "La academia es obligatoria."), updated.active());
+        users.put(id, withAcademy);
+        TeacherProfile merged = mergeTeacherExtra(withAcademy, new TeacherProfile(id, withAcademy.name(), withAcademy.email(),
+                withAcademy.academy(), List.of(), List.of(), bio, phone, withAcademy.active()));
         teacherExtras.put(id, merged);
-        return teacherProfileFor(withAcademia);
+        return teacherProfileFor(withAcademy);
     }
 
-    public synchronized TeacherProfile createTeacher(String rawName, String rawEmail, String academia) {
-        User user = createUser(rawName, rawEmail, Role.profesor);
-        User withAcademia = new User(user.id(), user.nombre(), user.correo(), user.password(), user.rol(), user.matricula(),
-                user.carrera(), user.cuatrimestre(), requireText(academia, "La academia es obligatoria."), user.activo());
-        users.put(user.id(), withAcademia);
-        teacherExtras.put(user.id(), new TeacherProfile(user.id(), user.nombre(), user.correo(), withAcademia.academia(), List.of(), List.of(), "", "", true));
-        return teacherProfileFor(withAcademia);
+    public synchronized TeacherProfile createTeacher(String rawName, String rawEmail, String academy) {
+        User user = createUser(rawName, rawEmail, Role.teacher);
+        User withAcademy = new User(user.id(), user.name(), user.email(), user.password(), user.role(), user.studentNumber(),
+                user.career(), user.term(), requireText(academy, "La academia es obligatoria."), user.active());
+        users.put(user.id(), withAcademy);
+        teacherExtras.put(user.id(), new TeacherProfile(user.id(), user.name(), user.email(), withAcademy.academy(), List.of(), List.of(), "", "", true));
+        return teacherProfileFor(withAcademy);
     }
 
-    public synchronized Enrollment saveEnrollment(long alumnoId, long materiaId, long grupoId, String carrera) {
-        User student = requireStudent(alumnoId);
-        Subject subject = requireSubject(materiaId);
-        String validatedCareer = validateCareer(carrera);
-        CourseGroup targetGroup = requireGroup(grupoId);
-        if (targetGroup.materiaId() != materiaId) {
+    public synchronized Enrollment saveEnrollment(long studentId, long subjectId, long groupId, String career) {
+        User student = requireStudent(studentId);
+        Subject subject = requireSubject(subjectId);
+        String validatedCareer = validateCareer(career);
+        CourseGroup targetGroup = requireGroup(groupId);
+        if (targetGroup.subjectId() != subjectId) {
             throw ApiException.badRequest("El grupo seleccionado no pertenece a la materia.");
         }
 
         Optional<Enrollment> current = enrollments.stream()
-                .filter(enrollment -> enrollment.alumnoId() == alumnoId && enrollment.materiaId() == materiaId)
+                .filter(enrollment -> enrollment.studentId() == studentId && enrollment.subjectId() == subjectId)
                 .findFirst();
         current.ifPresent(existing -> {
-            if (existing.grupoId() != null && existing.grupoId() != grupoId) {
-                changeGroupCount(existing.grupoId(), -1);
+            if (existing.groupId() != null && existing.groupId() != groupId) {
+                changeGroupCount(existing.groupId(), -1);
             }
             enrollments.remove(existing);
         });
-        if (current.isEmpty() || current.get().grupoId() == null || current.get().grupoId() != grupoId) {
-            changeGroupCount(grupoId, 1);
+        if (current.isEmpty() || current.get().groupId() == null || current.get().groupId() != groupId) {
+            changeGroupCount(groupId, 1);
         }
 
-        Enrollment saved = new Enrollment(alumnoId, materiaId, grupoId, validatedCareer);
+        Enrollment saved = new Enrollment(studentId, subjectId, groupId, validatedCareer);
         enrollments.add(saved);
-        users.put(alumnoId, student.withAcademicData(validatedCareer, subject.cuatrimestre()));
+        users.put(studentId, student.withAcademicData(validatedCareer, subject.term()));
         return saved;
     }
 
-    public synchronized void deleteEnrollment(long alumnoId, long materiaId) {
-        requireStudent(alumnoId);
-        requireSubject(materiaId);
+    public synchronized void deleteEnrollment(long studentId, long subjectId) {
+        requireStudent(studentId);
+        requireSubject(subjectId);
         Enrollment existing = enrollments.stream()
-                .filter(enrollment -> enrollment.alumnoId() == alumnoId && enrollment.materiaId() == materiaId)
+                .filter(enrollment -> enrollment.studentId() == studentId && enrollment.subjectId() == subjectId)
                 .findFirst()
                 .orElseThrow(() -> ApiException.notFound("El alumno no está inscrito en esa materia."));
-        if (existing.grupoId() != null) {
-            changeGroupCount(existing.grupoId(), -1);
+        if (existing.groupId() != null) {
+            changeGroupCount(existing.groupId(), -1);
         }
         enrollments.remove(existing);
     }
 
-    public synchronized List<Enrollment> enrollmentsForStudent(long alumnoId) {
-        requireStudent(alumnoId);
-        return enrollments.stream().filter(enrollment -> enrollment.alumnoId() == alumnoId).toList();
+    public synchronized List<Enrollment> enrollmentsForStudent(long studentId) {
+        requireStudent(studentId);
+        return enrollments.stream().filter(enrollment -> enrollment.studentId() == studentId).toList();
     }
 
-    public synchronized CalendarEvent createEvent(EventType tipo, String titulo, LocalDate fecha, LocalTime hora, Long grupoId,
-            String salon, long actorId, Role actorRole) {
+    public synchronized CalendarEvent createEvent(EventType type, String title, LocalDate date, LocalTime time, Long groupId,
+            String room, long actorId, Role actorRole) {
         User actor = requireUser(actorId);
         assertActorRole(actor, actorRole);
-        if (actor.rol() == Role.alumno) {
+        if (actor.role() == Role.student) {
             throw ApiException.forbidden("Los alumnos no pueden crear eventos.");
         }
-        EventParts parts = validateEventParts(tipo, titulo, fecha, hora, grupoId, salon, actor);
-        CalendarEvent created = new CalendarEvent(nextEventId++, tipo, parts.title(), parts.date(), parts.time(), actor.nombre(),
+        EventParts parts = validateEventParts(type, title, date, time, groupId, room, actor);
+        CalendarEvent created = new CalendarEvent(nextEventId++, type, parts.title(), parts.date(), parts.time(), actor.name(),
                 parts.groupId(), parts.subjectId(), parts.teacherId(), parts.room());
         events.put(created.id(), created);
         return created;
     }
 
-    public synchronized CalendarEvent updateEvent(long id, EventType tipo, String titulo, LocalDate fecha, LocalTime hora, Long grupoId,
-            String salon, long actorId, Role actorRole) {
+    public synchronized CalendarEvent updateEvent(long id, EventType type, String title, LocalDate date, LocalTime time, Long groupId,
+            String room, long actorId, Role actorRole) {
         CalendarEvent current = requireEvent(id);
         User actor = requireUser(actorId);
         assertActorRole(actor, actorRole);
-        if (actor.rol() == Role.alumno) {
+        if (actor.role() == Role.student) {
             throw ApiException.forbidden("Los alumnos no pueden editar eventos.");
         }
-        if (actor.rol() == Role.profesor && !eventBelongsToTeacher(current, actor.id())) {
+        if (actor.role() == Role.teacher && !eventBelongsToTeacher(current, actor.id())) {
             throw ApiException.forbidden("Solo puedes editar eventos de tus grupos.");
         }
-        EventParts parts = validateEventParts(tipo == null ? current.tipo() : tipo, titulo, fecha, hora, grupoId, salon, actor);
-        CalendarEvent updated = new CalendarEvent(id, tipo == null ? current.tipo() : tipo, parts.title(), parts.date(), parts.time(),
-                current.creador(), parts.groupId(), parts.subjectId(), parts.teacherId(), parts.room());
+        EventParts parts = validateEventParts(type == null ? current.type() : type, title, date, time, groupId, room, actor);
+        CalendarEvent updated = new CalendarEvent(id, type == null ? current.type() : type, parts.title(), parts.date(), parts.time(),
+                current.creator(), parts.groupId(), parts.subjectId(), parts.teacherId(), parts.room());
         events.put(id, updated);
         return updated;
     }
@@ -388,10 +387,10 @@ public class DainoStore {
         CalendarEvent event = requireEvent(id);
         User actor = requireUser(actorId);
         assertActorRole(actor, actorRole);
-        if (actor.rol() == Role.alumno) {
+        if (actor.role() == Role.student) {
             throw ApiException.forbidden("Los alumnos no pueden eliminar eventos.");
         }
-        if (actor.rol() == Role.profesor && !eventBelongsToTeacher(event, actor.id())) {
+        if (actor.role() == Role.teacher && !eventBelongsToTeacher(event, actor.id())) {
             throw ApiException.forbidden("Solo puedes eliminar eventos de tus grupos.");
         }
         events.remove(id);
@@ -404,57 +403,57 @@ public class DainoStore {
         User user = requireUser(requireUserId(userId));
         assertActorRole(user, role);
         return events.values().stream()
-                .filter(event -> role == Role.profesor
-                        ? event.tipo() == EventType.aviso || eventBelongsToTeacher(event, user.id())
-                        : event.tipo() == EventType.aviso || eventVisibleToStudent(event, user.id()))
-                .sorted(Comparator.comparing(CalendarEvent::fecha))
+                .filter(event -> role == Role.teacher
+                        ? event.type() == EventType.notice || eventBelongsToTeacher(event, user.id())
+                        : event.type() == EventType.notice || eventVisibleToStudent(event, user.id()))
+                .sorted(Comparator.comparing(CalendarEvent::date))
                 .toList();
     }
 
-    public synchronized UserNote createNote(long usuarioId, String titulo, LocalDate fecha, LocalTime hora, String info) {
-        requireUser(usuarioId);
-        UserNote created = new UserNote(nextNoteId++, usuarioId, requireText(titulo, "El título de la nota es obligatorio."),
-                requireDate(fecha), hora == null ? LocalTime.of(9, 0) : hora, info == null ? "" : info.trim());
+    public synchronized UserNote createNote(long userId, String title, LocalDate date, LocalTime time, String info) {
+        requireUser(userId);
+        UserNote created = new UserNote(nextNoteId++, userId, requireText(title, "El título de la nota es obligatorio."),
+                requireDate(date), time == null ? LocalTime.of(9, 0) : time, info == null ? "" : info.trim());
         notes.put(created.id(), created);
         return created;
     }
 
-    public synchronized UserNote updateNote(long id, long usuarioId, String titulo, LocalDate fecha, LocalTime hora, String info) {
+    public synchronized UserNote updateNote(long id, long userId, String title, LocalDate date, LocalTime time, String info) {
         UserNote current = requireNote(id);
-        if (current.usuarioId() != usuarioId) {
+        if (current.userId() != userId) {
             throw ApiException.forbidden("Solo puedes editar tus propias notas.");
         }
-        UserNote updated = new UserNote(id, usuarioId, requireText(titulo, "El título de la nota es obligatorio."),
-                requireDate(fecha), hora == null ? current.hora() : hora, info == null ? current.info() : info.trim());
+        UserNote updated = new UserNote(id, userId, requireText(title, "El título de la nota es obligatorio."),
+                requireDate(date), time == null ? current.time() : time, info == null ? current.info() : info.trim());
         notes.put(id, updated);
         return updated;
     }
 
-    public synchronized void deleteNote(long id, long usuarioId) {
+    public synchronized void deleteNote(long id, long userId) {
         UserNote current = requireNote(id);
-        if (current.usuarioId() != usuarioId) {
+        if (current.userId() != userId) {
             throw ApiException.forbidden("Solo puedes eliminar tus propias notas.");
         }
         notes.remove(id);
     }
 
-    public synchronized List<UserNote> notesForUser(long usuarioId) {
-        requireUser(usuarioId);
+    public synchronized List<UserNote> notesForUser(long userId) {
+        requireUser(userId);
         return notes.values().stream()
-                .filter(note -> note.usuarioId() == usuarioId)
-                .sorted(Comparator.comparing(UserNote::fecha))
+                .filter(note -> note.userId() == userId)
+                .sorted(Comparator.comparing(UserNote::date))
                 .toList();
     }
 
-    public synchronized Faculty createFaculty(String nombre) {
-        Faculty created = new Faculty(nextFacultyId++, requireText(nombre, "El nombre de la facultad es obligatorio."));
+    public synchronized Faculty createFaculty(String name) {
+        Faculty created = new Faculty(nextFacultyId++, requireText(name, "El nombre de la facultad es obligatorio."));
         faculties.put(created.id(), created);
         return created;
     }
 
-    public synchronized Faculty updateFaculty(long id, String nombre) {
+    public synchronized Faculty updateFaculty(long id, String name) {
         requireFaculty(id);
-        Faculty updated = new Faculty(id, requireText(nombre, "El nombre de la facultad es obligatorio."));
+        Faculty updated = new Faculty(id, requireText(name, "El nombre de la facultad es obligatorio."));
         faculties.put(id, updated);
         return updated;
     }
@@ -475,116 +474,116 @@ public class DainoStore {
         notifications.replaceAll((id, notification) -> notification.withRead(true));
     }
 
-    private EventParts validateEventParts(EventType tipo, String titulo, LocalDate fecha, LocalTime hora, Long grupoId, String salon, User actor) {
-        if (tipo == null) {
+    private EventParts validateEventParts(EventType type, String title, LocalDate date, LocalTime time, Long groupId, String room, User actor) {
+        if (type == null) {
             throw ApiException.badRequest("El tipo de evento es obligatorio.");
         }
-        String title = requireText(titulo, "El nombre del evento es obligatorio.");
-        LocalDate eventDate = requireDate(fecha);
-        String room = salon == null ? "" : salon.trim();
-        if (room.length() > 50) {
+        String eventTitle = requireText(title, "El nombre del evento es obligatorio.");
+        LocalDate eventDate = requireDate(date);
+        String eventRoom = room == null ? "" : room.trim();
+        if (eventRoom.length() > 50) {
             throw ApiException.badRequest("El salón no puede superar los 50 caracteres.");
         }
 
         CourseGroup group = null;
         Long subjectId = null;
-        Long teacherId = actor.rol() == Role.profesor ? actor.id() : null;
-        if (grupoId != null) {
-            group = requireGroup(grupoId);
-            subjectId = group.materiaId();
-            teacherId = group.profesorId();
-            if (actor.rol() == Role.profesor && !Objects.equals(group.profesorId(), actor.id())) {
+        Long teacherId = actor.role() == Role.teacher ? actor.id() : null;
+        if (groupId != null) {
+            group = requireGroup(groupId);
+            subjectId = group.subjectId();
+            teacherId = group.teacherId();
+            if (actor.role() == Role.teacher && !Objects.equals(group.teacherId(), actor.id())) {
                 throw ApiException.forbidden("Solo puedes publicar eventos en tus grupos.");
             }
-        } else if (tipo == EventType.evento && actor.rol() == Role.profesor) {
+        } else if (type == EventType.event && actor.role() == Role.teacher) {
             throw ApiException.badRequest("Selecciona el grupo y materia del evento.");
         }
-        return new EventParts(title, eventDate, hora, group == null ? null : group.id(), subjectId, teacherId, room);
+        return new EventParts(eventTitle, eventDate, time, group == null ? null : group.id(), subjectId, teacherId, eventRoom);
     }
 
     private boolean eventBelongsToTeacher(CalendarEvent event, long teacherId) {
-        if (event.tipo() != EventType.evento) {
+        if (event.type() != EventType.event) {
             return false;
         }
-        if (event.profesorId() != null && event.profesorId() != teacherId) {
+        if (event.teacherId() != null && event.teacherId() != teacherId) {
             return false;
         }
         CourseGroup group = eventGroup(event);
         if (group != null) {
-            return Objects.equals(group.profesorId(), teacherId);
+            return Objects.equals(group.teacherId(), teacherId);
         }
         Subject subject = eventSubject(event);
         return subject != null && groups.values().stream()
-                .anyMatch(groupCandidate -> Objects.equals(groupCandidate.profesorId(), teacherId)
-                        && groupCandidate.materiaId() == subject.id());
+                .anyMatch(groupCandidate -> Objects.equals(groupCandidate.teacherId(), teacherId)
+                        && groupCandidate.subjectId() == subject.id());
     }
 
     private boolean eventVisibleToStudent(CalendarEvent event, long userId) {
-        if (event.tipo() != EventType.evento) {
+        if (event.type() != EventType.event) {
             return false;
         }
         List<Enrollment> studentEnrollments = enrollments.stream()
-                .filter(enrollment -> enrollment.alumnoId() == userId)
+                .filter(enrollment -> enrollment.studentId() == userId)
                 .toList();
-        if (event.grupoId() != null) {
+        if (event.groupId() != null) {
             CourseGroup group = eventGroup(event);
             return studentEnrollments.stream()
-                    .anyMatch(enrollment -> Objects.equals(enrollment.grupoId(), event.grupoId())
-                            || (enrollment.grupoId() == null && group != null && enrollment.materiaId() == group.materiaId()));
+                    .anyMatch(enrollment -> Objects.equals(enrollment.groupId(), event.groupId())
+                            || (enrollment.groupId() == null && group != null && enrollment.subjectId() == group.subjectId()));
         }
-        if (event.materiaId() != null) {
-            return studentEnrollments.stream().anyMatch(enrollment -> enrollment.materiaId() == event.materiaId());
+        if (event.subjectId() != null) {
+            return studentEnrollments.stream().anyMatch(enrollment -> enrollment.subjectId() == event.subjectId());
         }
         Subject subject = eventSubject(event);
-        return subject == null || studentEnrollments.stream().anyMatch(enrollment -> enrollment.materiaId() == subject.id());
+        return subject == null || studentEnrollments.stream().anyMatch(enrollment -> enrollment.subjectId() == subject.id());
     }
 
     private CourseGroup eventGroup(CalendarEvent event) {
-        if (event.grupoId() != null) {
-            return groups.get(event.grupoId());
+        if (event.groupId() != null) {
+            return groups.get(event.groupId());
         }
-        String title = stripAccents(event.titulo());
+        String title = stripAccents(event.title());
         return groups.values().stream()
                 .filter(group -> {
-                    Subject subject = subjects.get(group.materiaId());
+                    Subject subject = subjects.get(group.subjectId());
                     return subject != null
-                            && title.contains(stripAccents(group.grupo()))
-                            && title.contains(stripAccents(subject.nombre()));
+                            && title.contains(stripAccents(group.group()))
+                            && title.contains(stripAccents(subject.name()));
                 })
                 .findFirst()
                 .orElse(null);
     }
 
     private Subject eventSubject(CalendarEvent event) {
-        if (event.materiaId() != null) {
-            return subjects.get(event.materiaId());
+        if (event.subjectId() != null) {
+            return subjects.get(event.subjectId());
         }
         CourseGroup group = eventGroup(event);
         if (group != null) {
-            return subjects.get(group.materiaId());
+            return subjects.get(group.subjectId());
         }
-        String title = stripAccents(event.titulo());
+        String title = stripAccents(event.title());
         return subjects.values().stream()
-                .filter(subject -> title.contains(stripAccents(subject.nombre())))
+                .filter(subject -> title.contains(stripAccents(subject.name())))
                 .findFirst()
                 .orElse(null);
     }
 
-    private Set<Long> enrolledSubjectIds(long alumnoId) {
+    private Set<Long> enrolledSubjectIds(long studentId) {
         return enrollments.stream()
-                .filter(enrollment -> enrollment.alumnoId() == alumnoId)
-                .map(Enrollment::materiaId)
+                .filter(enrollment -> enrollment.studentId() == studentId)
+                .map(Enrollment::subjectId)
                 .collect(Collectors.toCollection(LinkedHashSet::new));
     }
 
-    private Set<Long> enrolledTeacherIds(long alumnoId) {
+    private Set<Long> enrolledTeacherIds(long studentId) {
         Set<Long> ids = new LinkedHashSet<>();
         enrollments.stream()
-                .filter(enrollment -> enrollment.alumnoId() == alumnoId)
+                .filter(enrollment -> enrollment.studentId() == studentId)
                 .forEach(enrollment -> groups.values().stream()
-                        .filter(group -> group.materiaId() == enrollment.materiaId()
-                                && (enrollment.grupoId() == null || group.id() == enrollment.grupoId()))
-                        .map(CourseGroup::profesorId)
+                        .filter(group -> group.subjectId() == enrollment.subjectId()
+                                && (enrollment.groupId() == null || group.id() == enrollment.groupId()))
+                        .map(CourseGroup::teacherId)
                         .filter(Objects::nonNull)
                         .forEach(ids::add));
         return ids;
@@ -597,22 +596,22 @@ public class DainoStore {
 
     private TeacherProfile mergeTeacherExtra(User user, TeacherProfile extra) {
         List<CourseGroup> teacherGroups = groups.values().stream()
-                .filter(group -> Objects.equals(group.profesorId(), user.id()))
+                .filter(group -> Objects.equals(group.teacherId(), user.id()))
                 .toList();
-        List<String> carreras = teacherGroups.stream()
-                .map(group -> subjects.get(group.materiaId()))
+        List<String> careers = teacherGroups.stream()
+                .map(group -> subjects.get(group.subjectId()))
                 .filter(Objects::nonNull)
-                .map(Subject::carrera)
+                .map(Subject::career)
                 .distinct()
                 .toList();
-        List<String> materias = teacherGroups.stream()
-                .map(group -> subjects.get(group.materiaId()))
+        List<String> subjectNames = teacherGroups.stream()
+                .map(group -> subjects.get(group.subjectId()))
                 .filter(Objects::nonNull)
-                .map(Subject::nombre)
+                .map(Subject::name)
                 .distinct()
                 .toList();
-        return new TeacherProfile(user.id(), user.nombre(), user.correo(), user.academia(),
-                carreras, materias, extra == null ? "" : extra.bio(), extra == null ? "" : extra.tel(), user.activo());
+        return new TeacherProfile(user.id(), user.name(), user.email(), user.academy(),
+                careers, subjectNames, extra == null ? "" : extra.bio(), extra == null ? "" : extra.phone(), user.active());
     }
 
     private void changeGroupCount(long groupId, int delta) {
@@ -630,21 +629,21 @@ public class DainoStore {
 
     private User requireStudent(long id) {
         User user = requireUser(id);
-        if (user.rol() != Role.alumno) {
+        if (user.role() != Role.student) {
             throw ApiException.badRequest("El usuario no es alumno.");
         }
-        if (!user.activo()) {
+        if (!user.active()) {
             throw ApiException.forbidden("La cuenta del alumno está inactiva.");
         }
         return user;
     }
 
-    private long requireStudentId(Long alumnoId) {
-        if (alumnoId == null) {
+    private long requireStudentId(Long studentId) {
+        if (studentId == null) {
             throw ApiException.badRequest("El id del alumno es obligatorio para este filtro.");
         }
-        requireStudent(alumnoId);
-        return alumnoId;
+        requireStudent(studentId);
+        return studentId;
     }
 
     private long requireUserId(Long userId) {
@@ -704,14 +703,14 @@ public class DainoStore {
 
     private void ensureEmailAvailable(String email, Long currentUserId) {
         boolean exists = users.values().stream()
-                .anyMatch(user -> user.correo().equalsIgnoreCase(email) && !Objects.equals(user.id(), currentUserId));
+                .anyMatch(user -> user.email().equalsIgnoreCase(email) && !Objects.equals(user.id(), currentUserId));
         if (exists) {
             throw ApiException.conflict("Ya existe una cuenta con ese correo.");
         }
     }
 
     private void assertActorRole(User actor, Role role) {
-        if (actor.rol() != role) {
+        if (actor.role() != role) {
             throw new ApiException(HttpStatus.FORBIDDEN, "El rol enviado no coincide con el usuario.");
         }
     }
@@ -738,19 +737,19 @@ public class DainoStore {
     }
 
     private void seed() {
-        users.put(1L, new User(1, "Ana Pérez", "ana.perez@upsin.edu.mx", "Alumno123", Role.alumno, "2023500378",
+        users.put(1L, new User(1, "Ana Pérez", "ana.perez@upsin.edu.mx", "Alumno123", Role.student, "2023500378",
                 "Tecnologías de la Información e Innovación Digital", 3, null, true));
-        users.put(2L, new User(2, "Luis García", "luis.garcia@upsin.edu.mx", "Profesor123", Role.profesor, null,
+        users.put(2L, new User(2, "Luis García", "luis.garcia@upsin.edu.mx", "Profesor123", Role.teacher, null,
                 null, null, "Ciencias Básicas", true));
-        users.put(3L, new User(3, "María López", "maria.lopez@upsin.edu.mx", "Profesor123", Role.profesor, null,
+        users.put(3L, new User(3, "María López", "maria.lopez@upsin.edu.mx", "Profesor123", Role.teacher, null,
                 null, null, "Tecnologías de la Información", true));
-        users.put(4L, new User(4, "Carlos Hernández", "carlos.hernandez@upsin.edu.mx", "Profesor123", Role.profesor, null,
+        users.put(4L, new User(4, "Carlos Hernández", "carlos.hernandez@upsin.edu.mx", "Profesor123", Role.teacher, null,
                 null, null, "Ciencias Básicas", false));
-        users.put(5L, new User(5, "Ana Torres", "ana.torres@upsin.edu.mx", "Profesor123", Role.profesor, null,
+        users.put(5L, new User(5, "Ana Torres", "ana.torres@upsin.edu.mx", "Profesor123", Role.teacher, null,
                 null, null, "Idiomas", true));
         users.put(6L, new User(6, "Administrador Sistema", "admin@upsin.edu.mx", "Admin123", Role.admin, null,
                 null, null, null, true));
-        users.put(7L, new User(7, "Juan Pérez", "juan.perez@upsin.edu.mx", "Alumno123", Role.alumno, "2023500221",
+        users.put(7L, new User(7, "Juan Pérez", "juan.perez@upsin.edu.mx", "Alumno123", Role.student, "2023500221",
                 "Mecatrónica", 9, null, true));
 
         faculties.put(1L, new Faculty(1, "Facultad de Ingeniería"));
@@ -802,33 +801,33 @@ public class DainoStore {
         enrollments.add(new Enrollment(7, 14, null, "Mecatrónica"));
         enrollments.add(new Enrollment(7, 13, null, "Mecatrónica"));
 
-        events.put(1L, new CalendarEvent(1, EventType.evento, "Examen Cálculo Integral · Grupo 6-1", LocalDate.of(2026, 7, 8),
+        events.put(1L, new CalendarEvent(1, EventType.event, "Examen Cálculo Integral · Grupo 6-1", LocalDate.of(2026, 7, 8),
                 LocalTime.of(10, 0), "Luis García", null, null, 2L, ""));
-        events.put(2L, new CalendarEvent(2, EventType.aviso, "Semana cultural", LocalDate.of(2026, 7, 10),
+        events.put(2L, new CalendarEvent(2, EventType.notice, "Semana cultural", LocalDate.of(2026, 7, 10),
                 null, "Administración", null, null, null, ""));
-        events.put(3L, new CalendarEvent(3, EventType.evento, "Examen Programación Orientada a Objetos · Grupo 9-1", LocalDate.of(2026, 7, 15),
+        events.put(3L, new CalendarEvent(3, EventType.event, "Examen Programación Orientada a Objetos · Grupo 9-1", LocalDate.of(2026, 7, 15),
                 LocalTime.of(12, 0), "María López", null, null, 3L, ""));
-        events.put(4L, new CalendarEvent(4, EventType.evento, "Entrega Proyecto Integrador", LocalDate.of(2026, 7, 22),
+        events.put(4L, new CalendarEvent(4, EventType.event, "Entrega Proyecto Integrador", LocalDate.of(2026, 7, 22),
                 LocalTime.of(23, 59), "María López", null, null, 3L, ""));
-        events.put(5L, new CalendarEvent(5, EventType.aviso, "Mantenimiento de plataforma", LocalDate.of(2026, 7, 5),
+        events.put(5L, new CalendarEvent(5, EventType.notice, "Mantenimiento de plataforma", LocalDate.of(2026, 7, 5),
                 LocalTime.of(2, 0), "Sistema", null, null, null, ""));
 
         notes.put(1L, new UserNote(1, 1, "Repasar integrales antes del parcial", LocalDate.of(2026, 7, 7),
                 LocalTime.of(9, 0), "Enfocarme en integración por partes y sustitución trigonométrica."));
 
-        notifications.put(1L, new NotificationItem(1, "sistema", "Sistema DAINO", "Mantenimiento programado el 5 de julio",
+        notifications.put(1L, new NotificationItem(1, "system", "Sistema DAINO", "Mantenimiento programado el 5 de julio",
                 "La plataforma no estará disponible de 2:00 a 4:00 AM...", "09:14 AM", false, null));
-        notifications.put(2L, new NotificationItem(2, "evento", "Luis García", "Examen Cálculo Integral · Grupo 6-1",
+        notifications.put(2L, new NotificationItem(2, "event", "Luis García", "Examen Cálculo Integral · Grupo 6-1",
                 "Se ha agregado un nuevo evento a tu calendario: Examen...", "Ayer", false, LocalDate.of(2026, 7, 8)));
-        notifications.put(3L, new NotificationItem(3, "nota", "Recordatorio DAINO", "Tienes una nota pendiente para hoy",
+        notifications.put(3L, new NotificationItem(3, "note", "Recordatorio DAINO", "Tienes una nota pendiente para hoy",
                 "Repasar integrales antes del parcial...", "Ayer", false, LocalDate.of(2026, 7, 7)));
-        notifications.put(4L, new NotificationItem(4, "persona", "María López", "Duda sobre la entrega del proyecto",
+        notifications.put(4L, new NotificationItem(4, "person", "María López", "Duda sobre la entrega del proyecto",
                 "Hola Ana, quería confirmar si el formato PDF es aceptado...", "Lun", true, null));
-        notifications.put(5L, new NotificationItem(5, "sistema", "Sistema DAINO", "Bienvenida a la nueva plataforma",
+        notifications.put(5L, new NotificationItem(5, "system", "Sistema DAINO", "Bienvenida a la nueva plataforma",
                 "Gracias por unirte a la comunidad universitaria DAINO...", "20 jun", true, null));
 
         users.values().stream()
-                .filter(user -> user.rol() == Role.profesor)
+                .filter(user -> user.role() == Role.teacher)
                 .forEach(user -> teacherExtras.put(user.id(), teacherProfileFor(user)));
     }
 

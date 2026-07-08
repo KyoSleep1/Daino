@@ -2,10 +2,10 @@ package com.daino.app.domain;
 
 public record Subject(
         long id,
-        String nombre,
-        String clave,
-        String carrera,
-        int cuatrimestre,
-        int creditos,
-        String descripcion) {
+        String name,
+        String code,
+        String career,
+        int term,
+        int credits,
+        String description) {
 }

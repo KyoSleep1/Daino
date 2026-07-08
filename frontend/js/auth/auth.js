@@ -77,13 +77,13 @@ $('#form-login').addEventListener('submit', (e)=>{
 
   if(!ok){ toast('error','Revisa el formulario','Corrige los campos marcados antes de continuar.'); return; }
 
-  const user = DB.usuarios.find(u => u.correo.toLowerCase() === email.toLowerCase());
+  const user = DB.users.find(u => u.email.toLowerCase() === email.toLowerCase());
   if(!user || user.password !== pass){
     setError('login-pass','Correo o contraseña incorrectos.');
     toast('error','No pudimos iniciar sesión','Verifica tu correo y contraseña.');
     return;
   }
-  if(!user.activo){
+  if(!user.active){
     toast('error','Cuenta inactiva','Tu cuenta está inactiva. Contacta al administrador.');
     return;
   }
@@ -93,12 +93,12 @@ $('#form-login').addEventListener('submit', (e)=>{
   setTimeout(()=>{
     btn.disabled = false; btn.textContent = 'Iniciar sesión';
     resetPasswordToggles($('#auth-root'));
-    login(user, user.rol);
+    login(user, user.role);
   }, 600);
 });
 
 /* ---- REGISTER ---- */
-wireNombreAutoClean('reg-name');
+wireNameAutoClean('reg-name');
 $('#form-register').addEventListener('submit', (e)=>{
   e.preventDefault();
   const nameRaw = $('#reg-name').value;
@@ -107,12 +107,12 @@ $('#form-register').addEventListener('submit', (e)=>{
   const pass2 = $('#reg-pass2').value;
   let ok = true;
 
-  const nameCheck = validateNombre(nameRaw);
+  const nameCheck = validateName(nameRaw);
   if(!nameCheck.valid){ setError('reg-name', nameCheck.message); ok=false; } else { setError('reg-name',''); $('#reg-name').value = nameCheck.normalized; }
 
   const emailCheck = validateEmailUpsin(email);
   if(!emailCheck.valid){ setError('reg-email', emailCheck.message); ok=false; } else setError('reg-email','');
-  if(emailCheck.valid && DB.usuarios.some(u=>u.correo.toLowerCase()===email.toLowerCase())){
+  if(emailCheck.valid && DB.users.some(u=>u.email.toLowerCase()===email.toLowerCase())){
     setError('reg-email','Ya existe una cuenta con ese correo.');
     ok=false;
   }
@@ -130,15 +130,15 @@ $('#form-register').addEventListener('submit', (e)=>{
 
   pendingEmail = email;
   pendingRegistration = {
-    id: nextId(DB.usuarios),
-    nombre: nameCheck.normalized,
-    correo: email,
+    id: nextId(DB.users),
+    name: nameCheck.normalized,
+    email: email,
     password: pass,
-    rol: 'alumno',
-    matricula: String(Date.now()).slice(-10),
-    carrera: '',
-    cuatrimestre: null,
-    activo: true,
+    role: 'student',
+    studentNumber: String(Date.now()).slice(-10),
+    career: '',
+    term: null,
+    active: true,
   };
   $('#verify-email-display').textContent = email;
   toast('success','Cuenta creada','Te enviamos un código de verificación.');
@@ -193,7 +193,7 @@ $('#form-recover-step3').addEventListener('submit', (e)=>{
 
   if(!ok){ toast('error','Revisa el formulario','Corrige los campos marcados.'); return; }
 
-  const user = DB.usuarios.find(u=>u.correo.toLowerCase()===pendingEmail.toLowerCase());
+  const user = DB.users.find(u=>u.email.toLowerCase()===pendingEmail.toLowerCase());
   if(user) user.password = pass;
   toast('success','Contraseña actualizada','Ya puedes iniciar sesión con tu nueva contraseña.');
   e.target.reset();
@@ -225,8 +225,8 @@ $('#btn-verify').addEventListener('click', ()=>{
     return;
   }
   setError('verify-code','');
-  if(pendingRegistration && !DB.usuarios.some(u=>u.correo.toLowerCase()===pendingRegistration.correo.toLowerCase())){
-    DB.usuarios.push(pendingRegistration);
+  if(pendingRegistration && !DB.users.some(u=>u.email.toLowerCase()===pendingRegistration.email.toLowerCase())){
+    DB.users.push(pendingRegistration);
   }
   pendingRegistration = null;
   $('#form-register').reset();

@@ -5,17 +5,17 @@ import com.daino.app.domain.User;
 
 public record UserDto(
         long id,
-        String nombre,
-        String correo,
-        Role rol,
-        String matricula,
-        String carrera,
-        Integer cuatrimestre,
-        String academia,
-        boolean activo) {
+        String name,
+        String email,
+        Role role,
+        String studentNumber,
+        String career,
+        Integer term,
+        String academy,
+        boolean active) {
 
     public static UserDto from(User user) {
-        return new UserDto(user.id(), user.nombre(), user.correo(), user.rol(), user.matricula(), user.carrera(),
-                user.cuatrimestre(), user.academia(), user.activo());
+        return new UserDto(user.id(), user.name(), user.email(), user.role(), user.studentNumber(), user.career(),
+                user.term(), user.academy(), user.active());
     }
 }

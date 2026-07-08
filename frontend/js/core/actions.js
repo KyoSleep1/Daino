@@ -27,11 +27,11 @@ document.addEventListener('click', (e)=>{
     case 'delete-subject': deleteSubject(id); break;
     case 'save-enrollment': saveSubjectEnrollment(id); break;
     case 'remove-enrollment': removeSubjectEnrollment(id); break;
-    case 'toggle-my-subjects': matFilters.mine = !matFilters.mine; render(); break;
-    case 'toggle-my-teachers': profFilters.mine = !profFilters.mine; render(); break;
+    case 'toggle-my-subjects': subjectFilters.mine = !subjectFilters.mine; render(); break;
+    case 'toggle-my-teachers': teacherFilters.mine = !teacherFilters.mine; render(); break;
 
-    case 'cal-prev': calState.month--; if(calState.month<0){calState.month=11;calState.year--;} render(); break;
-    case 'cal-next': calState.month++; if(calState.month>11){calState.month=0;calState.year++;} render(); break;
+    case 'cal-prev': calendarState.month--; if(calendarState.month<0){calendarState.month=11;calendarState.year--;} render(); break;
+    case 'cal-next': calendarState.month++; if(calendarState.month>11){calendarState.month=0;calendarState.year++;} render(); break;
     case 'open-create-note': createNoteModal(); break;
     case 'save-note': saveNote(); break;
     case 'edit-note': editNoteModal(id); break;
@@ -42,12 +42,12 @@ document.addEventListener('click', (e)=>{
     case 'edit-event': editEventModal(id); break;
     case 'save-event-edit': saveEventEdit(id); break;
     case 'delete-event': deleteEvent(id); break;
-    case 'view-day': viewDay(actionEl.dataset.fecha); break;
-    case 'go-to-notice': goToCalendarDate(actionEl.dataset.fecha, true); break;
+    case 'view-day': viewDay(actionEl.dataset.date); break;
+    case 'go-to-notice': goToCalendarDate(actionEl.dataset.date, true); break;
 
     case 'mail-folder': mailFolder = actionEl.dataset.folder; render(); break;
     case 'open-notification': openNotification(id); break;
-    case 'mark-all-read': DB.correos.forEach(c=>c.leido=true); updateMailBadge(); render(); toast('success','Listo','Todas las notificaciones se marcaron como leídas.'); break;
+    case 'mark-all-read': DB.notifications.forEach(c=>c.read=true); updateMailBadge(); render(); toast('success','Listo','Todas las notificaciones se marcaron como leídas.'); break;
 
     case 'create-user': createUserModal(); break;
     case 'save-user': saveUser(); break;
@@ -68,18 +68,18 @@ document.addEventListener('click', (e)=>{
 
     case 'goto-home': navigate('home'); break;
     case 'goto-calendar': navigate('calendar'); break;
-    case 'goto-calendar-detail': goToCalendarDate(actionEl.dataset.fecha, true); break;
+    case 'goto-calendar-detail': goToCalendarDate(actionEl.dataset.date, true); break;
     case 'goto-subjects': navigate('subjects'); break;
   }
 });
 
 /* Filter bar listeners re-wired every render */
 function wireViewEvents(){
-  registerDsel('prof-filter-materia', (val)=>{ profFilters.materia = val; render(); });
-  registerDsel('prof-filter-carrera', (val)=>{ profFilters.carrera = val; render(); });
-  registerDsel('mat-filter-carrera', (val)=>{ matFilters.carrera = val; render(); });
-  registerDsel('cal-month-select', (val)=>{ calState.month = Number(val); render(); });
-  registerDsel('cal-year-select', (val)=>{ calState.year = Number(val); render(); });
+  registerDsel('prof-filter-materia', (val)=>{ teacherFilters.subject = val; render(); });
+  registerDsel('prof-filter-carrera', (val)=>{ teacherFilters.career = val; render(); });
+  registerDsel('mat-filter-carrera', (val)=>{ subjectFilters.career = val; render(); });
+  registerDsel('cal-month-select', (val)=>{ calendarState.month = Number(val); render(); });
+  registerDsel('cal-year-select', (val)=>{ calendarState.year = Number(val); render(); });
   $$('.enrollment-career').forEach(el=> registerDsel(el.id, ()=>{}));
   $$('.enrollment-group').forEach(el=> registerDsel(el.id, ()=>{}));
   $$('.event-group-select').forEach(el=> registerDsel(el.id, updateEventGroupMeta));

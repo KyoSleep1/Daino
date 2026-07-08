@@ -4,15 +4,15 @@ import java.time.LocalDate;
 
 public record NotificationItem(
         long id,
-        String tipo,
-        String de,
-        String asunto,
+        String type,
+        String sender,
+        String subject,
         String preview,
-        String hora,
-        boolean leido,
-        LocalDate fecha) {
+        String time,
+        boolean read,
+        LocalDate date) {
 
     public NotificationItem withRead(boolean read) {
-        return new NotificationItem(id, tipo, de, asunto, preview, hora, read, fecha);
+        return new NotificationItem(id, type, sender, subject, preview, time, read, date);
     }
 }

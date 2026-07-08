@@ -32,23 +32,23 @@ public class SubjectController {
 
     @GetMapping("/api/subjects")
     public List<Subject> subjects(
-            @RequestParam(required = false) String carrera,
+            @RequestParam(required = false) String career,
             @RequestParam(defaultValue = "false") boolean mineOnly,
-            @RequestParam(required = false) Long alumnoId) {
-        return store.filterSubjects(carrera, mineOnly, alumnoId);
+            @RequestParam(required = false) Long studentId) {
+        return store.filterSubjects(career, mineOnly, studentId);
     }
 
     @PostMapping("/api/subjects")
     @ResponseStatus(HttpStatus.CREATED)
     public Subject createSubject(@Valid @RequestBody SubjectRequest request) {
-        return store.createSubject(request.nombre(), request.clave(), request.carrera(), request.cuatrimestre(),
-                request.creditos(), request.descripcion());
+        return store.createSubject(request.name(), request.code(), request.career(), request.term(),
+                request.credits(), request.description());
     }
 
     @PutMapping("/api/subjects/{id}")
     public Subject updateSubject(@PathVariable long id, @Valid @RequestBody SubjectUpdateRequest request) {
-        return store.updateSubject(id, request.nombre(), request.clave(), request.carrera(), request.cuatrimestre(),
-                request.creditos(), request.descripcion());
+        return store.updateSubject(id, request.name(), request.code(), request.career(), request.term(),
+                request.credits(), request.description());
     }
 
     @DeleteMapping("/api/subjects/{id}")
@@ -58,28 +58,28 @@ public class SubjectController {
     }
 
     @GetMapping("/api/groups")
-    public List<CourseGroup> groups(@RequestParam(required = false) Long materiaId, @RequestParam(required = false) Long profesorId) {
+    public List<CourseGroup> groups(@RequestParam(required = false) Long subjectId, @RequestParam(required = false) Long teacherId) {
         return store.groups().stream()
-                .filter(group -> materiaId == null || group.materiaId() == materiaId)
-                .filter(group -> profesorId == null || (group.profesorId() != null && group.profesorId().equals(profesorId)))
+                .filter(group -> subjectId == null || group.subjectId() == subjectId)
+                .filter(group -> teacherId == null || (group.teacherId() != null && group.teacherId().equals(teacherId)))
                 .toList();
     }
 
     public record SubjectRequest(
-            @NotBlank String nombre,
-            @NotBlank String clave,
-            @NotBlank String carrera,
-            Integer cuatrimestre,
-            Integer creditos,
-            String descripcion) {
+            @NotBlank String name,
+            @NotBlank String code,
+            @NotBlank String career,
+            Integer term,
+            Integer credits,
+            String description) {
     }
 
     public record SubjectUpdateRequest(
-            String nombre,
-            String clave,
-            String carrera,
-            Integer cuatrimestre,
-            Integer creditos,
-            String descripcion) {
+            String name,
+            String code,
+            String career,
+            Integer term,
+            Integer credits,
+            String description) {
     }
 }

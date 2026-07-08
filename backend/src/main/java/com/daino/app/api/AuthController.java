@@ -27,44 +27,44 @@ public class AuthController {
 
     @PostMapping("/login")
     public AuthResponse login(@Valid @RequestBody LoginRequest request) {
-        return AuthResponse.from(store.login(request.correo(), request.password()));
+        return AuthResponse.from(store.login(request.email(), request.password()));
     }
 
     @PostMapping("/register")
     public PendingRegistrationResponse register(@Valid @RequestBody RegisterRequest request) {
-        User pending = store.startRegistration(request.nombre(), request.correo(), request.password(), request.confirmPassword());
+        User pending = store.startRegistration(request.name(), request.email(), request.password(), request.confirmPassword());
         return new PendingRegistrationResponse(UserDto.from(pending), "pending_verification");
     }
 
     @PostMapping("/verify")
     public AuthResponse verify(@Valid @RequestBody VerifyRequest request) {
-        return AuthResponse.from(store.verifyRegistration(request.correo(), request.code()));
+        return AuthResponse.from(store.verifyRegistration(request.email(), request.code()));
     }
 
     @PostMapping("/recover-password")
     public UserDto recoverPassword(@Valid @RequestBody RecoverPasswordRequest request) {
-        return UserDto.from(store.resetPassword(request.correo(), request.code(), request.password(), request.confirmPassword()));
+        return UserDto.from(store.resetPassword(request.email(), request.code(), request.password(), request.confirmPassword()));
     }
 
     public record LoginRequest(
-            @NotBlank @Email String correo,
+            @NotBlank @Email String email,
             @NotBlank String password) {
     }
 
     public record RegisterRequest(
-            @NotBlank String nombre,
-            @NotBlank @Email String correo,
+            @NotBlank String name,
+            @NotBlank @Email String email,
             @NotBlank String password,
             @NotBlank String confirmPassword) {
     }
 
     public record VerifyRequest(
-            @NotBlank @Email String correo,
+            @NotBlank @Email String email,
             @NotBlank @Size(min = 5, max = 5) String code) {
     }
 
     public record RecoverPasswordRequest(
-            @NotBlank @Email String correo,
+            @NotBlank @Email String email,
             @NotBlank @Size(min = 5, max = 5) String code,
             @NotBlank String password,
             @NotBlank String confirmPassword) {

@@ -33,22 +33,22 @@ public class TeacherController {
 
     @GetMapping
     public List<TeacherProfile> teachers(
-            @RequestParam(required = false) String materia,
-            @RequestParam(required = false) String carrera,
+            @RequestParam(required = false) String subject,
+            @RequestParam(required = false) String career,
             @RequestParam(defaultValue = "false") boolean mineOnly,
-            @RequestParam(required = false) Long alumnoId) {
-        return store.filterTeachers(materia, carrera, mineOnly, alumnoId);
+            @RequestParam(required = false) Long studentId) {
+        return store.filterTeachers(subject, career, mineOnly, studentId);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public TeacherProfile createTeacher(@Valid @RequestBody TeacherRequest request) {
-        return store.createTeacher(request.nombre(), request.correo(), request.academia());
+        return store.createTeacher(request.name(), request.email(), request.academy());
     }
 
     @PutMapping("/{id}")
     public TeacherProfile updateTeacher(@PathVariable long id, @Valid @RequestBody TeacherUpdateRequest request) {
-        return store.updateTeacher(id, request.nombre(), request.correo(), request.academia(), request.bio(), request.tel());
+        return store.updateTeacher(id, request.name(), request.email(), request.academy(), request.bio(), request.phone());
     }
 
     @DeleteMapping("/{id}")
@@ -58,16 +58,16 @@ public class TeacherController {
     }
 
     public record TeacherRequest(
-            @NotBlank String nombre,
-            @NotBlank @Email String correo,
-            @NotBlank String academia) {
+            @NotBlank String name,
+            @NotBlank @Email String email,
+            @NotBlank String academy) {
     }
 
     public record TeacherUpdateRequest(
-            @NotBlank String nombre,
-            @NotBlank @Email String correo,
-            @NotBlank String academia,
+            @NotBlank String name,
+            @NotBlank @Email String email,
+            @NotBlank String academy,
             String bio,
-            String tel) {
+            String phone) {
     }
 }

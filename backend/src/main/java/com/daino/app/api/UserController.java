@@ -41,12 +41,12 @@ public class UserController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public UserDto createUser(@Valid @RequestBody CreateUserRequest request) {
-        return UserDto.from(store.createUser(request.nombre(), request.correo(), request.rol()));
+        return UserDto.from(store.createUser(request.name(), request.email(), request.role()));
     }
 
     @PutMapping("/{id}")
     public UserDto updateUser(@PathVariable long id, @Valid @RequestBody UpdateUserRequest request) {
-        return UserDto.from(store.updateUser(id, request.nombre(), request.correo(), request.activo()));
+        return UserDto.from(store.updateUser(id, request.name(), request.email(), request.active()));
     }
 
     @DeleteMapping("/{id}")
@@ -57,7 +57,7 @@ public class UserController {
 
     @PatchMapping("/{id}/profile")
     public UserDto updateProfile(@PathVariable long id, @Valid @RequestBody ProfileRequest request) {
-        return UserDto.from(store.updateProfile(id, request.nombre(), request.correo()));
+        return UserDto.from(store.updateProfile(id, request.name(), request.email()));
     }
 
     @PatchMapping("/{id}/password")
@@ -66,21 +66,21 @@ public class UserController {
     }
 
     public record CreateUserRequest(
-            @NotBlank String nombre,
-            @NotBlank @Email String correo,
+            @NotBlank String name,
+            @NotBlank @Email String email,
             @NotNull
-            Role rol) {
+            Role role) {
     }
 
     public record UpdateUserRequest(
-            @NotBlank String nombre,
-            @NotBlank @Email String correo,
-            Boolean activo) {
+            @NotBlank String name,
+            @NotBlank @Email String email,
+            Boolean active) {
     }
 
     public record ProfileRequest(
-            @NotBlank String nombre,
-            @NotBlank @Email String correo) {
+            @NotBlank String name,
+            @NotBlank @Email String email) {
     }
 
     public record PasswordRequest(

@@ -29,8 +29,8 @@ class DainoApiIntegrationTests {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                         {
-                          "nombre":"Pedro Antonio Ruiz",
-                          "correo":"pedro.ruiz@upsin.edu.mx",
+                          "name":"Pedro Antonio Ruiz",
+                          "email":"pedro.ruiz@upsin.edu.mx",
                           "password":"Alumno123",
                           "confirmPassword":"Alumno123"
                         }
@@ -42,23 +42,23 @@ class DainoApiIntegrationTests {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                         {
-                          "correo":"pedro.ruiz@upsin.edu.mx",
+                          "email":"pedro.ruiz@upsin.edu.mx",
                           "code":"12345"
                         }
                         """))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.role").value("alumno"));
+                .andExpect(jsonPath("$.role").value("student"));
 
         mockMvc.perform(post("/api/auth/login")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                         {
-                          "correo":"pedro.ruiz@upsin.edu.mx",
+                          "email":"pedro.ruiz@upsin.edu.mx",
                           "password":"Alumno123"
                         }
                         """))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.user.correo").value("pedro.ruiz@upsin.edu.mx"));
+                .andExpect(jsonPath("$.user.email").value("pedro.ruiz@upsin.edu.mx"));
     }
 
     @Test
@@ -67,8 +67,8 @@ class DainoApiIntegrationTests {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                         {
-                          "nombre":"Laura Patricia Soto",
-                          "correo":"laura@gmail.com",
+                          "name":"Laura Patricia Soto",
+                          "email":"laura@gmail.com",
                           "password":"Alumno123",
                           "confirmPassword":"Alumno123"
                         }
@@ -83,18 +83,18 @@ class DainoApiIntegrationTests {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                         {
-                          "grupoId":6,
-                          "carrera":"Tecnologías de la Información e Innovación Digital"
+                          "groupId":6,
+                          "career":"Tecnologías de la Información e Innovación Digital"
                         }
                         """))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.alumnoId").value(1))
-                .andExpect(jsonPath("$.materiaId").value(9))
-                .andExpect(jsonPath("$.grupoId").value(6));
+                .andExpect(jsonPath("$.studentId").value(1))
+                .andExpect(jsonPath("$.subjectId").value(9))
+                .andExpect(jsonPath("$.groupId").value(6));
 
         mockMvc.perform(get("/api/subjects")
                 .param("mineOnly", "true")
-                .param("alumnoId", "1"))
+                .param("studentId", "1"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Internet De Las Cosas")));
     }
@@ -105,26 +105,26 @@ class DainoApiIntegrationTests {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                         {
-                          "tipo":"evento",
-                          "titulo":"Revisión Proyecto Integrador III",
-                          "fecha":"2026-07-09",
-                          "hora":"11:07",
-                          "grupoId":7,
-                          "salon":"B-204",
+                          "type":"event",
+                          "title":"Revisión Proyecto Integrador III",
+                          "date":"2026-07-09",
+                          "time":"11:07",
+                          "groupId":7,
+                          "room":"B-204",
                           "actorId":2,
-                          "actorRole":"profesor"
+                          "actorRole":"teacher"
                         }
                         """))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.hora").value("11:07"))
-                .andExpect(jsonPath("$.materiaId").value(14))
-                .andExpect(jsonPath("$.profesorId").value(2))
-                .andExpect(jsonPath("$.salon").value("B-204"));
+                .andExpect(jsonPath("$.time").value("11:07"))
+                .andExpect(jsonPath("$.subjectId").value(14))
+                .andExpect(jsonPath("$.teacherId").value(2))
+                .andExpect(jsonPath("$.room").value("B-204"));
 
         mockMvc.perform(get("/api/events")
-                .param("role", "profesor")
+                .param("role", "teacher")
                 .param("userId", "2")
-                .param("tipo", "evento"))
+                .param("type", "event"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Revisión Proyecto Integrador III")))
                 .andExpect(content().string(not(containsString("Examen Programación Orientada"))));
@@ -136,14 +136,14 @@ class DainoApiIntegrationTests {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                         {
-                          "tipo":"evento",
-                          "titulo":"Evento inválido",
-                          "fecha":"2026-07-09",
-                          "hora":"10:13",
-                          "grupoId":6,
-                          "salon":"A-101",
+                          "type":"event",
+                          "title":"Evento inválido",
+                          "date":"2026-07-09",
+                          "time":"10:13",
+                          "groupId":6,
+                          "room":"A-101",
                           "actorId":2,
-                          "actorRole":"profesor"
+                          "actorRole":"teacher"
                         }
                         """))
                 .andExpect(status().isForbidden());
@@ -155,14 +155,14 @@ class DainoApiIntegrationTests {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                         {
-                          "usuarioId":1,
-                          "titulo":"Preparar exposición",
-                          "fecha":"2026-07-12",
-                          "hora":"14:37",
+                          "userId":1,
+                          "title":"Preparar exposición",
+                          "date":"2026-07-12",
+                          "time":"14:37",
                           "info":"Revisar rúbrica y material."
                         }
                         """))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.hora").value("14:37"));
+                .andExpect(jsonPath("$.time").value("14:37"));
     }
 }

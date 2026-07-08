@@ -74,7 +74,7 @@ function renderDtPopoverBody(fieldId){
   const s = DT_STATE[fieldId];
   const firstDay = new Date(s.year, s.month, 1).getDay();
   const daysInMonth = new Date(s.year, s.month+1, 0).getDate();
-  const monthOptions = MESES.map((m,i)=>({value:i,label:m}));
+  const monthOptions = MONTHS.map((m,i)=>({value:i,label:m}));
   const yearOptions = [];
   for(let y=DT_MIN_YEAR; y<=DT_MAX_YEAR; y++) yearOptions.push({value:y,label:String(y)});
 
@@ -111,7 +111,7 @@ function renderDtPopoverBody(fieldId){
       <button type="button" class="dt-nav-btn" data-dt-nav="1" data-field="${fieldId}" ${atMax?'disabled':''}>›</button>
     </div>
     <div class="dt-days-grid">
-      ${DOW.map(d=>`<div class="dt-dow">${d[0]}</div>`).join('')}
+      ${WEEKDAYS.map(d=>`<div class="dt-dow">${d[0]}</div>`).join('')}
       ${daysHTML}
     </div>
     ${timeHTML}

@@ -22,8 +22,8 @@ function render(){
   wireViewEvents();
 
   if(currentView === 'calendar' && highlightDay){
-    const iso = `${calState.year}-${String(calState.month+1).padStart(2,'0')}-${String(highlightDay).padStart(2,'0')}`;
-    const cell = viewArea.querySelector(`[data-fecha="${iso}"]`);
+    const iso = `${calendarState.year}-${String(calendarState.month+1).padStart(2,'0')}-${String(highlightDay).padStart(2,'0')}`;
+    const cell = viewArea.querySelector(`[data-date="${iso}"]`);
     if(cell){
       cell.classList.add('highlight');
       cell.scrollIntoView({behavior:'smooth', block:'center'});
@@ -33,4 +33,4 @@ function render(){
   }
 }
 
-function roleLabelOf(r){ return { alumno:'Alumno', profesor:'Profesor', admin:'Administrador' }[r] || r; }
+function roleLabelOf(r){ return { student:'Alumno', teacher:'Profesor', admin:'Administrador' }[r] || r; }

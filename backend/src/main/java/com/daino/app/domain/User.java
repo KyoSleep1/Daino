@@ -2,25 +2,25 @@ package com.daino.app.domain;
 
 public record User(
         long id,
-        String nombre,
-        String correo,
+        String name,
+        String email,
         String password,
-        Role rol,
-        String matricula,
-        String carrera,
-        Integer cuatrimestre,
-        String academia,
-        boolean activo) {
+        Role role,
+        String studentNumber,
+        String career,
+        Integer term,
+        String academy,
+        boolean active) {
 
     public User withAcademicData(String newCareer, Integer newTerm) {
-        return new User(id, nombre, correo, password, rol, matricula, newCareer, newTerm, academia, activo);
+        return new User(id, name, email, password, role, studentNumber, newCareer, newTerm, academy, active);
     }
 
     public User withPassword(String newPassword) {
-        return new User(id, nombre, correo, newPassword, rol, matricula, carrera, cuatrimestre, academia, activo);
+        return new User(id, name, email, newPassword, role, studentNumber, career, term, academy, active);
     }
 
     public User withActive(boolean active) {
-        return new User(id, nombre, correo, password, rol, matricula, carrera, cuatrimestre, academia, active);
+        return new User(id, name, email, password, role, studentNumber, career, term, academy, active);
     }
 }

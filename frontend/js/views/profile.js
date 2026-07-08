@@ -6,13 +6,13 @@ function renderProfile(){
     <div class="grid grid-2" style="align-items:start;">
       <div class="card">
         <div style="text-align:center;margin-bottom:16px;">
-          <div class="avatar-lg" style="margin:0 auto 10px;width:76px;height:76px;font-size:26px;">${initials(u.nombre)}</div>
-          <strong style="font-size:16px;">${u.nombre}</strong><br><span style="color:var(--gris-texto);font-size:13px;">${roleLabelOf(SESSION.role)}</span>
+          <div class="avatar-lg" style="margin:0 auto 10px;width:76px;height:76px;font-size:26px;">${initials(u.name)}</div>
+          <strong style="font-size:16px;">${u.name}</strong><br><span style="color:var(--gris-texto);font-size:13px;">${roleLabelOf(SESSION.role)}</span>
         </div>
-        <div class="field"><label>Correo institucional</label><input value="${u.correo}" disabled></div>
-        ${u.matricula ? `<div class="field"><label>Matrícula</label><input value="${u.matricula}" disabled></div>` : ''}
-        ${u.carrera ? `<div class="field"><label>Carrera</label><input value="${u.carrera}" disabled></div>` : ''}
-        ${u.academia ? `<div class="field"><label>Academia</label><input value="${u.academia}" disabled></div>` : ''}
+        <div class="field"><label>Correo institucional</label><input value="${u.email}" disabled></div>
+        ${u.studentNumber ? `<div class="field"><label>Matrícula</label><input value="${u.studentNumber}" disabled></div>` : ''}
+        ${u.career ? `<div class="field"><label>Carrera</label><input value="${u.career}" disabled></div>` : ''}
+        ${u.academy ? `<div class="field"><label>Academia</label><input value="${u.academy}" disabled></div>` : ''}
         <button class="btn btn-outline btn-block" data-action="edit-my-profile">Editar información</button>
       </div>
       <div class="card">
@@ -39,8 +39,8 @@ function editMyProfileModal(){
     <div class="modal-header"><h3>Editar mi información</h3><button class="modal-close" data-close>✕</button></div>
     <div class="modal-body">
       <form id="form-mi-perfil" novalidate>
-        <div class="field"><label for="mp-nombre">Nombre</label><input id="mp-nombre" value="${u.nombre}"><span class="field-error" data-error-for="mp-nombre"></span></div>
-        <div class="field"><label for="mp-correo">Correo</label><input id="mp-correo" value="${u.correo}"><span class="field-error" data-error-for="mp-correo"></span></div>
+        <div class="field"><label for="mp-nombre">Nombre</label><input id="mp-nombre" value="${u.name}"><span class="field-error" data-error-for="mp-nombre"></span></div>
+        <div class="field"><label for="mp-correo">Correo</label><input id="mp-correo" value="${u.email}"><span class="field-error" data-error-for="mp-correo"></span></div>
       </form>
     </div>
     <div class="modal-footer">
@@ -48,19 +48,19 @@ function editMyProfileModal(){
       <button class="btn btn-primary" data-action="save-my-profile">Guardar</button>
     </div>
   `);
-  wireNombreAutoClean('mp-nombre');
+  wireNameAutoClean('mp-nombre');
 }
 
 function saveMyProfile(){
-  const nameCheck = validateNombre($('#mp-nombre').value);
-  const correo = $('#mp-correo').value.trim();
-  const emailCheck = validateEmailUpsin(correo);
+  const nameCheck = validateName($('#mp-nombre').value);
+  const email = $('#mp-correo').value.trim();
+  const emailCheck = validateEmailUpsin(email);
   let ok = true;
   if(!nameCheck.valid){ setError('mp-nombre', nameCheck.message); ok=false; } else setError('mp-nombre','');
   if(!emailCheck.valid){ setError('mp-correo', emailCheck.message); ok=false; } else setError('mp-correo','');
   if(!ok){ toast('error','No se pudo guardar','Revisa los campos marcados.'); return; }
 
-  SESSION.user.nombre = nameCheck.normalized; SESSION.user.correo = correo;
+  SESSION.user.name = nameCheck.normalized; SESSION.user.email = email;
   $('#sidebar-user-name').textContent = nameCheck.normalized;
   $('#sidebar-avatar').textContent = initials(nameCheck.normalized);
   $('#topbar-avatar').textContent = initials(nameCheck.normalized);
@@ -93,18 +93,18 @@ function changePasswordModal(){
 }
 
 function saveNewPassword(){
-  const actual = $('#pw-actual').value;
-  const nueva = $('#pw-nueva').value;
+  const current = $('#pw-actual').value;
+  const nextPassword = $('#pw-nueva').value;
   const conf = $('#pw-confirmar').value;
   let ok = true;
-  if(!actual){ setError('pw-actual','Escribe tu contraseña actual.'); ok=false; }
-  else if(actual !== SESSION.user.password){ setError('pw-actual','La contraseña actual no es correcta.'); ok=false; }
+  if(!current){ setError('pw-actual','Escribe tu contraseña actual.'); ok=false; }
+  else if(current !== SESSION.user.password){ setError('pw-actual','La contraseña actual no es correcta.'); ok=false; }
   else setError('pw-actual','');
-  if(!nueva || nueva.length<8){ setError('pw-nueva','Debe tener al menos 8 caracteres.'); ok=false; } else setError('pw-nueva','');
-  if(nueva !== conf){ setError('pw-confirmar','Las contraseñas no coinciden.'); ok=false; } else setError('pw-confirmar','');
+  if(!nextPassword || nextPassword.length<8){ setError('pw-nueva','Debe tener al menos 8 caracteres.'); ok=false; } else setError('pw-nueva','');
+  if(nextPassword !== conf){ setError('pw-confirmar','Las contraseñas no coinciden.'); ok=false; } else setError('pw-confirmar','');
   if(!ok){ toast('error','No se pudo actualizar','Revisa los campos marcados.'); return; }
 
-  SESSION.user.password = nueva;
+  SESSION.user.password = nextPassword;
   closeModal();
   toast('success','Contraseña actualizada','Tu contraseña se cambió correctamente.');
 }

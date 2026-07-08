@@ -1,5 +1,0 @@
-When creating a teacher, the "academy" form field must use preset options instead of free text.
-When editing a teacher profile, it must be possible to edit the subjects they teach.
-Update the temporary database so profiles use three names per user because of validation.
-When editing a subject, it must be possible to assign the group it is taught to.
-In settings, replace "faculties" with careers. When editing a subject, include a career assignment field like the one used when creating a subject.

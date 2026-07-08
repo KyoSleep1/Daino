@@ -6,6 +6,6 @@ import com.daino.app.domain.CalendarEvent;
 import com.daino.app.domain.UserNote;
 
 public record CalendarResponse(
-        List<CalendarEvent> eventos,
-        List<UserNote> notas) {
+        List<CalendarEvent> events,
+        List<UserNote> notes) {
 }

@@ -1,10 +1,10 @@
 /* ---------- MATERIAS ---------- */
-let matFilters = { carrera:'', mine:false };
+let subjectFilters = { career:'', mine:false };
 function renderSubjects(){
-  const mySubjectIds = SESSION.role === 'alumno' ? enrolledSubjectIds(SESSION.user.id) : new Set();
-  const filtered = DB.materias.filter(m=>{
-    const matchCareer = !matFilters.carrera || m.carrera === matFilters.carrera;
-    const matchMine = SESSION.role !== 'alumno' || !matFilters.mine || mySubjectIds.has(m.id);
+  const mySubjectIds = SESSION.role === 'student' ? enrolledSubjectIds(SESSION.user.id) : new Set();
+  const filtered = DB.subjects.filter(m=>{
+    const matchCareer = !subjectFilters.career || m.career === subjectFilters.career;
+    const matchMine = SESSION.role !== 'student' || !subjectFilters.mine || mySubjectIds.has(m.id);
     return matchCareer && matchMine;
   });
 
@@ -15,23 +15,23 @@ function renderSubjects(){
     </div>
 
     <div class="filter-bar centered">
-      ${dselHTML('mat-filter-carrera', [{value:'',label:'Todas las carreras'}, ...CARRERAS.map(c=>({value:c,label:c}))], matFilters.carrera, 'Carrera')}
-      ${SESSION.role==='alumno' ? `<button class="btn btn-outline btn-sm ${matFilters.mine?'active-filter':''}" data-action="toggle-my-subjects">Mis materias</button>` : ''}
+      ${dselHTML('mat-filter-carrera', [{value:'',label:'Todas las carreras'}, ...CAREERS.map(c=>({value:c,label:c}))], subjectFilters.career, 'Carrera')}
+      ${SESSION.role==='student' ? `<button class="btn btn-outline btn-sm ${subjectFilters.mine?'active-filter':''}" data-action="toggle-my-subjects">Mis materias</button>` : ''}
     </div>
 
     ${filtered.length ? `<div class="grid grid-3">
       ${filtered.map(m=>{
-        const gruposDeMateria = DB.grupos.filter(g=>g.materiaId===m.id);
-        const profNames = [...new Set(gruposDeMateria.map(g=>DB.profesores.find(p=>p.id===g.profesorId)?.nombre).filter(Boolean))];
-        const enrollment = SESSION.role === 'alumno' ? studentEnrollment(SESSION.user.id, m.id) : null;
+        const subjectGroups = DB.groups.filter(g=>g.subjectId===m.id);
+        const teacherNames = [...new Set(subjectGroups.map(g=>DB.teachers.find(p=>p.id===g.teacherId)?.name).filter(Boolean))];
+        const enrollment = SESSION.role === 'student' ? studentEnrollment(SESSION.user.id, m.id) : null;
         return `
         <div class="entity-card">
           <div class="entity-top">
-            <div class="avatar-lg" style="background:var(--azul-principal);">${m.clave.slice(0,2)}</div>
-            <div><strong>${m.nombre}</strong><span>${m.clave} · Cuat. ${m.cuatrimestre}</span></div>
+            <div class="avatar-lg" style="background:var(--azul-principal);">${m.code.slice(0,2)}</div>
+            <div><strong>${m.name}</strong><span>${m.code} · Cuat. ${m.term}</span></div>
           </div>
-          <div class="entity-tags"><span class="badge badge-blue">${m.carrera}</span><span class="badge badge-green">${m.creditos} cr?ditos</span>${enrollment ? '<span class="badge badge-amber">Inscrito</span>' : ''}</div>
-          <span style="font-size:12px;color:var(--gris-texto);">👤 ${profNames.length ? profNames.join(', ') : 'Sin asignar'}</span>
+          <div class="entity-tags"><span class="badge badge-blue">${m.career}</span><span class="badge badge-green">${m.credits} cr?ditos</span>${enrollment ? '<span class="badge badge-amber">Inscrito</span>' : ''}</div>
+          <span style="font-size:12px;color:var(--gris-texto);">👤 ${teacherNames.length ? teacherNames.join(', ') : 'Sin asignar'}</span>
           <div class="entity-actions">
             <button class="btn btn-outline btn-sm" data-action="view-subject" data-id="${m.id}">Ver detalle</button>
           </div>
@@ -42,12 +42,12 @@ function renderSubjects(){
 }
 
 function subjectEnrollmentPanel(m, groups){
-  if(SESSION.role !== 'alumno') return '';
+  if(SESSION.role !== 'student') return '';
   const enrollment = studentEnrollment(SESSION.user.id, m.id);
-  const career = enrollment?.carrera || SESSION.user.carrera || m.carrera;
+  const career = enrollment?.career || SESSION.user.career || m.career;
   const groupOptions = groups.map(g=>{
-    const prof = DB.profesores.find(p=>p.id===g.profesorId);
-    return { value:g.id, label:`Grupo ${g.grupo} · ${prof?prof.nombre:'Sin asignar'}` };
+    const teacher = DB.teachers.find(p=>p.id===g.teacherId);
+    return { value:g.id, label:`Grupo ${g.group} · ${teacher?teacher.name:'Sin asignar'}` };
   });
 
   if(!groups.length){
@@ -61,8 +61,8 @@ function subjectEnrollmentPanel(m, groups){
   return `
     <div class="enrollment-panel">
       <h4>${enrollment ? 'Actualizar inscripción' : 'Inscribirme'}</h4>
-      <div class="field"><label>Carrera</label>${dselHTML(`enroll-career-${m.id}`, CARRERAS.map(c=>({value:c,label:c})), career, 'Carrera').replace('class="dsel dsel-inline"', 'class="dsel dsel-inline enrollment-career"')}</div>
-      <div class="field"><label>Grupo</label>${dselHTML(`enroll-group-${m.id}`, groupOptions, enrollment?.grupoId || groups[0].id, 'Grupo').replace('class="dsel dsel-inline"', 'class="dsel dsel-inline enrollment-group"')}</div>
+      <div class="field"><label>Carrera</label>${dselHTML(`enroll-career-${m.id}`, CAREERS.map(c=>({value:c,label:c})), career, 'Carrera').replace('class="dsel dsel-inline"', 'class="dsel dsel-inline enrollment-career"')}</div>
+      <div class="field"><label>Grupo</label>${dselHTML(`enroll-group-${m.id}`, groupOptions, enrollment?.groupId || groups[0].id, 'Grupo').replace('class="dsel dsel-inline"', 'class="dsel dsel-inline enrollment-group"')}</div>
       <div class="entity-actions">
         <button class="btn btn-primary btn-sm" data-action="save-enrollment" data-id="${m.id}">${enrollment ? 'Guardar inscripción' : 'Inscribirme'}</button>
         ${enrollment ? `<button class="btn btn-danger btn-sm" data-action="remove-enrollment" data-id="${m.id}">Desinscribirme</button>` : ''}
@@ -71,43 +71,43 @@ function subjectEnrollmentPanel(m, groups){
 }
 
 function viewSubject(id){
-  const m = DB.materias.find(x=>x.id===id);
-  const gruposDeMateria = DB.grupos.filter(g=>g.materiaId===id);
-  const esEstadias = m.cuatrimestre === 6;
-  const puedeEditar = SESSION.role==='admin' || (SESSION.role==='profesor' && gruposDeMateria.some(g=>g.profesorId===SESSION.user.id));
+  const m = DB.subjects.find(x=>x.id===id);
+  const subjectGroups = DB.groups.filter(g=>g.subjectId===id);
+  const isInternshipTerm = m.term === 6;
+  const canEdit = SESSION.role==='admin' || (SESSION.role==='teacher' && subjectGroups.some(g=>g.teacherId===SESSION.user.id));
   openModal(`
-    <div class="modal-header"><h3>${m.nombre}</h3><button class="modal-close" data-close>✕</button></div>
+    <div class="modal-header"><h3>${m.name}</h3><button class="modal-close" data-close>✕</button></div>
     <div class="modal-body">
       <div class="entity-tags" style="margin-bottom:14px;">
-        <span class="badge badge-blue">${m.clave}</span>
-        <span class="badge badge-green">${m.creditos} créditos</span>
-        <span class="badge badge-amber">${m.cuatrimestre}° cuatrimestre</span>
+        <span class="badge badge-blue">${m.code}</span>
+        <span class="badge badge-green">${m.credits} créditos</span>
+        <span class="badge badge-amber">${m.term}° cuatrimestre</span>
       </div>
-      <div class="field"><label>Carrera</label><input value="${m.carrera}" disabled></div>
-      <div class="field"><label>Descripción</label><textarea rows="3" disabled>${m.descripcion}</textarea></div>
+      <div class="field"><label>Carrera</label><input value="${m.career}" disabled></div>
+      <div class="field"><label>Descripción</label><textarea rows="3" disabled>${m.description}</textarea></div>
       <label style="display:block;font-size:12.5px;font-weight:600;color:var(--text-heading);margin:14px 0 8px;">Grupos</label>
-      ${esEstadias
+      ${isInternshipTerm
         ? `<p class="field-hint">Los alumnos de 6° cuatrimestre están en estadías, por lo que esta materia no tiene grupos activos este periodo.</p>`
-        : gruposDeMateria.length
-          ? gruposDeMateria.map(g=>{
-              const prof = DB.profesores.find(p=>p.id===g.profesorId);
-              return `<div class="grupo-row"><strong>Grupo ${g.grupo}</strong><span>${prof?prof.nombre:'Sin asignar'} · ${g.alumnos} alumnos</span></div>`;
+        : subjectGroups.length
+          ? subjectGroups.map(g=>{
+              const teacher = DB.teachers.find(p=>p.id===g.teacherId);
+              return `<div class="grupo-row"><strong>Grupo ${g.group}</strong><span>${teacher?teacher.name:'Sin asignar'} · ${g.students} alumnos</span></div>`;
             }).join('')
-          : `<p class="field-hint">No hay grupos activos para esta materia en el periodo actual.</p>`}
-      ${subjectEnrollmentPanel(m, gruposDeMateria)}
+          : `<p class="field-hint">No hay groups activos para esta subject en el periodo current.</p>`}
+      ${subjectEnrollmentPanel(m, subjectGroups)}
     </div>
     <div class="modal-footer">
-      ${puedeEditar ? `<button class="btn btn-outline" data-action="edit-subject" data-id="${m.id}">Editar</button>` : ''}
+      ${canEdit ? `<button class="btn btn-outline" data-action="edit-subject" data-id="${m.id}">Editar</button>` : ''}
       <button class="btn btn-dark" data-close>Cerrar</button>
     </div>
   `);
 }
 
 function saveSubjectEnrollment(id){
-  const m = DB.materias.find(x=>x.id===id);
+  const m = DB.subjects.find(x=>x.id===id);
   const career = document.getElementById(`enroll-career-${id}`)?.dataset.value;
   const groupId = Number(document.getElementById(`enroll-group-${id}`)?.dataset.value);
-  const group = DB.grupos.find(g=>g.id===groupId && g.materiaId===id);
+  const group = DB.groups.find(g=>g.id===groupId && g.subjectId===id);
 
   if(!career || !group){
     toast('error','Inscripción incompleta','Selecciona una carrera y un grupo activo.');
@@ -116,46 +116,46 @@ function saveSubjectEnrollment(id){
 
   const current = studentEnrollment(SESSION.user.id, id);
   if(current){
-    if(current.grupoId && current.grupoId !== groupId){
-      const oldGroup = DB.grupos.find(g=>g.id===current.grupoId);
-      if(oldGroup && oldGroup.alumnos > 0) oldGroup.alumnos--;
-      group.alumnos++;
+    if(current.groupId && current.groupId !== groupId){
+      const oldGroup = DB.groups.find(g=>g.id===current.groupId);
+      if(oldGroup && oldGroup.students > 0) oldGroup.students--;
+      group.students++;
     }
-    current.grupoId = groupId;
-    current.carrera = career;
+    current.groupId = groupId;
+    current.career = career;
   } else {
-    DB.inscripciones.push({ alumnoId:SESSION.user.id, materiaId:id, grupoId, carrera:career });
-    group.alumnos++;
+    DB.enrollments.push({ studentId:SESSION.user.id, subjectId:id, groupId, career:career });
+    group.students++;
   }
 
-  SESSION.user.carrera = career;
-  SESSION.user.cuatrimestre = m.cuatrimestre;
+  SESSION.user.career = career;
+  SESSION.user.term = m.term;
   closeModal();
-  toast('success','Inscripción guardada',`Quedaste inscrito en ${m.nombre}.`);
+  toast('success','Inscripción guardada',`Quedaste inscrito en ${m.name}.`);
   render();
 }
 
 function removeSubjectEnrollment(id){
   const current = studentEnrollment(SESSION.user.id, id);
   if(!current) return;
-  const group = DB.grupos.find(g=>g.id===current.grupoId);
-  if(group && group.alumnos > 0) group.alumnos--;
-  DB.inscripciones = DB.inscripciones.filter(i=>!(i.alumnoId===SESSION.user.id && i.materiaId===id));
+  const group = DB.groups.find(g=>g.id===current.groupId);
+  if(group && group.students > 0) group.students--;
+  DB.enrollments = DB.enrollments.filter(i=>!(i.studentId===SESSION.user.id && i.subjectId===id));
   closeModal();
   toast('success','Inscripción eliminada','La materia fue retirada de tus materias en curso.');
   render();
 }
 
 function editSubject(id){
-  const m = DB.materias.find(x=>x.id===id);
+  const m = DB.subjects.find(x=>x.id===id);
   openModal(`
     <div class="modal-header"><h3>Editar materia</h3><button class="modal-close" data-close>✕</button></div>
     <div class="modal-body">
       <form id="form-edit-materia" novalidate>
-        <div class="field"><label for="em-nombre">Nombre</label><input id="em-nombre" value="${m.nombre}"><span class="field-error" data-error-for="em-nombre"></span></div>
-        <div class="field"><label for="em-clave">Clave (general, no de un grupo)</label><input id="em-clave" value="${m.clave}"><span class="field-error" data-error-for="em-clave"></span></div>
-        <div class="field"><label for="em-creditos">Créditos</label><input id="em-creditos" type="number" min="1" value="${m.creditos}"></div>
-        <div class="field"><label for="em-desc">Descripción</label><textarea id="em-desc" rows="3">${m.descripcion}</textarea></div>
+        <div class="field"><label for="em-nombre">Nombre</label><input id="em-nombre" value="${m.name}"><span class="field-error" data-error-for="em-nombre"></span></div>
+        <div class="field"><label for="em-clave">Clave (general, no de un grupo)</label><input id="em-clave" value="${m.code}"><span class="field-error" data-error-for="em-clave"></span></div>
+        <div class="field"><label for="em-creditos">Créditos</label><input id="em-creditos" type="number" min="1" value="${m.credits}"></div>
+        <div class="field"><label for="em-desc">Descripción</label><textarea id="em-desc" rows="3">${m.description}</textarea></div>
       </form>
     </div>
     <div class="modal-footer">
@@ -166,15 +166,15 @@ function editSubject(id){
 }
 
 function saveSubject(id){
-  const nombre = $('#em-nombre').value.trim();
-  const clave = $('#em-clave').value.trim();
+  const name = $('#em-nombre').value.trim();
+  const code = $('#em-clave').value.trim();
   let ok = true;
-  if(!nombre){ setError('em-nombre','El nombre es obligatorio.'); ok=false; } else setError('em-nombre','');
-  if(!clave){ setError('em-clave','La clave es obligatoria.'); ok=false; } else setError('em-clave','');
+  if(!name){ setError('em-nombre','El nombre es obligatorio.'); ok=false; } else setError('em-nombre','');
+  if(!code){ setError('em-clave','La clave es obligatoria.'); ok=false; } else setError('em-clave','');
   if(!ok){ toast('error','No se pudo guardar','Revisa los campos marcados.'); return; }
 
-  const m = DB.materias.find(x=>x.id===id);
-  m.nombre=nombre; m.clave=clave; m.creditos=Number($('#em-creditos').value)||m.creditos; m.descripcion=$('#em-desc').value.trim();
+  const m = DB.subjects.find(x=>x.id===id);
+  m.name=name; m.code=code; m.credits=Number($('#em-creditos').value)||m.credits; m.description=$('#em-desc').value.trim();
   closeModal();
   toast('success','Materia actualizada','Los cambios se guardaron correctamente.');
   render();
@@ -188,10 +188,10 @@ function manageSubjects(){
         <table>
           <thead><tr><th>Materia</th><th>Clave</th><th>Acciones</th></tr></thead>
           <tbody>
-            ${DB.materias.map(m=>`
+            ${DB.subjects.map(m=>`
               <tr>
-                <td>${m.nombre}</td>
-                <td>${m.clave}</td>
+                <td>${m.name}</td>
+                <td>${m.code}</td>
                 <td class="row-actions">
                   <button class="icon-action" data-action="edit-subject" data-id="${m.id}" title="Editar">✏️</button>
                   <button class="icon-action danger" data-action="delete-subject" data-id="${m.id}" title="Eliminar">🗑️</button>
@@ -215,7 +215,7 @@ function showCreateSubjectForm(){
         <div class="field"><label for="nm-nombre">Nombre de la materia</label><input id="nm-nombre" placeholder="Algoritmos Avanzados"><span class="field-error" data-error-for="nm-nombre"></span></div>
         <div class="field"><label for="nm-clave">Clave general</label><input id="nm-clave" placeholder="Ej. ALG-AVZ"><span class="field-hint">Un código para la materia en general — no de un grupo en particular.</span><span class="field-error" data-error-for="nm-clave"></span></div>
         <div class="field"><label for="nm-carrera">Carrera</label>
-          <select id="nm-carrera"><option value="">Selecciona una carrera</option>${CARRERAS.map(c=>`<option>${c}</option>`).join('')}</select>
+          <select id="nm-carrera"><option value="">Selecciona una carrera</option>${CAREERS.map(c=>`<option>${c}</option>`).join('')}</select>
           <span class="field-error" data-error-for="nm-carrera"></span>
         </div>
         <div class="field"><label for="nm-cuatrimestre">Cuatrimestre</label><input id="nm-cuatrimestre" type="number" min="1" max="9" placeholder="5"></div>
@@ -229,30 +229,30 @@ function showCreateSubjectForm(){
 }
 
 function saveNewSubject(){
-  const nombre = $('#nm-nombre').value.trim();
-  const clave = $('#nm-clave').value.trim();
-  const carrera = $('#nm-carrera').value.trim();
+  const name = $('#nm-nombre').value.trim();
+  const code = $('#nm-clave').value.trim();
+  const career = $('#nm-carrera').value.trim();
   let ok = true;
-  if(!nombre){ setError('nm-nombre','Escribe el nombre.'); ok=false; } else setError('nm-nombre','');
-  if(!clave){ setError('nm-clave','La clave es obligatoria.'); ok=false; } else setError('nm-clave','');
-  if(!carrera){ setError('nm-carrera','Indica la carrera.'); ok=false; } else setError('nm-carrera','');
+  if(!name){ setError('nm-nombre','Escribe el nombre.'); ok=false; } else setError('nm-nombre','');
+  if(!code){ setError('nm-clave','La clave es obligatoria.'); ok=false; } else setError('nm-clave','');
+  if(!career){ setError('nm-carrera','Indica la carrera.'); ok=false; } else setError('nm-carrera','');
   if(!ok){ toast('error','Faltan datos','Completa el formulario correctamente.'); return; }
 
-  DB.materias.push({ id:Date.now(), nombre, clave, carrera, cuatrimestre:Number($('#nm-cuatrimestre').value)||1, creditos:6, descripcion:'' });
+  DB.subjects.push({ id:Date.now(), name, code, career, term:Number($('#nm-cuatrimestre').value)||1, credits:6, description:'' });
   closeModal();
-  toast('success','Materia creada', `${nombre} fue agregada al plan de estudios.`);
+  toast('success','Materia creada', `${name} fue agregada al plan de estudios.`);
   render();
 }
 
 function deleteSubject(id){
-  const m = DB.materias.find(x=>x.id===id);
+  const m = DB.subjects.find(x=>x.id===id);
   confirmModal({
     title:'¿Eliminar materia?',
-    body:`Se eliminará <strong>${m.nombre}</strong> permanentemente del sistema.`,
+    body:`Se eliminará <strong>${m.name}</strong> permanentemente del sistema.`,
     confirmText:'Eliminar', confirmClass:'btn-danger',
     onConfirm: ()=>{
-      DB.materias = DB.materias.filter(x=>x.id!==id);
-      DB.grupos = DB.grupos.filter(g=>g.materiaId!==id);
+      DB.subjects = DB.subjects.filter(x=>x.id!==id);
+      DB.groups = DB.groups.filter(g=>g.subjectId!==id);
       toast('success','Materia eliminada','El registro se eliminó correctamente.');
       manageSubjects();
     }

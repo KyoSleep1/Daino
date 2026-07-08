@@ -7,9 +7,9 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 
 public record UserNote(
         long id,
-        long usuarioId,
-        String titulo,
-        LocalDate fecha,
-        @JsonFormat(pattern = "HH:mm") LocalTime hora,
+        long userId,
+        String title,
+        LocalDate date,
+        @JsonFormat(pattern = "HH:mm") LocalTime time,
         String info) {
 }

@@ -37,12 +37,12 @@ public class FacultyController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public Faculty createFaculty(@Valid @RequestBody FacultyRequest request) {
-        return store.createFaculty(request.nombre());
+        return store.createFaculty(request.name());
     }
 
     @PutMapping("/{id}")
     public Faculty updateFaculty(@PathVariable long id, @Valid @RequestBody FacultyRequest request) {
-        return store.updateFaculty(id, request.nombre());
+        return store.updateFaculty(id, request.name());
     }
 
     @DeleteMapping("/{id}")
@@ -51,6 +51,6 @@ public class FacultyController {
         store.deleteFaculty(id);
     }
 
-    public record FacultyRequest(@NotBlank String nombre) {
+    public record FacultyRequest(@NotBlank String name) {
     }
 }

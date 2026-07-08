@@ -4,19 +4,19 @@ import java.util.List;
 
 public record TeacherProfile(
         long id,
-        String nombre,
-        String correo,
-        String academia,
-        List<String> carreras,
-        List<String> materias,
+        String name,
+        String email,
+        String academy,
+        List<String> careers,
+        List<String> subjects,
         String bio,
-        String tel,
-        boolean activo) {
+        String phone,
+        boolean active) {
 
     public TeacherProfile {
-        carreras = carreras == null ? List.of() : List.copyOf(carreras);
-        materias = materias == null ? List.of() : List.copyOf(materias);
+        careers = careers == null ? List.of() : List.copyOf(careers);
+        subjects = subjects == null ? List.of() : List.copyOf(subjects);
         bio = bio == null ? "" : bio;
-        tel = tel == null ? "" : tel;
+        phone = phone == null ? "" : phone;
     }
 }

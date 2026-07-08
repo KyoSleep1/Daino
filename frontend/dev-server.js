@@ -33,7 +33,7 @@ function sendFile(res, filePath){
 }
 
 const server = http.createServer((req, res)=>{
-  const url = new URL(req.url, `http://${host}`);
+  const url = new URL(req.url, `https://${host}`);
   const pathname = decodeURIComponent(url.pathname === '/' ? '/index.html' : url.pathname);
   const filePath = path.normalize(path.join(root, pathname));
 
@@ -47,5 +47,5 @@ const server = http.createServer((req, res)=>{
 });
 
 server.listen(port, host, ()=>{
-  console.log(`DAINO frontend running at http://${host}:${port}/`);
+  console.log(`DAINO frontend running at https://${host}:${port}/`);
 });

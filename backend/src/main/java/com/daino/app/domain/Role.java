@@ -3,8 +3,8 @@ package com.daino.app.domain;
 import com.daino.app.common.ApiException;
 
 public enum Role {
-    alumno,
-    profesor,
+    student,
+    teacher,
     admin;
 
     public static Role parse(String value) {
@@ -14,7 +14,7 @@ public enum Role {
         try {
             return Role.valueOf(value.trim().toLowerCase());
         } catch (IllegalArgumentException ex) {
-            throw ApiException.badRequest("El rol debe ser alumno, profesor o admin.");
+            throw ApiException.badRequest("El rol debe ser student, teacher o admin.");
         }
     }
 }

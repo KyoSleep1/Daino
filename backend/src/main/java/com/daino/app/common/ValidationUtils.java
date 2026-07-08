@@ -8,7 +8,7 @@ import java.util.regex.Pattern;
 public final class ValidationUtils {
 
     public static final String EMAIL_DOMAIN = "upsin.edu.mx";
-    public static final List<String> CARRERAS = List.of(
+    public static final List<String> CAREERS = List.of(
             "Tecnologías de la Información e Innovación Digital",
             "Biotecnología",
             "Mecatrónica",
@@ -80,7 +80,7 @@ public final class ValidationUtils {
 
     public static String validateCareer(String career) {
         String value = requireText(career, "Selecciona una carrera.");
-        if (!CARRERAS.contains(value)) {
+        if (!CAREERS.contains(value)) {
             throw ApiException.badRequest("La carrera seleccionada no existe en el catálogo.");
         }
         return value;

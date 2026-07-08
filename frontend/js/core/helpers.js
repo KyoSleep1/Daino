@@ -37,7 +37,7 @@ function validateEmailUpsin(raw){
 }
 
 /* ---- Nombre completo validation + auto-normalization ---- */
-function normalizeNombre(raw){
+function normalizeName(raw){
   const collapsed = raw.replace(/\s+/g,' ').trim();
   return collapsed.split(' ').map(w=>{
     if(!w) return w;
@@ -48,7 +48,7 @@ function normalizeNombre(raw){
   }).join(' ');
 }
 
-function validateNombre(raw){
+function validateName(raw){
   const collapsed = (raw||'').replace(/\s+/g,' ').trim();
   if(!collapsed) return { valid:false, message:'Escribe tu nombre completo.' };
   if(collapsed.length < 8) return { valid:false, message:'El nombre debe tener al menos 8 caracteres.' };
@@ -57,11 +57,11 @@ function validateNombre(raw){
   if(!validChars.test(collapsed)) return { valid:false, message:'Solo se permiten letras, espacios, guiones y apóstrofes (sin números ni símbolos).' };
   const wordCount = collapsed.split(' ').filter(Boolean).length;
   if(wordCount < 3) return { valid:false, message:'Escribe tu nombre completo (mínimo 3 palabras).' };
-  return { valid:true, message:'', normalized: normalizeNombre(collapsed) };
+  return { valid:true, message:'', normalized: normalizeName(collapsed) };
 }
 
 // Live-collapse of double spaces while typing a name field
-function wireNombreAutoClean(inputId){
+function wireNameAutoClean(inputId){
   const el = document.getElementById(inputId);
   if(!el || el.dataset.autocleanWired) return;
   el.dataset.autocleanWired = '1';
@@ -82,62 +82,62 @@ function nextId(items){
 }
 
 function studentEnrollment(userId, subjectId){
-  return DB.inscripciones.find(i=>i.alumnoId===userId && i.materiaId===subjectId);
+  return DB.enrollments.find(i=>i.studentId===userId && i.subjectId===subjectId);
 }
 
 function studentEnrollments(userId){
-  return DB.inscripciones.filter(i=>i.alumnoId===userId);
+  return DB.enrollments.filter(i=>i.studentId===userId);
 }
 
 function enrolledSubjectIds(userId){
-  return new Set(studentEnrollments(userId).map(i=>i.materiaId));
+  return new Set(studentEnrollments(userId).map(i=>i.subjectId));
 }
 
 function enrolledTeacherIds(userId){
   const ids = new Set();
   studentEnrollments(userId).forEach(enrollment=>{
-    DB.grupos
-      .filter(g=>g.materiaId===enrollment.materiaId && (!enrollment.grupoId || g.id===enrollment.grupoId))
-      .forEach(g=>{ if(g.profesorId) ids.add(g.profesorId); });
+    DB.groups
+      .filter(g=>g.subjectId===enrollment.subjectId && (!enrollment.groupId || g.id===enrollment.groupId))
+      .forEach(g=>{ if(g.teacherId) ids.add(g.teacherId); });
   });
   return ids;
 }
 
 function eventGroup(ev){
-  if(ev.grupoId) return DB.grupos.find(g=>g.id===ev.grupoId);
-  const title = (ev.titulo||'').toLowerCase();
-  return DB.grupos.find(g=>{
-    const subject = DB.materias.find(m=>m.id===g.materiaId);
-    return subject && title.includes(g.grupo.toLowerCase()) && title.includes(subject.nombre.toLowerCase());
+  if(ev.groupId) return DB.groups.find(g=>g.id===ev.groupId);
+  const title = (ev.title||'').toLowerCase();
+  return DB.groups.find(g=>{
+    const subject = DB.subjects.find(m=>m.id===g.subjectId);
+    return subject && title.includes(g.group.toLowerCase()) && title.includes(subject.name.toLowerCase());
   });
 }
 
 function eventSubject(ev){
-  if(ev.materiaId) return DB.materias.find(m=>m.id===ev.materiaId);
+  if(ev.subjectId) return DB.subjects.find(m=>m.id===ev.subjectId);
   const group = eventGroup(ev);
-  if(group) return DB.materias.find(m=>m.id===group.materiaId);
-  const title = (ev.titulo||'').toLowerCase();
-  return DB.materias.find(m=>title.includes(m.nombre.toLowerCase()));
+  if(group) return DB.subjects.find(m=>m.id===group.subjectId);
+  const title = (ev.title||'').toLowerCase();
+  return DB.subjects.find(m=>title.includes(m.name.toLowerCase()));
 }
 
 function eventBelongsToTeacher(ev, teacherId){
-  if(ev.tipo !== 'evento') return false;
-  if(ev.profesorId && ev.profesorId !== teacherId) return false;
+  if(ev.type !== 'event') return false;
+  if(ev.teacherId && ev.teacherId !== teacherId) return false;
   const group = eventGroup(ev);
-  if(group) return group.profesorId === teacherId;
+  if(group) return group.teacherId === teacherId;
   const subject = eventSubject(ev);
-  if(subject) return DB.grupos.some(g=>g.profesorId===teacherId && g.materiaId===subject.id);
-  return ev.profesorId === teacherId;
+  if(subject) return DB.groups.some(g=>g.teacherId===teacherId && g.subjectId===subject.id);
+  return ev.teacherId === teacherId;
 }
 
 function eventVisibleToStudent(ev, userId){
-  if(ev.tipo !== 'evento') return false;
+  if(ev.type !== 'event') return false;
   const enrollments = studentEnrollments(userId);
-  if(ev.grupoId){
+  if(ev.groupId){
     const group = eventGroup(ev);
-    return enrollments.some(i=>i.grupoId===ev.grupoId || (!i.grupoId && group && i.materiaId===group.materiaId));
+    return enrollments.some(i=>i.groupId===ev.groupId || (!i.groupId && group && i.subjectId===group.subjectId));
   }
-  if(ev.materiaId) return !!studentEnrollment(userId, ev.materiaId);
+  if(ev.subjectId) return !!studentEnrollment(userId, ev.subjectId);
   const subject = eventSubject(ev);
   if(subject) return !!studentEnrollment(userId, subject.id);
   return true;
@@ -145,14 +145,14 @@ function eventVisibleToStudent(ev, userId){
 
 function eventTimingLabel(ev){
   const todayISO = new Date().toISOString().slice(0,10);
-  return ev.fecha === todayISO && ev.hora ? ev.hora : formatDate(ev.fecha);
+  return ev.date === todayISO && ev.time ? ev.time : formatDate(ev.date);
 }
 
 function describeEventAssignment(ev){
   const subject = eventSubject(ev);
   const group = eventGroup(ev);
-  const room = ev.salon ? ` · Salón ${ev.salon}` : '';
-  if(subject && group) return `${subject.nombre} · Grupo ${group.grupo}${room}`;
-  if(subject) return `${subject.nombre}${room}`;
-  return ev.creador || 'DAINO';
+  const room = ev.room ? ` · Salón ${ev.room}` : '';
+  if(subject && group) return `${subject.name} · Grupo ${group.group}${room}`;
+  if(subject) return `${subject.name}${room}`;
+  return ev.creator || 'DAINO';
 }

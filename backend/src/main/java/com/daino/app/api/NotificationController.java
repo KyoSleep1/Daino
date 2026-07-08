@@ -30,7 +30,7 @@ public class NotificationController {
 
     @GetMapping("/unread-count")
     public UnreadCountResponse unreadCount() {
-        long count = store.notifications().stream().filter(notification -> !notification.leido()).count();
+        long count = store.notifications().stream().filter(notification -> !notification.read()).count();
         return new UnreadCountResponse(count);
     }
 

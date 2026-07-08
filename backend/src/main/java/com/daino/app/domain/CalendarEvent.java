@@ -7,13 +7,13 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 
 public record CalendarEvent(
         long id,
-        EventType tipo,
-        String titulo,
-        LocalDate fecha,
-        @JsonFormat(pattern = "HH:mm") LocalTime hora,
-        String creador,
-        Long grupoId,
-        Long materiaId,
-        Long profesorId,
-        String salon) {
+        EventType type,
+        String title,
+        LocalDate date,
+        @JsonFormat(pattern = "HH:mm") LocalTime time,
+        String creator,
+        Long groupId,
+        Long subjectId,
+        Long teacherId,
+        String room) {
 }

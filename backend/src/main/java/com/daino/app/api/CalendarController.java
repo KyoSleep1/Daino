@@ -47,24 +47,24 @@ public class CalendarController {
     public List<CalendarEvent> events(
             @RequestParam(required = false) Role role,
             @RequestParam(required = false) Long userId,
-            @RequestParam(required = false) EventType tipo) {
+            @RequestParam(required = false) EventType type) {
         List<CalendarEvent> source = role == null ? store.events() : store.visibleEvents(role, userId);
         return source.stream()
-                .filter(event -> tipo == null || event.tipo() == tipo)
+                .filter(event -> type == null || event.type() == type)
                 .toList();
     }
 
     @PostMapping("/events")
     @ResponseStatus(HttpStatus.CREATED)
     public CalendarEvent createEvent(@Valid @RequestBody EventRequest request) {
-        return store.createEvent(request.tipo(), request.titulo(), request.fecha(), request.hora(), request.grupoId(),
-                request.salon(), request.actorId(), request.actorRole());
+        return store.createEvent(request.type(), request.title(), request.date(), request.time(), request.groupId(),
+                request.room(), request.actorId(), request.actorRole());
     }
 
     @PutMapping("/events/{id}")
     public CalendarEvent updateEvent(@PathVariable long id, @Valid @RequestBody EventRequest request) {
-        return store.updateEvent(id, request.tipo(), request.titulo(), request.fecha(), request.hora(), request.grupoId(),
-                request.salon(), request.actorId(), request.actorRole());
+        return store.updateEvent(id, request.type(), request.title(), request.date(), request.time(), request.groupId(),
+                request.room(), request.actorId(), request.actorRole());
     }
 
     @DeleteMapping("/events/{id}")
@@ -74,43 +74,43 @@ public class CalendarController {
     }
 
     @GetMapping("/notes")
-    public List<UserNote> notes(@RequestParam long usuarioId) {
-        return store.notesForUser(usuarioId);
+    public List<UserNote> notes(@RequestParam long userId) {
+        return store.notesForUser(userId);
     }
 
     @PostMapping("/notes")
     @ResponseStatus(HttpStatus.CREATED)
     public UserNote createNote(@Valid @RequestBody NoteRequest request) {
-        return store.createNote(request.usuarioId(), request.titulo(), request.fecha(), request.hora(), request.info());
+        return store.createNote(request.userId(), request.title(), request.date(), request.time(), request.info());
     }
 
     @PutMapping("/notes/{id}")
     public UserNote updateNote(@PathVariable long id, @Valid @RequestBody NoteRequest request) {
-        return store.updateNote(id, request.usuarioId(), request.titulo(), request.fecha(), request.hora(), request.info());
+        return store.updateNote(id, request.userId(), request.title(), request.date(), request.time(), request.info());
     }
 
     @DeleteMapping("/notes/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteNote(@PathVariable long id, @RequestParam long usuarioId) {
-        store.deleteNote(id, usuarioId);
+    public void deleteNote(@PathVariable long id, @RequestParam long userId) {
+        store.deleteNote(id, userId);
     }
 
     public record EventRequest(
-            @NotNull EventType tipo,
-            @NotBlank String titulo,
-            @NotNull LocalDate fecha,
-            @DateTimeFormat(pattern = "HH:mm") LocalTime hora,
-            Long grupoId,
-            String salon,
+            @NotNull EventType type,
+            @NotBlank String title,
+            @NotNull LocalDate date,
+            @DateTimeFormat(pattern = "HH:mm") LocalTime time,
+            Long groupId,
+            String room,
             @NotNull Long actorId,
             @NotNull Role actorRole) {
     }
 
     public record NoteRequest(
-            @NotNull Long usuarioId,
-            @NotBlank String titulo,
-            @NotNull LocalDate fecha,
-            @DateTimeFormat(pattern = "HH:mm") LocalTime hora,
+            @NotNull Long userId,
+            @NotBlank String title,
+            @NotNull LocalDate date,
+            @DateTimeFormat(pattern = "HH:mm") LocalTime time,
             String info) {
     }
 }

@@ -37,7 +37,7 @@ public class EnrollmentController {
     @PutMapping("/subjects/{subjectId}/enrollment")
     public Enrollment saveEnrollment(@PathVariable long studentId, @PathVariable long subjectId,
             @Valid @RequestBody EnrollmentRequest request) {
-        return store.saveEnrollment(studentId, subjectId, request.grupoId(), request.carrera());
+        return store.saveEnrollment(studentId, subjectId, request.groupId(), request.career());
     }
 
     @DeleteMapping("/subjects/{subjectId}/enrollment")
@@ -47,7 +47,7 @@ public class EnrollmentController {
     }
 
     public record EnrollmentRequest(
-            @NotNull Long grupoId,
-            @NotBlank String carrera) {
+            @NotNull Long groupId,
+            @NotBlank String career) {
     }
 }

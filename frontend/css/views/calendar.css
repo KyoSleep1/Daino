@@ -19,8 +19,8 @@
   margin-top:4px;font-size:10px;padding:2px 6px;border-radius:5px;background:rgba(31,107,255,.14);color:var(--azul-secundario);
   font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
-.cal-evt.tipo-nota{background:rgba(240,169,59,.18);color:#b5791f;}
-.cal-evt.tipo-aviso{background:rgba(228,72,58,.14);color:var(--rojo);}
+.cal-evt.type-note{background:rgba(240,169,59,.18);color:#b5791f;}
+.cal-evt.type-notice{background:rgba(228,72,58,.14);color:var(--rojo);}
 @media(max-width:700px){
   .cal-grid{grid-template-columns:repeat(7,1fr);gap:3px;}
   .cal-cell{min-height:56px;padding:4px;font-size:10px;}

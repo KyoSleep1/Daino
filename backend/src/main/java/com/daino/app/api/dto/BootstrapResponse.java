@@ -12,14 +12,14 @@ import com.daino.app.domain.TeacherProfile;
 import com.daino.app.domain.UserNote;
 
 public record BootstrapResponse(
-        List<String> carreras,
-        List<UserDto> usuarios,
-        List<TeacherProfile> profesores,
-        List<Subject> materias,
-        List<CourseGroup> grupos,
-        List<Enrollment> inscripciones,
-        List<CalendarEvent> eventos,
-        List<UserNote> notas,
-        List<Faculty> facultades,
-        List<NotificationItem> correos) {
+        List<String> careers,
+        List<UserDto> users,
+        List<TeacherProfile> teachers,
+        List<Subject> subjects,
+        List<CourseGroup> groups,
+        List<Enrollment> enrollments,
+        List<CalendarEvent> events,
+        List<UserNote> notes,
+        List<Faculty> faculties,
+        List<NotificationItem> notifications) {
 }
