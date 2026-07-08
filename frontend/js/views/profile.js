@@ -1,6 +1,7 @@
 /* ---------- PERFIL ---------- */
 function renderProfile(){
   const u = SESSION.user;
+  const assignedGroup = SESSION.role === 'student' ? assignedStudentGroup(u.id) : null;
   return `
     <div class="view-header"><div><h1>Mi cuenta</h1><p>Consulta y actualiza tu información personal.</p></div></div>
     <div class="grid grid-2" style="align-items:start;">
@@ -11,6 +12,7 @@ function renderProfile(){
         </div>
         <div class="field"><label>Correo institucional</label><input value="${u.email}" disabled></div>
         ${u.studentNumber ? `<div class="field"><label>Matrícula</label><input value="${u.studentNumber}" disabled></div>` : ''}
+        ${assignedGroup ? `<div class="field"><label>Grupo</label><input value="Grupo ${assignedGroup.group}" disabled></div>` : ''}
         ${u.career ? `<div class="field"><label>Carrera</label><input value="${u.career}" disabled></div>` : ''}
         ${u.academy ? `<div class="field"><label>Academia</label><input value="${u.academy}" disabled></div>` : ''}
         <button class="btn btn-outline btn-block" data-action="edit-my-profile">Editar información</button>

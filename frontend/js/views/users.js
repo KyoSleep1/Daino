@@ -8,13 +8,14 @@ function renderUsers(){
     <div class="card">
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Estado</th><th>Acciones</th></tr></thead>
+          <thead><tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Grupo</th><th>Estado</th><th>Acciones</th></tr></thead>
           <tbody>
             ${DB.users.map(u=>`
               <tr>
                 <td>${u.name}</td>
                 <td>${u.email}</td>
                 <td><span class="badge badge-blue">${roleLabelOf(u.role)}</span></td>
+                <td>${u.role==='student' ? (assignedStudentGroup(u.id)?.group || 'Sin grupo') : '—'}</td>
                 <td><span class="badge ${u.active?'badge-green':'badge-red'}">${u.active?'Activo':'Inactivo'}</span></td>
                 <td class="row-actions">
                   <button class="icon-action" data-action="edit-user" data-id="${u.id}" title="Editar">✏️</button>
@@ -36,6 +37,7 @@ function createUserModal(){
         <div class="field"><label for="cu-nombre">Nombre completo</label><input id="cu-nombre" placeholder="Nombre Apellido"><span class="field-error" data-error-for="cu-nombre"></span></div>
         <div class="field"><label for="cu-correo">Correo institucional</label><input id="cu-correo" placeholder="nombre@upsin.edu.mx"><span class="field-error" data-error-for="cu-correo"></span></div>
         <div class="field"><label>Rol</label>${dselHTML('cu-rol', [{value:'student',label:'Alumno'},{value:'teacher',label:'Profesor'},{value:'admin',label:'Administrador'}], 'student')}</div>
+        <div class="field"><label>Grupo del alumno</label>${dselHTML('cu-grupo', academicGroupOptions(), academicGroupOptions()[0]?.value || '', 'Grupo')}<span class="field-error" data-error-for="cu-grupo"></span></div>
       </form>
     </div>
     <div class="modal-footer">
@@ -53,9 +55,14 @@ function saveUser(){
   let ok = true;
   if(!nameCheck.valid){ setError('cu-nombre', nameCheck.message); ok=false; } else setError('cu-nombre','');
   if(!emailCheck.valid){ setError('cu-correo', emailCheck.message); ok=false; } else setError('cu-correo','');
+  const role = $('#cu-rol').dataset.value;
+  const groupId = Number($('#cu-grupo')?.dataset.value || 0);
+  if(role === 'student' && !DB.groups.some(g=>g.id===groupId)){ setError('cu-grupo','Selecciona un grupo válido.'); ok=false; } else setError('cu-grupo','');
   if(!ok){ toast('error','Faltan datos','Completa el formulario correctamente.'); return; }
 
-  DB.users.push({ id:Date.now(), name:nameCheck.normalized, email, password:'Temporal123', role:$('#cu-rol').dataset.value, active:true });
+  const id = Date.now();
+  DB.users.push({ id, name:nameCheck.normalized, email, password:'Temporal123', role, active:true });
+  if(role === 'student') setStudentGroup(id, groupId);
   closeModal();
   toast('success','Usuario creado', `${nameCheck.normalized} fue registrado correctamente.`);
   render();
@@ -73,12 +80,14 @@ function deleteUser(id){
 
 function editUserModal(id){
   const u = DB.users.find(x=>x.id===id);
+  const assignedGroup = u.role === 'student' ? assignedStudentGroup(u.id) : null;
   openModal(`
     <div class="modal-header"><h3>Editar usuario</h3><button class="modal-close" data-close>✕</button></div>
     <div class="modal-body">
       <form id="form-editar-usuario" novalidate>
         <div class="field"><label for="eu-nombre">Nombre</label><input id="eu-nombre" value="${u.name}"><span class="field-error" data-error-for="eu-nombre"></span></div>
         <div class="field"><label for="eu-correo">Correo</label><input id="eu-correo" value="${u.email}"><span class="field-error" data-error-for="eu-correo"></span></div>
+        ${u.role==='student' ? `<div class="field"><label>Grupo</label>${dselHTML('eu-grupo', academicGroupOptions(), assignedGroup?.id || academicGroupOptions()[0]?.value || '', 'Grupo')}<span class="field-error" data-error-for="eu-grupo"></span></div>` : ''}
         <div class="field">
           <label>Cuenta activa</label>
           <label class="toggle"><input type="checkbox" id="eu-activo" ${u.active?'checked':''}><span class="toggle-slider"></span></label>
@@ -100,10 +109,13 @@ function saveUserEdit(id){
   let ok = true;
   if(!nameCheck.valid){ setError('eu-nombre', nameCheck.message); ok=false; } else setError('eu-nombre','');
   if(!emailCheck.valid){ setError('eu-correo', emailCheck.message); ok=false; } else setError('eu-correo','');
+  const u = DB.users.find(x=>x.id===id);
+  const groupId = Number($('#eu-grupo')?.dataset.value || 0);
+  if(u?.role === 'student' && !DB.groups.some(g=>g.id===groupId)){ setError('eu-grupo','Selecciona un grupo válido.'); ok=false; } else setError('eu-grupo','');
   if(!ok){ toast('error','No se pudo guardar','Revisa los campos marcados.'); return; }
 
-  const u = DB.users.find(x=>x.id===id);
   u.name=nameCheck.normalized; u.email=email; u.active=$('#eu-activo').checked;
+  if(u.role === 'student') setStudentGroup(u.id, groupId);
   closeModal();
   toast('success','Usuario actualizado','Los cambios se guardaron correctamente.');
   render();

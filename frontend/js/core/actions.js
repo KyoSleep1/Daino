@@ -25,8 +25,6 @@ document.addEventListener('click', (e)=>{
     case 'create-subject': showCreateSubjectForm(); break;
     case 'save-new-subject': saveNewSubject(); break;
     case 'delete-subject': deleteSubject(id); break;
-    case 'save-enrollment': saveSubjectEnrollment(id); break;
-    case 'remove-enrollment': removeSubjectEnrollment(id); break;
     case 'toggle-my-subjects': subjectFilters.mine = !subjectFilters.mine; render(); break;
     case 'toggle-my-teachers': teacherFilters.mine = !teacherFilters.mine; render(); break;
 
@@ -37,11 +35,8 @@ document.addEventListener('click', (e)=>{
     case 'edit-note': editNoteModal(id); break;
     case 'save-note-edit': saveNoteEdit(id); break;
     case 'delete-note': deleteNote(id); break;
-    case 'open-create-event': createEventModal(); break;
-    case 'save-event': saveEvent(); break;
-    case 'edit-event': editEventModal(id); break;
-    case 'save-event-edit': saveEventEdit(id); break;
-    case 'delete-event': deleteEvent(id); break;
+    case 'open-group-calendar-upload': groupCalendarUploadModal(); break;
+    case 'save-group-calendar-upload': saveGroupCalendarUpload(); break;
     case 'view-day': viewDay(actionEl.dataset.date); break;
     case 'go-to-notice': goToCalendarDate(actionEl.dataset.date, true); break;
 
@@ -80,9 +75,7 @@ function wireViewEvents(){
   registerDsel('mat-filter-carrera', (val)=>{ subjectFilters.career = val; render(); });
   registerDsel('cal-month-select', (val)=>{ calendarState.month = Number(val); render(); });
   registerDsel('cal-year-select', (val)=>{ calendarState.year = Number(val); render(); });
-  $$('.enrollment-career').forEach(el=> registerDsel(el.id, ()=>{}));
-  $$('.enrollment-group').forEach(el=> registerDsel(el.id, ()=>{}));
-  $$('.event-group-select').forEach(el=> registerDsel(el.id, updateEventGroupMeta));
+  registerDsel('cal-schedule-group', (val)=>{ calendarScheduleGroupId = Number(val); render(); });
 
   const bell = $('#btn-bell');
   if(bell) bell.onclick = ()=>{ navigate('notifications'); };

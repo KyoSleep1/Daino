@@ -55,6 +55,14 @@ function wireDemoAccountsToggle(){
 if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wireDemoAccountsToggle);
 else wireDemoAccountsToggle();
 
+function populateRegisterGroupSelect(){
+  const select = $('#reg-group');
+  if(!select) return;
+  select.innerHTML = '<option value="">Selecciona tu grupo</option>' +
+    academicGroupOptions().map(option=>`<option value="${option.value}">${option.label}</option>`).join('');
+}
+populateRegisterGroupSelect();
+
 /* ---- Simulated boot / loading screen ---- */
 function bootAuthScreens(){
   showAuthScreen('loading');
@@ -103,6 +111,7 @@ $('#form-register').addEventListener('submit', (e)=>{
   e.preventDefault();
   const nameRaw = $('#reg-name').value;
   const email = $('#reg-email').value.trim();
+  const groupId = Number($('#reg-group').value || 0);
   const pass = $('#reg-pass').value;
   const pass2 = $('#reg-pass2').value;
   let ok = true;
@@ -117,6 +126,9 @@ $('#form-register').addEventListener('submit', (e)=>{
     ok=false;
   }
 
+  const selectedGroup = DB.groups.find(g=>g.id===groupId);
+  if(!selectedGroup){ setError('reg-group','Selecciona un grupo válido.'); ok=false; } else setError('reg-group','');
+
   const strongPass = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/.test(pass);
   if(!pass){ setError('reg-pass','Crea una contraseña.'); ok=false; }
   else if(!strongPass){ setError('reg-pass','Usa mínimo 8 caracteres, mayúsculas, minúsculas y un número.'); ok=false; }
@@ -128,6 +140,7 @@ $('#form-register').addEventListener('submit', (e)=>{
 
   if(!ok){ toast('error','No pudimos crear tu cuenta','Revisa los campos marcados en rojo.'); return; }
 
+  const selectedSubject = DB.subjects.find(m=>m.id===selectedGroup.subjectId);
   pendingEmail = email;
   pendingRegistration = {
     id: nextId(DB.users),
@@ -136,8 +149,9 @@ $('#form-register').addEventListener('submit', (e)=>{
     password: pass,
     role: 'student',
     studentNumber: String(Date.now()).slice(-10),
-    career: '',
-    term: null,
+    career: selectedSubject?.career || '',
+    term: selectedSubject?.term || null,
+    groupId,
     active: true,
   };
   $('#verify-email-display').textContent = email;
@@ -226,10 +240,13 @@ $('#btn-verify').addEventListener('click', ()=>{
   }
   setError('verify-code','');
   if(pendingRegistration && !DB.users.some(u=>u.email.toLowerCase()===pendingRegistration.email.toLowerCase())){
-    DB.users.push(pendingRegistration);
+    const { groupId, ...user } = pendingRegistration;
+    DB.users.push(user);
+    setStudentGroup(user.id, groupId);
   }
   pendingRegistration = null;
   $('#form-register').reset();
+  populateRegisterGroupSelect();
   $$('#verify-code-inputs input').forEach(i=>i.value='');
   showAuthScreen('verified');
 });

@@ -81,12 +81,89 @@ function nextId(items){
   return Math.max(0, ...items.map(item=>Number(item.id)||0)) + 1;
 }
 
+function normalizeGroupLabel(value){
+  return String(value||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9-]/g,'');
+}
+
+function sameAcademicGroup(leftGroupId, rightGroupId){
+  const left = DB.groups.find(g=>g.id===Number(leftGroupId));
+  const right = DB.groups.find(g=>g.id===Number(rightGroupId));
+  return !!left && !!right && normalizeGroupLabel(left.group) === normalizeGroupLabel(right.group);
+}
+
+function academicGroupOptions(){
+  const seen = new Set();
+  return DB.groups.filter(g=>{
+    const key = normalizeGroupLabel(g.group);
+    if(seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  }).map(g=>({ value:g.id, label:`Grupo ${g.group}` }));
+}
+
+function studentGroupEnrollment(userId){
+  return DB.enrollments.find(i=>i.studentId===userId);
+}
+
+function assignedStudentGroup(userId){
+  const enrollment = studentGroupEnrollment(userId);
+  return enrollment?.groupId ? DB.groups.find(g=>g.id===enrollment.groupId) : null;
+}
+
+function academicSubjectIdsForGroup(groupId){
+  const group = DB.groups.find(g=>g.id===Number(groupId));
+  if(!group) return new Set();
+  return new Set(DB.groups.filter(g=>normalizeGroupLabel(g.group)===normalizeGroupLabel(group.group)).map(g=>g.subjectId));
+}
+
+function academicTeacherIdsForGroup(groupId){
+  const group = DB.groups.find(g=>g.id===Number(groupId));
+  if(!group) return new Set();
+  return new Set(DB.groups
+    .filter(g=>normalizeGroupLabel(g.group)===normalizeGroupLabel(group.group) && g.teacherId)
+    .map(g=>g.teacherId));
+}
+
+function setStudentGroup(userId, groupId){
+  const user = DB.users.find(u=>u.id===userId);
+  const group = DB.groups.find(g=>g.id===Number(groupId));
+  if(!user || !group) return null;
+  const subject = DB.subjects.find(m=>m.id===group.subjectId);
+  const current = studentGroupEnrollment(userId);
+  if(current && current.groupId && !sameAcademicGroup(current.groupId, group.id)){
+    adjustAcademicGroupStudentCount(current.groupId, -1);
+  }
+  if(!current){
+    DB.enrollments.push({ studentId:userId, groupId:group.id, career:subject?.career || user.career || '' });
+    adjustAcademicGroupStudentCount(group.id, 1);
+  }else{
+    if(!current.groupId || !sameAcademicGroup(current.groupId, group.id)) adjustAcademicGroupStudentCount(group.id, 1);
+    current.groupId = group.id;
+    current.career = subject?.career || current.career || user.career || '';
+  }
+  user.career = subject?.career || user.career || '';
+  user.term = subject?.term || user.term || null;
+  return studentGroupEnrollment(userId);
+}
+
+function adjustAcademicGroupStudentCount(groupId, delta){
+  const group = DB.groups.find(g=>g.id===Number(groupId));
+  if(!group) return;
+  DB.groups
+    .filter(g=>normalizeGroupLabel(g.group)===normalizeGroupLabel(group.group))
+    .forEach(g=>{ g.students = Math.max(0, (g.students||0) + delta); });
+}
+
 function studentEnrollment(userId, subjectId){
-  return DB.enrollments.find(i=>i.studentId===userId && i.subjectId===subjectId);
+  const enrollment = studentGroupEnrollment(userId);
+  if(!enrollment?.groupId) return null;
+  return academicSubjectIdsForGroup(enrollment.groupId).has(subjectId) ? {...enrollment, subjectId} : null;
 }
 
 function studentEnrollments(userId){
-  return DB.enrollments.filter(i=>i.studentId===userId);
+  const enrollment = studentGroupEnrollment(userId);
+  if(!enrollment?.groupId) return [];
+  return [...academicSubjectIdsForGroup(enrollment.groupId)].map(subjectId=>({...enrollment, subjectId}));
 }
 
 function enrolledSubjectIds(userId){
@@ -94,65 +171,23 @@ function enrolledSubjectIds(userId){
 }
 
 function enrolledTeacherIds(userId){
-  const ids = new Set();
-  studentEnrollments(userId).forEach(enrollment=>{
-    DB.groups
-      .filter(g=>g.subjectId===enrollment.subjectId && (!enrollment.groupId || g.id===enrollment.groupId))
-      .forEach(g=>{ if(g.teacherId) ids.add(g.teacherId); });
-  });
-  return ids;
+  const enrollment = studentGroupEnrollment(userId);
+  return enrollment?.groupId ? academicTeacherIdsForGroup(enrollment.groupId) : new Set();
 }
 
-function eventGroup(ev){
-  if(ev.groupId) return DB.groups.find(g=>g.id===ev.groupId);
-  const title = (ev.title||'').toLowerCase();
-  return DB.groups.find(g=>{
-    const subject = DB.subjects.find(m=>m.id===g.subjectId);
-    return subject && title.includes(g.group.toLowerCase()) && title.includes(subject.name.toLowerCase());
-  });
-}
-
-function eventSubject(ev){
-  if(ev.subjectId) return DB.subjects.find(m=>m.id===ev.subjectId);
-  const group = eventGroup(ev);
-  if(group) return DB.subjects.find(m=>m.id===group.subjectId);
-  const title = (ev.title||'').toLowerCase();
-  return DB.subjects.find(m=>title.includes(m.name.toLowerCase()));
-}
-
-function eventBelongsToTeacher(ev, teacherId){
-  if(ev.type !== 'event') return false;
-  if(ev.teacherId && ev.teacherId !== teacherId) return false;
-  const group = eventGroup(ev);
-  if(group) return group.teacherId === teacherId;
-  const subject = eventSubject(ev);
-  if(subject) return DB.groups.some(g=>g.teacherId===teacherId && g.subjectId===subject.id);
-  return ev.teacherId === teacherId;
-}
-
-function eventVisibleToStudent(ev, userId){
-  if(ev.type !== 'event') return false;
-  const enrollments = studentEnrollments(userId);
-  if(ev.groupId){
-    const group = eventGroup(ev);
-    return enrollments.some(i=>i.groupId===ev.groupId || (!i.groupId && group && i.subjectId===group.subjectId));
+function visibleGroupCalendarsForSession(){
+  if(SESSION.role === 'admin') return DB.groupCalendars || [];
+  if(SESSION.role === 'teacher'){
+    const teacherGroups = DB.groups.filter(g=>g.teacherId===SESSION.user.id);
+    return (DB.groupCalendars || []).filter(calendar=>teacherGroups.some(g=>sameAcademicGroup(g.id, calendar.groupId)));
   }
-  if(ev.subjectId) return !!studentEnrollment(userId, ev.subjectId);
-  const subject = eventSubject(ev);
-  if(subject) return !!studentEnrollment(userId, subject.id);
-  return true;
+  const enrollment = studentGroupEnrollment(SESSION.user.id);
+  return (DB.groupCalendars || []).filter(calendar=>enrollment?.groupId && sameAcademicGroup(enrollment.groupId, calendar.groupId));
 }
 
-function eventTimingLabel(ev){
-  const todayISO = new Date().toISOString().slice(0,10);
-  return ev.date === todayISO && ev.time ? ev.time : formatDate(ev.date);
-}
-
-function describeEventAssignment(ev){
-  const subject = eventSubject(ev);
-  const group = eventGroup(ev);
-  const room = ev.room ? ` · Salón ${ev.room}` : '';
-  if(subject && group) return `${subject.name} · Grupo ${group.group}${room}`;
-  if(subject) return `${subject.name}${room}`;
-  return ev.creator || 'DAINO';
+function upsertGroupCalendar(calendar){
+  DB.groupCalendars = DB.groupCalendars || [];
+  const idx = DB.groupCalendars.findIndex(existing=>sameAcademicGroup(existing.groupId, calendar.groupId));
+  if(idx >= 0) DB.groupCalendars[idx] = calendar;
+  else DB.groupCalendars.push(calendar);
 }

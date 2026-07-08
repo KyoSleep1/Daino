@@ -41,35 +41,6 @@ function renderSubjects(){
   `;
 }
 
-function subjectEnrollmentPanel(m, groups){
-  if(SESSION.role !== 'student') return '';
-  const enrollment = studentEnrollment(SESSION.user.id, m.id);
-  const career = enrollment?.career || SESSION.user.career || m.career;
-  const groupOptions = groups.map(g=>{
-    const teacher = DB.teachers.find(p=>p.id===g.teacherId);
-    return { value:g.id, label:`Grupo ${g.group} · ${teacher?teacher.name:'Sin asignar'}` };
-  });
-
-  if(!groups.length){
-    return `
-      <div class="enrollment-panel">
-        <h4>Inscripción</h4>
-        <p class="field-hint">Esta materia no tiene grupos activos disponibles para inscripción.</p>
-      </div>`;
-  }
-
-  return `
-    <div class="enrollment-panel">
-      <h4>${enrollment ? 'Actualizar inscripción' : 'Inscribirme'}</h4>
-      <div class="field"><label>Carrera</label>${dselHTML(`enroll-career-${m.id}`, CAREERS.map(c=>({value:c,label:c})), career, 'Carrera').replace('class="dsel dsel-inline"', 'class="dsel dsel-inline enrollment-career"')}</div>
-      <div class="field"><label>Grupo</label>${dselHTML(`enroll-group-${m.id}`, groupOptions, enrollment?.groupId || groups[0].id, 'Grupo').replace('class="dsel dsel-inline"', 'class="dsel dsel-inline enrollment-group"')}</div>
-      <div class="entity-actions">
-        <button class="btn btn-primary btn-sm" data-action="save-enrollment" data-id="${m.id}">${enrollment ? 'Guardar inscripción' : 'Inscribirme'}</button>
-        ${enrollment ? `<button class="btn btn-danger btn-sm" data-action="remove-enrollment" data-id="${m.id}">Desinscribirme</button>` : ''}
-      </div>
-    </div>`;
-}
-
 function viewSubject(id){
   const m = DB.subjects.find(x=>x.id===id);
   const subjectGroups = DB.groups.filter(g=>g.subjectId===id);
@@ -93,57 +64,13 @@ function viewSubject(id){
               const teacher = DB.teachers.find(p=>p.id===g.teacherId);
               return `<div class="grupo-row"><strong>Grupo ${g.group}</strong><span>${teacher?teacher.name:'Sin asignar'} · ${g.students} alumnos</span></div>`;
             }).join('')
-          : `<p class="field-hint">No hay groups activos para esta subject en el periodo current.</p>`}
-      ${subjectEnrollmentPanel(m, subjectGroups)}
+          : `<p class="field-hint">No hay grupos activos para esta materia en el periodo actual.</p>`}
     </div>
     <div class="modal-footer">
       ${canEdit ? `<button class="btn btn-outline" data-action="edit-subject" data-id="${m.id}">Editar</button>` : ''}
       <button class="btn btn-dark" data-close>Cerrar</button>
     </div>
   `);
-}
-
-function saveSubjectEnrollment(id){
-  const m = DB.subjects.find(x=>x.id===id);
-  const career = document.getElementById(`enroll-career-${id}`)?.dataset.value;
-  const groupId = Number(document.getElementById(`enroll-group-${id}`)?.dataset.value);
-  const group = DB.groups.find(g=>g.id===groupId && g.subjectId===id);
-
-  if(!career || !group){
-    toast('error','Inscripción incompleta','Selecciona una carrera y un grupo activo.');
-    return;
-  }
-
-  const current = studentEnrollment(SESSION.user.id, id);
-  if(current){
-    if(current.groupId && current.groupId !== groupId){
-      const oldGroup = DB.groups.find(g=>g.id===current.groupId);
-      if(oldGroup && oldGroup.students > 0) oldGroup.students--;
-      group.students++;
-    }
-    current.groupId = groupId;
-    current.career = career;
-  } else {
-    DB.enrollments.push({ studentId:SESSION.user.id, subjectId:id, groupId, career:career });
-    group.students++;
-  }
-
-  SESSION.user.career = career;
-  SESSION.user.term = m.term;
-  closeModal();
-  toast('success','Inscripción guardada',`Quedaste inscrito en ${m.name}.`);
-  render();
-}
-
-function removeSubjectEnrollment(id){
-  const current = studentEnrollment(SESSION.user.id, id);
-  if(!current) return;
-  const group = DB.groups.find(g=>g.id===current.groupId);
-  if(group && group.students > 0) group.students--;
-  DB.enrollments = DB.enrollments.filter(i=>!(i.studentId===SESSION.user.id && i.subjectId===id));
-  closeModal();
-  toast('success','Inscripción eliminada','La materia fue retirada de tus materias en curso.');
-  render();
 }
 
 function editSubject(id){

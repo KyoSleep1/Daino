@@ -31,7 +31,7 @@ const DB = {
     { id:4, name:'Carlos Hernández', email:'carlos.hernandez@upsin.edu.mx', password:'Profesor123', role:'teacher', academy:'Ciencias Básicas', active:false },
     { id:5, name:'Ana Torres', email:'ana.torres@upsin.edu.mx', password:'Profesor123', role:'teacher', academy:'Idiomas', active:true },
     { id:6, name:'Administrador Sistema', email:'admin@upsin.edu.mx', password:'Admin123', role:'admin', active:true },
-    { id:7, name:'Juan Pérez', email:'juan.perez@upsin.edu.mx', password:'Alumno123', role:'student', studentNumber:'2023500221', career:'Mecatrónica', term:9, active:true },
+    { id:7, name:'Juan Pérez', email:'juan.perez@upsin.edu.mx', password:'Alumno123', role:'student', studentNumber:'2023500221', career:'Tecnologías de la Información e Innovación Digital', term:9, active:true },
   ],
 
   // Faculties (managed from Settings)
@@ -74,18 +74,65 @@ const DB = {
     { id:8, subjectId:13, teacherId:5, group:'9-1', students:18 },              // Optativa III — Ana Torres (2da materia de Ana)
   ],
 
-  // Student subject enrollments for "current subjects".
+  // Student group assignments. Subject/teacher visibility is derived from the assigned group.
   enrollments: [
-    { studentId:1, subjectId:1 }, { studentId:1, subjectId:2 }, { studentId:1, subjectId:4 }, { studentId:1, subjectId:7 },
-    { studentId:7, subjectId:9 }, { studentId:7, subjectId:14 }, { studentId:7, subjectId:13 },
+    { studentId:1, groupId:1, career:'Tecnologías de la Información e Innovación Digital' },
+    { studentId:7, groupId:6, career:'Tecnologías de la Información e Innovación Digital' },
   ],
 
-  events: [
-    { id:1, type:'event', title:'Examen Cálculo Integral · Grupo 6-1', date:'2026-07-08', time:'10:00', creator:'Luis García' },
-    { id:2, type:'notice', title:'Semana cultural', date:'2026-07-10', time:'', creator:'Administración' },
-    { id:3, type:'event', title:'Examen Programación Orientada a Objetos · Grupo 9-1', date:'2026-07-15', time:'12:00', creator:'María López' },
-    { id:4, type:'event', title:'Entrega Proyecto Integrador', date:'2026-07-22', time:'23:59', creator:'María López' },
-    { id:5, type:'notice', title:'Mantenimiento de plataforma', date:'2026-07-05', time:'02:00', creator:'Sistema' },
+  groupCalendars: [
+    {
+      id:1,
+      groupId:1,
+      sourceFilename:'horarioay26.pdf',
+      period:'mayo-agosto 2026',
+      program:'ING. EN TECNOLOGÍAS DE LA INFORMACIÓN',
+      officialGroup:'TIID3-1',
+      tutor:'MC. Iliana Amabely Silva Hernández',
+      sourcePage:1,
+      sourcePageCount:9,
+      uploadedAt:'2026-07-08T09:19:00',
+      uploadedBy:6,
+      warnings:[],
+      slots:[
+        {day:'Lunes',startTime:'07:00',endTime:'07:50',subjectCode:'E-POAO-1',subjectName:'Programación Orientada a Objetos',teacher:'Ing. Daniel Omar Cuellar Álvarez',room:'SF'},
+        {day:'Lunes',startTime:'07:50',endTime:'08:40',subjectCode:'E-POAO-1',subjectName:'Programación Orientada a Objetos',teacher:'Ing. Daniel Omar Cuellar Álvarez',room:'SF'},
+        {day:'Lunes',startTime:'08:40',endTime:'09:30',subjectCode:'E-POAO-1',subjectName:'Programación Orientada a Objetos',teacher:'Ing. Daniel Omar Cuellar Álvarez',room:'SF'},
+        {day:'Lunes',startTime:'09:30',endTime:'10:20',subjectCode:'B-ING3-1',subjectName:'Inglés III',teacher:'Lcda. Rosa Elena Mejia Castro',room:'B-201'},
+        {day:'Lunes',startTime:'10:50',endTime:'11:40',subjectCode:'E-BDD-1',subjectName:'Bases de Datos',teacher:'MC. Melissa Osuna Cárdenas',room:'SF'},
+        {day:'Lunes',startTime:'11:40',endTime:'12:30',subjectCode:'E-BDD-1',subjectName:'Bases de Datos',teacher:'MC. Melissa Osuna Cárdenas',room:'SF'},
+        {day:'Lunes',startTime:'12:30',endTime:'13:20',subjectCode:'T-DPTD-1',subjectName:'Desarrollo del Pensamiento y Toma de Decisiones',teacher:'MC. Lizette Peralta Partida',room:'B-210'},
+        {day:'Lunes',startTime:'13:20',endTime:'14:10',subjectCode:'T-DPTD-1',subjectName:'Desarrollo del Pensamiento y Toma de Decisiones',teacher:'MC. Lizette Peralta Partida',room:'B-210'},
+        {day:'Martes',startTime:'08:40',endTime:'09:30',subjectCode:'B-ING3-1',subjectName:'Inglés III',teacher:'Lcda. Rosa Elena Mejia Castro',room:'B-210'},
+        {day:'Martes',startTime:'09:30',endTime:'10:20',subjectCode:'E-BDD-1',subjectName:'Bases de Datos',teacher:'MC. Melissa Osuna Cárdenas',room:'SF'},
+        {day:'Martes',startTime:'10:50',endTime:'11:40',subjectCode:'E-BDD-1',subjectName:'Bases de Datos',teacher:'MC. Melissa Osuna Cárdenas',room:'SF'},
+        {day:'Martes',startTime:'11:40',endTime:'12:30',subjectCode:'E-BDD-1',subjectName:'Bases de Datos',teacher:'MC. Melissa Osuna Cárdenas',room:'SF'},
+        {day:'Martes',startTime:'12:30',endTime:'13:20',subjectCode:'E-PIN1-1',subjectName:'Proyecto Integrador I',teacher:'MC. Patricia Guadalupe Torrero Martínez',room:'D-104'},
+        {day:'Martes',startTime:'13:20',endTime:'14:10',subjectCode:'E-PIN1-1',subjectName:'Proyecto Integrador I',teacher:'MC. Patricia Guadalupe Torrero Martínez',room:'D-104'},
+        {day:'Miércoles',startTime:'07:00',endTime:'07:50',subjectCode:'E-POAO-1',subjectName:'Programación Orientada a Objetos',teacher:'Ing. Daniel Omar Cuellar Álvarez',room:'SF'},
+        {day:'Miércoles',startTime:'07:50',endTime:'08:40',subjectCode:'E-POAO-1',subjectName:'Programación Orientada a Objetos',teacher:'Ing. Daniel Omar Cuellar Álvarez',room:'SF'},
+        {day:'Miércoles',startTime:'08:40',endTime:'09:30',subjectCode:'E-POAO-1',subjectName:'Programación Orientada a Objetos',teacher:'Ing. Daniel Omar Cuellar Álvarez',room:'SF'},
+        {day:'Miércoles',startTime:'09:30',endTime:'10:20',subjectCode:'E-TCDS1',subjectName:'Tópicos de Calidad para el Diseño de Software',teacher:'MC. Gloria Irene Téllez Rodríguez',room:'CC2'},
+        {day:'Miércoles',startTime:'10:50',endTime:'11:40',subjectCode:'E-TCDS1',subjectName:'Tópicos de Calidad para el Diseño de Software',teacher:'MC. Gloria Irene Téllez Rodríguez',room:'CC2'},
+        {day:'Miércoles',startTime:'11:40',endTime:'12:30',subjectCode:'B-ING3-1',subjectName:'Inglés III',teacher:'Lcda. Rosa Elena Mejia Castro',room:'B-210'},
+        {day:'Miércoles',startTime:'12:30',endTime:'13:20',subjectCode:'E-PIN1-1',subjectName:'Proyecto Integrador I',teacher:'MC. Patricia Guadalupe Torrero Martínez',room:'D-104'},
+        {day:'Jueves',startTime:'07:50',endTime:'08:40',subjectCode:'B-ING3-1',subjectName:'Inglés III',teacher:'Lcda. Rosa Elena Mejia Castro',room:'B-210'},
+        {day:'Jueves',startTime:'08:40',endTime:'09:30',subjectCode:'B-CIN-1',subjectName:'Cálculo Integral',teacher:'MC. Luis Mario Lizarraga Orozco',room:'B-309'},
+        {day:'Jueves',startTime:'09:30',endTime:'10:20',subjectCode:'T-DPTD-1',subjectName:'Desarrollo del Pensamiento y Toma de Decisiones',teacher:'MC. Lizette Peralta Partida',room:'B-210'},
+        {day:'Jueves',startTime:'11:40',endTime:'12:30',subjectCode:'E-TCDS1',subjectName:'Tópicos de Calidad para el Diseño de Software',teacher:'MC. Gloria Irene Téllez Rodríguez',room:'CC1'},
+        {day:'Jueves',startTime:'12:30',endTime:'13:20',subjectCode:'E-TCDS1',subjectName:'Tópicos de Calidad para el Diseño de Software',teacher:'MC. Gloria Irene Téllez Rodríguez',room:'CC1'},
+        {day:'Viernes',startTime:'07:00',endTime:'07:50',subjectCode:'E-POAO-1',subjectName:'Programación Orientada a Objetos',teacher:'Ing. Daniel Omar Cuellar Álvarez',room:'SF'},
+        {day:'Viernes',startTime:'07:50',endTime:'08:40',subjectCode:'TUTORÍA',subjectName:'Tutoría',teacher:'MC. Iliana Amabely Silva Hernández',room:'B-201'},
+        {day:'Viernes',startTime:'08:40',endTime:'09:30',subjectCode:'B-ING3-1',subjectName:'Inglés III',teacher:'Lcda. Rosa Elena Mejia Castro',room:'B-210'},
+        {day:'Viernes',startTime:'09:30',endTime:'10:20',subjectCode:'T-DPTD-1',subjectName:'Desarrollo del Pensamiento y Toma de Decisiones',teacher:'MC. Lizette Peralta Partida',room:'B-201'},
+        {day:'Viernes',startTime:'10:50',endTime:'11:40',subjectCode:'E-TCDS1',subjectName:'Tópicos de Calidad para el Diseño de Software',teacher:'MC. Gloria Irene Téllez Rodríguez',room:'CC1'},
+        {day:'Viernes',startTime:'11:40',endTime:'12:30',subjectCode:'E-TCDS1',subjectName:'Tópicos de Calidad para el Diseño de Software',teacher:'MC. Gloria Irene Téllez Rodríguez',room:'CC1'},
+        {day:'Viernes',startTime:'12:30',endTime:'13:20',subjectCode:'E-PIN1-1',subjectName:'Proyecto Integrador I',teacher:'MC. Patricia Guadalupe Torrero Martínez',room:'D-104'},
+        {day:'Viernes',startTime:'13:20',endTime:'14:10',subjectCode:'B-CIN-1',subjectName:'Cálculo Integral',teacher:'MC. Luis Mario Lizarraga Orozco',room:'B-309'},
+        {day:'Viernes',startTime:'14:10',endTime:'15:00',subjectCode:'B-CIN-1',subjectName:'Cálculo Integral',teacher:'MC. Luis Mario Lizarraga Orozco',room:'B-309'},
+        {day:'Viernes',startTime:'15:00',endTime:'15:50',subjectCode:'B-CIN-1',subjectName:'Cálculo Integral',teacher:'MC. Luis Mario Lizarraga Orozco',room:'B-309'},
+      ],
+    },
   ],
 
   // Notes belong to a specific user (usuarioId).
@@ -95,7 +142,7 @@ const DB = {
 
   notifications: [
     { id:1, type:'system', sender:'Sistema DAINO', subject:'Mantenimiento programado el 5 de julio', preview:'La plataforma no estará disponible de 2:00 a 4:00 AM...', time:'09:14 AM', read:false },
-    { id:2, type:'event', sender:'Luis García', subject:'Examen Cálculo Integral · Grupo 6-1', preview:'Se ha agregado un nuevo evento a tu calendario: Examen...', time:'Ayer', read:false, date:'2026-07-08' },
+    { id:2, type:'system', sender:'Control escolar', subject:'Horario oficial disponible', preview:'El horario oficial de tu grupo ya puede consultarse en el calendario.', time:'Ayer', read:false },
     { id:3, type:'note', sender:'Recordatorio DAINO', subject:'Tienes una nota pendiente para hoy', preview:'Repasar integrales antes del parcial...', time:'Ayer', read:false, date:'2026-07-07' },
     { id:4, type:'person', sender:'María López', subject:'Duda sobre la entrega del proyecto', preview:'Hola Ana, quería confirmar si el formato PDF es aceptado...', time:'Lun', read:true },
     { id:5, type:'system', sender:'Sistema DAINO', subject:'Bienvenida a la nueva plataforma', preview:'Gracias por unirte a la comunidad universitaria DAINO...', time:'20 jun', read:true },
