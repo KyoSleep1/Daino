@@ -12,8 +12,10 @@ import static com.daino.app.common.ValidationUtils.validateVerificationCode;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -22,16 +24,17 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import com.daino.app.common.ApiException;
-import com.daino.app.domain.CalendarEvent;
 import com.daino.app.domain.CourseGroup;
 import com.daino.app.domain.Enrollment;
-import com.daino.app.domain.EventType;
 import com.daino.app.domain.Faculty;
+import com.daino.app.domain.GroupCalendar;
 import com.daino.app.domain.NotificationItem;
 import com.daino.app.domain.Role;
 import com.daino.app.domain.Subject;
@@ -46,17 +49,19 @@ public class DainoStore {
     private final Map<Long, Subject> subjects = new LinkedHashMap<>();
     private final Map<Long, CourseGroup> groups = new LinkedHashMap<>();
     private final List<Enrollment> enrollments = new ArrayList<>();
-    private final Map<Long, CalendarEvent> events = new LinkedHashMap<>();
+    private final Map<Long, GroupCalendar> groupCalendars = new LinkedHashMap<>();
     private final Map<Long, UserNote> notes = new LinkedHashMap<>();
     private final Map<Long, Faculty> faculties = new LinkedHashMap<>();
     private final Map<Long, NotificationItem> notifications = new LinkedHashMap<>();
     private final Map<String, User> pendingRegistrations = new LinkedHashMap<>();
+    private final Map<String, Long> pendingRegistrationGroupIds = new LinkedHashMap<>();
     private final Map<Long, TeacherProfile> teacherExtras = new LinkedHashMap<>();
+    private final OfficialCalendarPdfParser calendarPdfParser = new OfficialCalendarPdfParser();
 
     private long nextUserId = 8;
     private long nextSubjectId = 15;
     private long nextGroupId = 9;
-    private long nextEventId = 6;
+    private long nextGroupCalendarId = 1;
     private long nextNoteId = 2;
     private long nextFacultyId = 3;
     public DainoStore() {
@@ -83,8 +88,8 @@ public class DainoStore {
         return List.copyOf(enrollments);
     }
 
-    public synchronized List<CalendarEvent> events() {
-        return events.values().stream().sorted(Comparator.comparing(CalendarEvent::date)).toList();
+    public synchronized List<GroupCalendar> groupCalendars() {
+        return groupCalendars.values().stream().sorted(Comparator.comparing(GroupCalendar::groupId)).toList();
     }
 
     public synchronized List<UserNote> notes() {
@@ -121,7 +126,7 @@ public class DainoStore {
         return user;
     }
 
-    public synchronized User startRegistration(String rawName, String rawEmail, String password, String confirmPassword) {
+    public synchronized User startRegistration(String rawName, String rawEmail, String password, String confirmPassword, Long groupId) {
         validateFullName(rawName);
         String name = normalizeName(rawName);
         String email = validateInstitutionalEmail(rawEmail);
@@ -130,10 +135,13 @@ public class DainoStore {
             throw ApiException.badRequest("Las contraseñas no coinciden.");
         }
         ensureEmailAvailable(email, null);
+        CourseGroup selectedGroup = requireGroup(requireGroupId(groupId));
+        Subject selectedSubject = requireSubject(selectedGroup.subjectId());
 
         User pending = new User(nextUserId, name, email, password, Role.student,
-                String.valueOf(System.currentTimeMillis()).substring(3), "", null, null, true);
+                String.valueOf(System.currentTimeMillis()).substring(3), selectedSubject.career(), selectedSubject.term(), null, true);
         pendingRegistrations.put(email, pending);
+        pendingRegistrationGroupIds.put(email, selectedGroup.id());
         return pending;
     }
 
@@ -144,10 +152,14 @@ public class DainoStore {
         if (pending == null) {
             throw ApiException.notFound("No hay un registro pendiente para ese correo.");
         }
+        Long pendingGroupId = pendingRegistrationGroupIds.remove(email);
         ensureEmailAvailable(email, null);
         User created = new User(nextUserId++, pending.name(), pending.email(), pending.password(), pending.role(),
                 pending.studentNumber(), pending.career(), pending.term(), pending.academy(), pending.active());
         users.put(created.id(), created);
+        if (pendingGroupId != null) {
+            assignStudentGroupInternal(created.id(), pendingGroupId);
+        }
         return created;
     }
 
@@ -200,18 +212,14 @@ public class DainoStore {
 
     public synchronized void deleteUser(long id) {
         User user = requireUser(id);
+        enrollmentForStudent(id).flatMap(enrollment -> Optional.ofNullable(enrollment.groupId()))
+                .ifPresent(groupId -> changeAcademicGroupCount(groupId, -1));
         users.remove(id);
         teacherExtras.remove(id);
         enrollments.removeIf(enrollment -> enrollment.studentId() == id);
         groups.replaceAll((groupId, group) -> Objects.equals(group.teacherId(), id)
                 ? new CourseGroup(group.id(), group.subjectId(), null, group.group(), group.students())
                 : group);
-        if (user.role() == Role.teacher) {
-            events.replaceAll((eventId, event) -> Objects.equals(event.teacherId(), id)
-                    ? new CalendarEvent(event.id(), event.type(), event.title(), event.date(), event.time(), event.creator(),
-                            event.groupId(), event.subjectId(), null, event.room())
-                    : event);
-        }
     }
 
     public synchronized User updateProfile(long userId, String rawName, String rawEmail) {
@@ -268,8 +276,7 @@ public class DainoStore {
         requireSubject(id);
         subjects.remove(id);
         groups.values().removeIf(group -> group.subjectId() == id);
-        enrollments.removeIf(enrollment -> enrollment.subjectId() == id);
-        events.values().removeIf(event -> Objects.equals(event.subjectId(), id));
+        enrollments.removeIf(enrollment -> enrollment.groupId() != null && !groups.containsKey(enrollment.groupId()));
     }
 
     public synchronized List<TeacherProfile> filterTeachers(String subject, String career, boolean mineOnly, Long studentId) {
@@ -305,45 +312,13 @@ public class DainoStore {
         return teacherProfileFor(withAcademy);
     }
 
-    public synchronized Enrollment saveEnrollment(long studentId, long subjectId, long groupId, String career) {
-        User student = requireStudent(studentId);
-        Subject subject = requireSubject(subjectId);
-        String validatedCareer = validateCareer(career);
-        CourseGroup targetGroup = requireGroup(groupId);
-        if (targetGroup.subjectId() != subjectId) {
-            throw ApiException.badRequest("El grupo seleccionado no pertenece a la materia.");
+    public synchronized Enrollment updateStudentGroup(long studentId, long groupId, long actorId, Role actorRole) {
+        User actor = requireUser(actorId);
+        assertActorRole(actor, actorRole);
+        if (actor.role() != Role.admin) {
+            throw ApiException.forbidden("Solo un administrador puede cambiar el grupo de un alumno.");
         }
-
-        Optional<Enrollment> current = enrollments.stream()
-                .filter(enrollment -> enrollment.studentId() == studentId && enrollment.subjectId() == subjectId)
-                .findFirst();
-        current.ifPresent(existing -> {
-            if (existing.groupId() != null && existing.groupId() != groupId) {
-                changeGroupCount(existing.groupId(), -1);
-            }
-            enrollments.remove(existing);
-        });
-        if (current.isEmpty() || current.get().groupId() == null || current.get().groupId() != groupId) {
-            changeGroupCount(groupId, 1);
-        }
-
-        Enrollment saved = new Enrollment(studentId, subjectId, groupId, validatedCareer);
-        enrollments.add(saved);
-        users.put(studentId, student.withAcademicData(validatedCareer, subject.term()));
-        return saved;
-    }
-
-    public synchronized void deleteEnrollment(long studentId, long subjectId) {
-        requireStudent(studentId);
-        requireSubject(subjectId);
-        Enrollment existing = enrollments.stream()
-                .filter(enrollment -> enrollment.studentId() == studentId && enrollment.subjectId() == subjectId)
-                .findFirst()
-                .orElseThrow(() -> ApiException.notFound("El alumno no está inscrito en esa materia."));
-        if (existing.groupId() != null) {
-            changeGroupCount(existing.groupId(), -1);
-        }
-        enrollments.remove(existing);
+        return assignStudentGroupInternal(studentId, groupId);
     }
 
     public synchronized List<Enrollment> enrollmentsForStudent(long studentId) {
@@ -351,63 +326,46 @@ public class DainoStore {
         return enrollments.stream().filter(enrollment -> enrollment.studentId() == studentId).toList();
     }
 
-    public synchronized CalendarEvent createEvent(EventType type, String title, LocalDate date, LocalTime time, Long groupId,
-            String room, long actorId, Role actorRole) {
-        User actor = requireUser(actorId);
-        assertActorRole(actor, actorRole);
-        if (actor.role() == Role.student) {
-            throw ApiException.forbidden("Los alumnos no pueden crear eventos.");
-        }
-        EventParts parts = validateEventParts(type, title, date, time, groupId, room, actor);
-        CalendarEvent created = new CalendarEvent(nextEventId++, type, parts.title(), parts.date(), parts.time(), actor.name(),
-                parts.groupId(), parts.subjectId(), parts.teacherId(), parts.room());
-        events.put(created.id(), created);
-        return created;
-    }
-
-    public synchronized CalendarEvent updateEvent(long id, EventType type, String title, LocalDate date, LocalTime time, Long groupId,
-            String room, long actorId, Role actorRole) {
-        CalendarEvent current = requireEvent(id);
-        User actor = requireUser(actorId);
-        assertActorRole(actor, actorRole);
-        if (actor.role() == Role.student) {
-            throw ApiException.forbidden("Los alumnos no pueden editar eventos.");
-        }
-        if (actor.role() == Role.teacher && !eventBelongsToTeacher(current, actor.id())) {
-            throw ApiException.forbidden("Solo puedes editar eventos de tus grupos.");
-        }
-        EventParts parts = validateEventParts(type == null ? current.type() : type, title, date, time, groupId, room, actor);
-        CalendarEvent updated = new CalendarEvent(id, type == null ? current.type() : type, parts.title(), parts.date(), parts.time(),
-                current.creator(), parts.groupId(), parts.subjectId(), parts.teacherId(), parts.room());
-        events.put(id, updated);
-        return updated;
-    }
-
-    public synchronized void deleteEvent(long id, long actorId, Role actorRole) {
-        CalendarEvent event = requireEvent(id);
-        User actor = requireUser(actorId);
-        assertActorRole(actor, actorRole);
-        if (actor.role() == Role.student) {
-            throw ApiException.forbidden("Los alumnos no pueden eliminar eventos.");
-        }
-        if (actor.role() == Role.teacher && !eventBelongsToTeacher(event, actor.id())) {
-            throw ApiException.forbidden("Solo puedes eliminar eventos de tus grupos.");
-        }
-        events.remove(id);
-    }
-
-    public synchronized List<CalendarEvent> visibleEvents(Role role, Long userId) {
+    public synchronized List<GroupCalendar> visibleGroupCalendars(Role role, Long userId) {
         if (role == Role.admin) {
-            return events();
+            return groupCalendars();
         }
         User user = requireUser(requireUserId(userId));
         assertActorRole(user, role);
-        return events.values().stream()
-                .filter(event -> role == Role.teacher
-                        ? event.type() == EventType.notice || eventBelongsToTeacher(event, user.id())
-                        : event.type() == EventType.notice || eventVisibleToStudent(event, user.id()))
-                .sorted(Comparator.comparing(CalendarEvent::date))
+        return groupCalendars.values().stream()
+                .filter(calendar -> groupCalendarVisibleTo(calendar, user))
+                .sorted(Comparator.comparing(GroupCalendar::groupId))
                 .toList();
+    }
+
+    public synchronized GroupCalendar groupCalendar(long groupId, long actorId, Role actorRole) {
+        User actor = requireUser(actorId);
+        assertActorRole(actor, actorRole);
+        GroupCalendar calendar = groupCalendars.get(groupId);
+        if (calendar == null) {
+            throw ApiException.notFound("No hay un horario publicado para ese grupo.");
+        }
+        if (!groupCalendarVisibleTo(calendar, actor)) {
+            throw ApiException.forbidden("No tienes permiso para ver el horario de ese grupo.");
+        }
+        return calendar;
+    }
+
+    public synchronized GroupCalendar uploadGroupCalendar(long groupId, byte[] pdfBytes, String filename, long actorId, Role actorRole) {
+        User actor = requireUser(actorId);
+        assertActorRole(actor, actorRole);
+        if (actor.role() != Role.admin) {
+            throw ApiException.forbidden("Solo un administrador puede subir horarios oficiales.");
+        }
+        CourseGroup group = requireGroup(groupId);
+        validatePdfUpload(pdfBytes, filename);
+
+        OfficialCalendarPdfParser.ParsedCalendar parsed = calendarPdfParser.parse(pdfBytes, group.group());
+        GroupCalendar calendar = new GroupCalendar(nextGroupCalendarId++, group.id(), cleanFilename(filename),
+                checksum(pdfBytes), parsed.period(), parsed.program(), parsed.officialGroup(), parsed.tutor(),
+                parsed.sourcePage(), parsed.sourcePageCount(), LocalDateTime.now(), actor.id(), parsed.slots(), parsed.warnings());
+        groupCalendars.put(group.id(), calendar);
+        return calendar;
     }
 
     public synchronized UserNote createNote(long userId, String title, LocalDate date, LocalTime time, String info) {
@@ -474,119 +432,22 @@ public class DainoStore {
         notifications.replaceAll((id, notification) -> notification.withRead(true));
     }
 
-    private EventParts validateEventParts(EventType type, String title, LocalDate date, LocalTime time, Long groupId, String room, User actor) {
-        if (type == null) {
-            throw ApiException.badRequest("El tipo de evento es obligatorio.");
-        }
-        String eventTitle = requireText(title, "El nombre del evento es obligatorio.");
-        LocalDate eventDate = requireDate(date);
-        String eventRoom = room == null ? "" : room.trim();
-        if (eventRoom.length() > 50) {
-            throw ApiException.badRequest("El salón no puede superar los 50 caracteres.");
-        }
-
-        CourseGroup group = null;
-        Long subjectId = null;
-        Long teacherId = actor.role() == Role.teacher ? actor.id() : null;
-        if (groupId != null) {
-            group = requireGroup(groupId);
-            subjectId = group.subjectId();
-            teacherId = group.teacherId();
-            if (actor.role() == Role.teacher && !Objects.equals(group.teacherId(), actor.id())) {
-                throw ApiException.forbidden("Solo puedes publicar eventos en tus grupos.");
-            }
-        } else if (type == EventType.event && actor.role() == Role.teacher) {
-            throw ApiException.badRequest("Selecciona el grupo y materia del evento.");
-        }
-        return new EventParts(eventTitle, eventDate, time, group == null ? null : group.id(), subjectId, teacherId, eventRoom);
-    }
-
-    private boolean eventBelongsToTeacher(CalendarEvent event, long teacherId) {
-        if (event.type() != EventType.event) {
-            return false;
-        }
-        if (event.teacherId() != null && event.teacherId() != teacherId) {
-            return false;
-        }
-        CourseGroup group = eventGroup(event);
-        if (group != null) {
-            return Objects.equals(group.teacherId(), teacherId);
-        }
-        Subject subject = eventSubject(event);
-        return subject != null && groups.values().stream()
-                .anyMatch(groupCandidate -> Objects.equals(groupCandidate.teacherId(), teacherId)
-                        && groupCandidate.subjectId() == subject.id());
-    }
-
-    private boolean eventVisibleToStudent(CalendarEvent event, long userId) {
-        if (event.type() != EventType.event) {
-            return false;
-        }
-        List<Enrollment> studentEnrollments = enrollments.stream()
-                .filter(enrollment -> enrollment.studentId() == userId)
-                .toList();
-        if (event.groupId() != null) {
-            CourseGroup group = eventGroup(event);
-            return studentEnrollments.stream()
-                    .anyMatch(enrollment -> Objects.equals(enrollment.groupId(), event.groupId())
-                            || (enrollment.groupId() == null && group != null && enrollment.subjectId() == group.subjectId()));
-        }
-        if (event.subjectId() != null) {
-            return studentEnrollments.stream().anyMatch(enrollment -> enrollment.subjectId() == event.subjectId());
-        }
-        Subject subject = eventSubject(event);
-        return subject == null || studentEnrollments.stream().anyMatch(enrollment -> enrollment.subjectId() == subject.id());
-    }
-
-    private CourseGroup eventGroup(CalendarEvent event) {
-        if (event.groupId() != null) {
-            return groups.get(event.groupId());
-        }
-        String title = stripAccents(event.title());
-        return groups.values().stream()
-                .filter(group -> {
-                    Subject subject = subjects.get(group.subjectId());
-                    return subject != null
-                            && title.contains(stripAccents(group.group()))
-                            && title.contains(stripAccents(subject.name()));
-                })
-                .findFirst()
-                .orElse(null);
-    }
-
-    private Subject eventSubject(CalendarEvent event) {
-        if (event.subjectId() != null) {
-            return subjects.get(event.subjectId());
-        }
-        CourseGroup group = eventGroup(event);
-        if (group != null) {
-            return subjects.get(group.subjectId());
-        }
-        String title = stripAccents(event.title());
-        return subjects.values().stream()
-                .filter(subject -> title.contains(stripAccents(subject.name())))
-                .findFirst()
-                .orElse(null);
-    }
-
     private Set<Long> enrolledSubjectIds(long studentId) {
-        return enrollments.stream()
-                .filter(enrollment -> enrollment.studentId() == studentId)
-                .map(Enrollment::subjectId)
-                .collect(Collectors.toCollection(LinkedHashSet::new));
+        return enrollmentForStudent(studentId)
+                .flatMap(enrollment -> Optional.ofNullable(enrollment.groupId()))
+                .map(this::academicSubjectIdsForGroup)
+                .orElseGet(LinkedHashSet::new);
     }
 
     private Set<Long> enrolledTeacherIds(long studentId) {
-        Set<Long> ids = new LinkedHashSet<>();
-        enrollments.stream()
-                .filter(enrollment -> enrollment.studentId() == studentId)
-                .forEach(enrollment -> groups.values().stream()
-                        .filter(group -> group.subjectId() == enrollment.subjectId()
-                                && (enrollment.groupId() == null || group.id() == enrollment.groupId()))
+        return enrollmentForStudent(studentId)
+                .flatMap(enrollment -> Optional.ofNullable(enrollment.groupId()))
+                .map(groupId -> groups.values().stream()
+                        .filter(group -> sameAcademicGroup(group.id(), groupId))
                         .map(CourseGroup::teacherId)
                         .filter(Objects::nonNull)
-                        .forEach(ids::add));
-        return ids;
+                        .collect(Collectors.toCollection(LinkedHashSet::new)))
+                .orElseGet(LinkedHashSet::new);
     }
 
     private TeacherProfile teacherProfileFor(User user) {
@@ -614,9 +475,119 @@ public class DainoStore {
                 careers, subjectNames, extra == null ? "" : extra.bio(), extra == null ? "" : extra.phone(), user.active());
     }
 
+    private Enrollment assignStudentGroupInternal(long studentId, long groupId) {
+        User student = requireStudent(studentId);
+        CourseGroup targetGroup = requireGroup(groupId);
+        Subject subject = requireSubject(targetGroup.subjectId());
+        Optional<Enrollment> current = enrollmentForStudent(studentId);
+        boolean sameGroup = current
+                .flatMap(enrollment -> Optional.ofNullable(enrollment.groupId()))
+                .map(existingGroupId -> existingGroupId == groupId)
+                .orElse(false);
+        current.ifPresent(existing -> {
+            if (existing.groupId() != null && !sameGroup) {
+                changeAcademicGroupCount(existing.groupId(), -1);
+            }
+            enrollments.remove(existing);
+        });
+
+        Enrollment saved = new Enrollment(studentId, targetGroup.id(), subject.career());
+        enrollments.add(saved);
+        if (current.isEmpty() || !sameGroup) {
+            changeAcademicGroupCount(groupId, 1);
+        }
+        users.put(studentId, student.withAcademicData(subject.career(), subject.term()));
+        return saved;
+    }
+
+    private Optional<Enrollment> enrollmentForStudent(long studentId) {
+        return enrollments.stream()
+                .filter(enrollment -> enrollment.studentId() == studentId)
+                .findFirst();
+    }
+
+    private Set<Long> academicSubjectIdsForGroup(long groupId) {
+        requireGroup(groupId);
+        return groups.values().stream()
+                .filter(group -> sameAcademicGroup(group.id(), groupId))
+                .map(CourseGroup::subjectId)
+                .collect(Collectors.toCollection(LinkedHashSet::new));
+    }
+
+    private boolean sameAcademicGroup(long leftGroupId, long rightGroupId) {
+        CourseGroup left = groups.get(leftGroupId);
+        CourseGroup right = groups.get(rightGroupId);
+        return left != null && right != null && Objects.equals(normalizeGroupLabel(left.group()), normalizeGroupLabel(right.group()));
+    }
+
+    private String normalizeGroupLabel(String value) {
+        return stripAccents(value).replaceAll("[^a-z0-9-]", "");
+    }
+
+    private boolean groupCalendarVisibleTo(GroupCalendar calendar, User user) {
+        if (user.role() == Role.admin) {
+            return true;
+        }
+        if (user.role() == Role.teacher) {
+            return groups.values().stream()
+                    .filter(group -> Objects.equals(group.teacherId(), user.id()))
+                    .anyMatch(group -> sameAcademicGroup(group.id(), calendar.groupId()));
+        }
+        return enrollmentForStudent(user.id())
+                .flatMap(enrollment -> Optional.ofNullable(enrollment.groupId()))
+                .map(groupId -> sameAcademicGroup(groupId, calendar.groupId()))
+                .orElse(false);
+    }
+
+    private void changeAcademicGroupCount(long groupId, int delta) {
+        CourseGroup target = requireGroup(groupId);
+        groups.replaceAll((id, group) -> Objects.equals(normalizeGroupLabel(group.group()), normalizeGroupLabel(target.group()))
+                ? group.withStudentDelta(delta)
+                : group);
+    }
+
     private void changeGroupCount(long groupId, int delta) {
         CourseGroup group = requireGroup(groupId);
         groups.put(groupId, group.withStudentDelta(delta));
+    }
+
+    private long requireGroupId(Long groupId) {
+        if (groupId == null) {
+            throw ApiException.badRequest("Selecciona un grupo.");
+        }
+        return groupId;
+    }
+
+    private void validatePdfUpload(byte[] bytes, String filename) {
+        if (bytes == null || bytes.length == 0) {
+            throw ApiException.badRequest("Selecciona un archivo PDF.");
+        }
+        if (bytes.length > 10 * 1024 * 1024) {
+            throw ApiException.badRequest("El PDF no puede superar 10 MB.");
+        }
+        String cleanedFilename = cleanFilename(filename);
+        if (!cleanedFilename.toLowerCase().endsWith(".pdf")) {
+            throw ApiException.badRequest("El archivo debe tener extensión PDF.");
+        }
+        if (bytes.length < 4 || bytes[0] != '%' || bytes[1] != 'P' || bytes[2] != 'D' || bytes[3] != 'F') {
+            throw ApiException.badRequest("El archivo no parece ser un PDF válido.");
+        }
+    }
+
+    private String cleanFilename(String filename) {
+        String value = filename == null ? "horario.pdf" : filename.trim();
+        if (value.isBlank()) {
+            return "horario.pdf";
+        }
+        return value.replaceAll("[\\\\/]+", "_");
+    }
+
+    private String checksum(byte[] bytes) {
+        try {
+            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));
+        } catch (NoSuchAlgorithmException exception) {
+            throw ApiException.badRequest("No se pudo calcular la huella del PDF.");
+        }
     }
 
     private User requireUser(long id) {
@@ -667,14 +638,6 @@ public class DainoStore {
             throw ApiException.notFound("El grupo no existe.");
         }
         return group;
-    }
-
-    private CalendarEvent requireEvent(long id) {
-        CalendarEvent event = events.get(id);
-        if (event == null) {
-            throw ApiException.notFound("El evento no existe.");
-        }
-        return event;
     }
 
     private UserNote requireNote(long id) {
@@ -750,7 +713,7 @@ public class DainoStore {
         users.put(6L, new User(6, "Administrador Sistema", "admin@upsin.edu.mx", "Admin123", Role.admin, null,
                 null, null, null, true));
         users.put(7L, new User(7, "Juan Pérez", "juan.perez@upsin.edu.mx", "Alumno123", Role.student, "2023500221",
-                "Mecatrónica", 9, null, true));
+                "Tecnologías de la Información e Innovación Digital", 9, null, true));
 
         faculties.put(1L, new Faculty(1, "Facultad de Ingeniería"));
         faculties.put(2L, new Faculty(2, "Facultad de Ciencias"));
@@ -793,32 +756,16 @@ public class DainoStore {
         groups.put(7L, new CourseGroup(7, 14, 2L, "9-1", 24));
         groups.put(8L, new CourseGroup(8, 13, 5L, "9-1", 18));
 
-        enrollments.add(new Enrollment(1, 1, null, "Tecnologías de la Información e Innovación Digital"));
-        enrollments.add(new Enrollment(1, 2, null, "Tecnologías de la Información e Innovación Digital"));
-        enrollments.add(new Enrollment(1, 4, null, "Tecnologías de la Información e Innovación Digital"));
-        enrollments.add(new Enrollment(1, 7, null, "Tecnologías de la Información e Innovación Digital"));
-        enrollments.add(new Enrollment(7, 9, null, "Mecatrónica"));
-        enrollments.add(new Enrollment(7, 14, null, "Mecatrónica"));
-        enrollments.add(new Enrollment(7, 13, null, "Mecatrónica"));
-
-        events.put(1L, new CalendarEvent(1, EventType.event, "Examen Cálculo Integral · Grupo 6-1", LocalDate.of(2026, 7, 8),
-                LocalTime.of(10, 0), "Luis García", null, null, 2L, ""));
-        events.put(2L, new CalendarEvent(2, EventType.notice, "Semana cultural", LocalDate.of(2026, 7, 10),
-                null, "Administración", null, null, null, ""));
-        events.put(3L, new CalendarEvent(3, EventType.event, "Examen Programación Orientada a Objetos · Grupo 9-1", LocalDate.of(2026, 7, 15),
-                LocalTime.of(12, 0), "María López", null, null, 3L, ""));
-        events.put(4L, new CalendarEvent(4, EventType.event, "Entrega Proyecto Integrador", LocalDate.of(2026, 7, 22),
-                LocalTime.of(23, 59), "María López", null, null, 3L, ""));
-        events.put(5L, new CalendarEvent(5, EventType.notice, "Mantenimiento de plataforma", LocalDate.of(2026, 7, 5),
-                LocalTime.of(2, 0), "Sistema", null, null, null, ""));
+        enrollments.add(new Enrollment(1, 1L, "Tecnologías de la Información e Innovación Digital"));
+        enrollments.add(new Enrollment(7, 6L, "Tecnologías de la Información e Innovación Digital"));
 
         notes.put(1L, new UserNote(1, 1, "Repasar integrales antes del parcial", LocalDate.of(2026, 7, 7),
                 LocalTime.of(9, 0), "Enfocarme en integración por partes y sustitución trigonométrica."));
 
         notifications.put(1L, new NotificationItem(1, "system", "Sistema DAINO", "Mantenimiento programado el 5 de julio",
                 "La plataforma no estará disponible de 2:00 a 4:00 AM...", "09:14 AM", false, null));
-        notifications.put(2L, new NotificationItem(2, "event", "Luis García", "Examen Cálculo Integral · Grupo 6-1",
-                "Se ha agregado un nuevo evento a tu calendario: Examen...", "Ayer", false, LocalDate.of(2026, 7, 8)));
+        notifications.put(2L, new NotificationItem(2, "system", "Control escolar", "Horario oficial disponible",
+                "El horario oficial de tu grupo ya puede consultarse en el calendario.", "Ayer", false, null));
         notifications.put(3L, new NotificationItem(3, "note", "Recordatorio DAINO", "Tienes una nota pendiente para hoy",
                 "Repasar integrales antes del parcial...", "Ayer", false, LocalDate.of(2026, 7, 7)));
         notifications.put(4L, new NotificationItem(4, "person", "María López", "Duda sobre la entrega del proyecto",
@@ -831,13 +778,4 @@ public class DainoStore {
                 .forEach(user -> teacherExtras.put(user.id(), teacherProfileFor(user)));
     }
 
-    private record EventParts(
-            String title,
-            LocalDate date,
-            LocalTime time,
-            Long groupId,
-            Long subjectId,
-            Long teacherId,
-            String room) {
-    }
 }

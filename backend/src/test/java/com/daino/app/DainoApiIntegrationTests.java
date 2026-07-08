@@ -1,19 +1,26 @@
 package com.daino.app;
 
 import static org.hamcrest.Matchers.containsString;
-import static org.hamcrest.Matchers.not;
+import static org.hamcrest.Matchers.greaterThan;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.MockMvc;
 
 @SpringBootTest
@@ -32,7 +39,8 @@ class DainoApiIntegrationTests {
                           "name":"Pedro Antonio Ruiz",
                           "email":"pedro.ruiz@upsin.edu.mx",
                           "password":"Alumno123",
-                          "confirmPassword":"Alumno123"
+                          "confirmPassword":"Alumno123",
+                          "groupId":1
                         }
                         """))
                 .andExpect(status().isOk())
@@ -70,7 +78,8 @@ class DainoApiIntegrationTests {
                           "name":"Laura Patricia Soto",
                           "email":"laura@gmail.com",
                           "password":"Alumno123",
-                          "confirmPassword":"Alumno123"
+                          "confirmPassword":"Alumno123",
+                          "groupId":1
                         }
                         """))
                 .andExpect(status().isBadRequest())
@@ -78,7 +87,7 @@ class DainoApiIntegrationTests {
     }
 
     @Test
-    void studentCanEnrollInSubjectGroupAndCareerInMemory() throws Exception {
+    void subjectSelfEnrollmentRouteIsRemovedAndAdminCanChangeStudentGroup() throws Exception {
         mockMvc.perform(put("/api/students/1/subjects/9/enrollment")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
@@ -87,9 +96,19 @@ class DainoApiIntegrationTests {
                           "career":"Tecnologías de la Información e Innovación Digital"
                         }
                         """))
+                .andExpect(status().isNotFound());
+
+        mockMvc.perform(patch("/api/users/1/group")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {
+                          "groupId":6,
+                          "actorId":6,
+                          "actorRole":"admin"
+                        }
+                        """))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.studentId").value(1))
-                .andExpect(jsonPath("$.subjectId").value(9))
                 .andExpect(jsonPath("$.groupId").value(6));
 
         mockMvc.perform(get("/api/subjects")
@@ -100,53 +119,22 @@ class DainoApiIntegrationTests {
     }
 
     @Test
-    void professorEventsAreScopedToOwnedGroupsAndAllowAnyMinute() throws Exception {
-        mockMvc.perform(post("/api/events")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("""
-                        {
-                          "type":"event",
-                          "title":"Revisión Proyecto Integrador III",
-                          "date":"2026-07-09",
-                          "time":"11:07",
-                          "groupId":7,
-                          "room":"B-204",
-                          "actorId":2,
-                          "actorRole":"teacher"
-                        }
-                        """))
+    void adminUploadsOfficialPdfIntoStructuredGroupCalendarSlots() throws Exception {
+        Path officialPdf = Path.of("/Users/sr/Downloads/horarioay26 (1).pdf");
+        assumeTrue(Files.exists(officialPdf), "official sample PDF is only available on the development machine");
+
+        MockMultipartFile file = new MockMultipartFile("file", "horarioay26.pdf", "application/pdf",
+                Files.readAllBytes(officialPdf));
+
+        mockMvc.perform(multipart("/api/groups/1/calendar")
+                .file(file)
+                .param("actorId", "6")
+                .param("actorRole", "admin"))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.time").value("11:07"))
-                .andExpect(jsonPath("$.subjectId").value(14))
-                .andExpect(jsonPath("$.teacherId").value(2))
-                .andExpect(jsonPath("$.room").value("B-204"));
-
-        mockMvc.perform(get("/api/events")
-                .param("role", "teacher")
-                .param("userId", "2")
-                .param("type", "event"))
-                .andExpect(status().isOk())
-                .andExpect(content().string(containsString("Revisión Proyecto Integrador III")))
-                .andExpect(content().string(not(containsString("Examen Programación Orientada"))));
-    }
-
-    @Test
-    void professorCannotCreateEventInAnotherTeachersGroup() throws Exception {
-        mockMvc.perform(post("/api/events")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("""
-                        {
-                          "type":"event",
-                          "title":"Evento inválido",
-                          "date":"2026-07-09",
-                          "time":"10:13",
-                          "groupId":6,
-                          "room":"A-101",
-                          "actorId":2,
-                          "actorRole":"teacher"
-                        }
-                        """))
-                .andExpect(status().isForbidden());
+                .andExpect(jsonPath("$.groupId").value(1))
+                .andExpect(jsonPath("$.officialGroup").value("TIID3-1"))
+                .andExpect(jsonPath("$.slots.length()").value(greaterThan(20)))
+                .andExpect(content().string(containsString("E-POAO-1")));
     }
 
     @Test

@@ -27,7 +27,7 @@ public class BootstrapController {
                 store.subjects(),
                 store.groups(),
                 store.enrollments(),
-                store.events(),
+                store.groupCalendars(),
                 store.notes(),
                 store.faculties(),
                 store.notifications());

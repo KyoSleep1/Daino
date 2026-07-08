@@ -10,6 +10,7 @@ import jakarta.validation.constraints.NotNull;
 
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -20,10 +21,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.daino.app.api.dto.CalendarResponse;
-import com.daino.app.domain.CalendarEvent;
-import com.daino.app.domain.EventType;
+import com.daino.app.domain.GroupCalendar;
 import com.daino.app.domain.Role;
 import com.daino.app.domain.UserNote;
 import com.daino.app.store.DainoStore;
@@ -40,37 +41,19 @@ public class CalendarController {
 
     @GetMapping("/calendar")
     public CalendarResponse calendar(@RequestParam Role role, @RequestParam Long userId) {
-        return new CalendarResponse(store.visibleEvents(role, userId), store.notesForUser(userId));
+        return new CalendarResponse(store.notesForUser(userId), store.visibleGroupCalendars(role, userId));
     }
 
-    @GetMapping("/events")
-    public List<CalendarEvent> events(
-            @RequestParam(required = false) Role role,
-            @RequestParam(required = false) Long userId,
-            @RequestParam(required = false) EventType type) {
-        List<CalendarEvent> source = role == null ? store.events() : store.visibleEvents(role, userId);
-        return source.stream()
-                .filter(event -> type == null || event.type() == type)
-                .toList();
+    @GetMapping("/groups/{groupId}/calendar")
+    public GroupCalendar groupCalendar(@PathVariable long groupId, @RequestParam long actorId, @RequestParam Role actorRole) {
+        return store.groupCalendar(groupId, actorId, actorRole);
     }
 
-    @PostMapping("/events")
+    @PostMapping(value = "/groups/{groupId}/calendar", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
-    public CalendarEvent createEvent(@Valid @RequestBody EventRequest request) {
-        return store.createEvent(request.type(), request.title(), request.date(), request.time(), request.groupId(),
-                request.room(), request.actorId(), request.actorRole());
-    }
-
-    @PutMapping("/events/{id}")
-    public CalendarEvent updateEvent(@PathVariable long id, @Valid @RequestBody EventRequest request) {
-        return store.updateEvent(id, request.type(), request.title(), request.date(), request.time(), request.groupId(),
-                request.room(), request.actorId(), request.actorRole());
-    }
-
-    @DeleteMapping("/events/{id}")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteEvent(@PathVariable long id, @RequestParam long actorId, @RequestParam Role actorRole) {
-        store.deleteEvent(id, actorId, actorRole);
+    public GroupCalendar uploadGroupCalendar(@PathVariable long groupId, @RequestParam MultipartFile file,
+            @RequestParam long actorId, @RequestParam Role actorRole) throws java.io.IOException {
+        return store.uploadGroupCalendar(groupId, file.getBytes(), file.getOriginalFilename(), actorId, actorRole);
     }
 
     @GetMapping("/notes")
@@ -93,17 +76,6 @@ public class CalendarController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteNote(@PathVariable long id, @RequestParam long userId) {
         store.deleteNote(id, userId);
-    }
-
-    public record EventRequest(
-            @NotNull EventType type,
-            @NotBlank String title,
-            @NotNull LocalDate date,
-            @DateTimeFormat(pattern = "HH:mm") LocalTime time,
-            Long groupId,
-            String room,
-            @NotNull Long actorId,
-            @NotNull Role actorRole) {
     }
 
     public record NoteRequest(

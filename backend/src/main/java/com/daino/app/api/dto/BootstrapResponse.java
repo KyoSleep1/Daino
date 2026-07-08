@@ -2,10 +2,10 @@ package com.daino.app.api.dto;
 
 import java.util.List;
 
-import com.daino.app.domain.CalendarEvent;
 import com.daino.app.domain.CourseGroup;
 import com.daino.app.domain.Enrollment;
 import com.daino.app.domain.Faculty;
+import com.daino.app.domain.GroupCalendar;
 import com.daino.app.domain.NotificationItem;
 import com.daino.app.domain.Subject;
 import com.daino.app.domain.TeacherProfile;
@@ -18,7 +18,7 @@ public record BootstrapResponse(
         List<Subject> subjects,
         List<CourseGroup> groups,
         List<Enrollment> enrollments,
-        List<CalendarEvent> events,
+        List<GroupCalendar> groupCalendars,
         List<UserNote> notes,
         List<Faculty> faculties,
         List<NotificationItem> notifications) {

@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.daino.app.api.dto.UserDto;
+import com.daino.app.domain.Enrollment;
 import com.daino.app.domain.Role;
 import com.daino.app.store.DainoStore;
 
@@ -65,6 +66,11 @@ public class UserController {
         return UserDto.from(store.changePassword(id, request.currentPassword(), request.password(), request.confirmPassword()));
     }
 
+    @PatchMapping("/{id}/group")
+    public Enrollment updateStudentGroup(@PathVariable long id, @Valid @RequestBody StudentGroupRequest request) {
+        return store.updateStudentGroup(id, request.groupId(), request.actorId(), request.actorRole());
+    }
+
     public record CreateUserRequest(
             @NotBlank String name,
             @NotBlank @Email String email,
@@ -87,5 +93,11 @@ public class UserController {
             @NotBlank String currentPassword,
             @NotBlank String password,
             @NotBlank String confirmPassword) {
+    }
+
+    public record StudentGroupRequest(
+            @NotNull Long groupId,
+            @NotNull Long actorId,
+            @NotNull Role actorRole) {
     }
 }
