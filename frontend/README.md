@@ -30,3 +30,23 @@ node dev-server.js
 ```
 
 Then open `http://127.0.0.1:5173/`.
+
+Production hosting map:
+
+- Frontend: `https://daino.cloud`
+- API: `https://api.daino.cloud`
+- Database host used by the API: `db.daino.cloud`
+
+By default the frontend loads data from `https://api.daino.cloud`, including when running on the local dev server. You can override that in local development with:
+
+```js
+localStorage.setItem('daino.apiBaseUrl', 'http://127.0.0.1:8080')
+```
+
+To force mock data in local development:
+
+```js
+localStorage.setItem('daino.useMockData', 'true')
+```
+
+You can also use `?mockData=true` or `?mockData=false` in the URL.

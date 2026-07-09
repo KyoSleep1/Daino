@@ -92,7 +92,7 @@ function editSubject(id){
   `);
 }
 
-function saveSubject(id){
+async function saveSubject(id){
   const name = $('#em-nombre').value.trim();
   const code = $('#em-clave').value.trim();
   let ok = true;
@@ -101,10 +101,21 @@ function saveSubject(id){
   if(!ok){ toast('error','No se pudo guardar','Revisa los campos marcados.'); return; }
 
   const m = DB.subjects.find(x=>x.id===id);
-  m.name=name; m.code=code; m.credits=Number($('#em-creditos').value)||m.credits; m.description=$('#em-desc').value.trim();
-  closeModal();
-  toast('success','Materia actualizada','Los cambios se guardaron correctamente.');
-  render();
+  try{
+    await DainoApi.updateSubject(id, {
+      name,
+      code,
+      career: m.career,
+      term: m.term,
+      credits: Number($('#em-creditos').value)||m.credits,
+      description: $('#em-desc').value.trim(),
+    });
+    closeModal();
+    toast('success','Materia actualizada','Los cambios se guardaron correctamente.');
+    render();
+  }catch(error){
+    toast('error','No se pudo guardar', apiErrorMessage(error));
+  }
 }
 
 function manageSubjects(){
@@ -155,7 +166,7 @@ function showCreateSubjectForm(){
   `);
 }
 
-function saveNewSubject(){
+async function saveNewSubject(){
   const name = $('#nm-nombre').value.trim();
   const code = $('#nm-clave').value.trim();
   const career = $('#nm-carrera').value.trim();
@@ -165,10 +176,14 @@ function saveNewSubject(){
   if(!career){ setError('nm-carrera','Indica la carrera.'); ok=false; } else setError('nm-carrera','');
   if(!ok){ toast('error','Faltan datos','Completa el formulario correctamente.'); return; }
 
-  DB.subjects.push({ id:Date.now(), name, code, career, term:Number($('#nm-cuatrimestre').value)||1, credits:6, description:'' });
-  closeModal();
-  toast('success','Materia creada', `${name} fue agregada al plan de estudios.`);
-  render();
+  try{
+    await DainoApi.createSubject({ name, code, career, term:Number($('#nm-cuatrimestre').value)||1, credits:6, description:'' });
+    closeModal();
+    toast('success','Materia creada', `${name} fue agregada al plan de estudios.`);
+    render();
+  }catch(error){
+    toast('error','No se pudo guardar', apiErrorMessage(error));
+  }
 }
 
 function deleteSubject(id){
@@ -177,11 +192,14 @@ function deleteSubject(id){
     title:'¿Eliminar materia?',
     body:`Se eliminará <strong>${m.name}</strong> permanentemente del sistema.`,
     confirmText:'Eliminar', confirmClass:'btn-danger',
-    onConfirm: ()=>{
-      DB.subjects = DB.subjects.filter(x=>x.id!==id);
-      DB.groups = DB.groups.filter(g=>g.subjectId!==id);
-      toast('success','Materia eliminada','El registro se eliminó correctamente.');
-      manageSubjects();
+    onConfirm: async ()=>{
+      try{
+        await DainoApi.deleteSubject(id);
+        toast('success','Materia eliminada','El registro se eliminó correctamente.');
+        manageSubjects();
+      }catch(error){
+        toast('error','No se pudo eliminar', apiErrorMessage(error));
+      }
     }
   });
 }

@@ -53,7 +53,7 @@ function editMyProfileModal(){
   wireNameAutoClean('mp-nombre');
 }
 
-function saveMyProfile(){
+async function saveMyProfile(){
   const nameCheck = validateName($('#mp-nombre').value);
   const email = $('#mp-correo').value.trim();
   const emailCheck = validateEmailUpsin(email);
@@ -62,6 +62,13 @@ function saveMyProfile(){
   if(!emailCheck.valid){ setError('mp-correo', emailCheck.message); ok=false; } else setError('mp-correo','');
   if(!ok){ toast('error','No se pudo guardar','Revisa los campos marcados.'); return; }
 
+  try{
+    const updated = await DainoApi.updateProfile(SESSION.user.id, { name:nameCheck.normalized, email });
+    SESSION.user = { ...SESSION.user, ...updated };
+  }catch(error){
+    toast('error','No se pudo guardar', apiErrorMessage(error));
+    return;
+  }
   SESSION.user.name = nameCheck.normalized; SESSION.user.email = email;
   $('#sidebar-user-name').textContent = nameCheck.normalized;
   $('#sidebar-avatar').textContent = initials(nameCheck.normalized);
@@ -94,19 +101,29 @@ function changePasswordModal(){
   `);
 }
 
-function saveNewPassword(){
+async function saveNewPassword(){
   const current = $('#pw-actual').value;
   const nextPassword = $('#pw-nueva').value;
   const conf = $('#pw-confirmar').value;
   let ok = true;
   if(!current){ setError('pw-actual','Escribe tu contraseña actual.'); ok=false; }
-  else if(current !== SESSION.user.password){ setError('pw-actual','La contraseña actual no es correcta.'); ok=false; }
+  else if(DainoApi.useMockData && current !== SESSION.user.password){ setError('pw-actual','La contraseña actual no es correcta.'); ok=false; }
   else setError('pw-actual','');
   if(!nextPassword || nextPassword.length<8){ setError('pw-nueva','Debe tener al menos 8 caracteres.'); ok=false; } else setError('pw-nueva','');
   if(nextPassword !== conf){ setError('pw-confirmar','Las contraseñas no coinciden.'); ok=false; } else setError('pw-confirmar','');
   if(!ok){ toast('error','No se pudo actualizar','Revisa los campos marcados.'); return; }
 
-  SESSION.user.password = nextPassword;
+  try{
+    await DainoApi.changePassword(SESSION.user.id, {
+      currentPassword: current,
+      password: nextPassword,
+      confirmPassword: conf,
+    });
+  }catch(error){
+    toast('error','No se pudo actualizar', apiErrorMessage(error));
+    return;
+  }
+  if(DainoApi.useMockData) SESSION.user.password = nextPassword;
   closeModal();
   toast('success','Contraseña actualizada','Tu contraseña se cambió correctamente.');
 }

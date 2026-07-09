@@ -48,7 +48,7 @@ function createUserModal(){
   wireNameAutoClean('cu-nombre');
 }
 
-function saveUser(){
+async function saveUser(){
   const nameCheck = validateName($('#cu-nombre').value);
   const email = $('#cu-correo').value.trim();
   const emailCheck = validateEmailUpsin(email);
@@ -60,12 +60,15 @@ function saveUser(){
   if(role === 'student' && !DB.groups.some(g=>g.id===groupId)){ setError('cu-grupo','Selecciona un grupo válido.'); ok=false; } else setError('cu-grupo','');
   if(!ok){ toast('error','Faltan datos','Completa el formulario correctamente.'); return; }
 
-  const id = Date.now();
-  DB.users.push({ id, name:nameCheck.normalized, email, password:'Temporal123', role, active:true });
-  if(role === 'student') setStudentGroup(id, groupId);
-  closeModal();
-  toast('success','Usuario creado', `${nameCheck.normalized} fue registrado correctamente.`);
-  render();
+  try{
+    const created = await DainoApi.createUser({ name:nameCheck.normalized, email, role });
+    if(role === 'student') await DainoApi.updateStudentGroup(created.id, groupId);
+    closeModal();
+    toast('success','Usuario creado', `${nameCheck.normalized} fue registrado correctamente.`);
+    render();
+  }catch(error){
+    toast('error','No se pudo guardar', apiErrorMessage(error));
+  }
 }
 
 function deleteUser(id){
@@ -74,7 +77,15 @@ function deleteUser(id){
     title:'¿Eliminar usuario?',
     body:`Se eliminará a <strong>${u.name}</strong> del sistema de forma permanente.`,
     confirmText:'Eliminar', confirmClass:'btn-danger',
-    onConfirm:()=>{ DB.users = DB.users.filter(x=>x.id!==id); toast('success','Usuario eliminado','El registro se eliminó correctamente.'); render(); }
+    onConfirm: async ()=>{
+      try{
+        await DainoApi.deleteUser(id);
+        toast('success','Usuario eliminado','El registro se eliminó correctamente.');
+        render();
+      }catch(error){
+        toast('error','No se pudo eliminar', apiErrorMessage(error));
+      }
+    }
   });
 }
 
@@ -102,7 +113,7 @@ function editUserModal(id){
   wireNameAutoClean('eu-nombre');
 }
 
-function saveUserEdit(id){
+async function saveUserEdit(id){
   const nameCheck = validateName($('#eu-nombre').value);
   const email = $('#eu-correo').value.trim();
   const emailCheck = validateEmailUpsin(email);
@@ -114,9 +125,17 @@ function saveUserEdit(id){
   if(u?.role === 'student' && !DB.groups.some(g=>g.id===groupId)){ setError('eu-grupo','Selecciona un grupo válido.'); ok=false; } else setError('eu-grupo','');
   if(!ok){ toast('error','No se pudo guardar','Revisa los campos marcados.'); return; }
 
-  u.name=nameCheck.normalized; u.email=email; u.active=$('#eu-activo').checked;
-  if(u.role === 'student') setStudentGroup(u.id, groupId);
-  closeModal();
-  toast('success','Usuario actualizado','Los cambios se guardaron correctamente.');
-  render();
+  try{
+    await DainoApi.updateUser(id, {
+      name: nameCheck.normalized,
+      email,
+      active: $('#eu-activo').checked,
+    });
+    if(u.role === 'student') await DainoApi.updateStudentGroup(u.id, groupId);
+    closeModal();
+    toast('success','Usuario actualizado','Los cambios se guardaron correctamente.');
+    render();
+  }catch(error){
+    toast('error','No se pudo guardar', apiErrorMessage(error));
+  }
 }

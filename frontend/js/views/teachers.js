@@ -93,7 +93,7 @@ function editTeacherProfile(id){
   wireNameAutoClean('ep-nombre');
 }
 
-function saveTeacher(id){
+async function saveTeacher(id){
   const nameCheck = validateName($('#ep-nombre').value);
   const email = $('#ep-correo').value.trim();
   const emailCheck = validateEmailUpsin(email);
@@ -103,10 +103,20 @@ function saveTeacher(id){
   if(!ok){ toast('error','No se pudo guardar','Revisa los campos marcados.'); return; }
 
   const p = DB.teachers.find(x=>x.id===id);
-  p.name = nameCheck.normalized; p.email = email; p.phone = $('#ep-tel').value.trim(); p.bio = $('#ep-bio').value.trim();
-  closeModal();
-  toast('success','Perfil actualizado','Los cambios se guardaron correctamente.');
-  render();
+  try{
+    await DainoApi.updateTeacher(id, {
+      name: nameCheck.normalized,
+      email,
+      academy: p.academy,
+      phone: $('#ep-tel').value.trim(),
+      bio: $('#ep-bio').value.trim(),
+    });
+    closeModal();
+    toast('success','Perfil actualizado','Los cambios se guardaron correctamente.');
+    render();
+  }catch(error){
+    toast('error','No se pudo guardar', apiErrorMessage(error));
+  }
 }
 
 function manageTeachers(){
@@ -154,7 +164,7 @@ function showCreateTeacherForm(){
   wireNameAutoClean('cp-nombre');
 }
 
-function saveNewTeacher(){
+async function saveNewTeacher(){
   const nameCheck = validateName($('#cp-nombre').value);
   const email = $('#cp-correo').value.trim();
   const emailCheck = validateEmailUpsin(email);
@@ -165,10 +175,14 @@ function saveNewTeacher(){
   if(!academy){ setError('cp-academia','Indica la academia.'); ok=false; } else setError('cp-academia','');
   if(!ok){ toast('error','Faltan datos','Completa el formulario correctamente.'); return; }
 
-  DB.teachers.push({ id:Date.now(), name:nameCheck.normalized, email, academy, careers:[], subjects:[], bio:'', phone:'' });
-  closeModal();
-  toast('success','Profesor agregado', `${nameCheck.normalized} fue registrado en el sistema.`);
-  render();
+  try{
+    await DainoApi.createTeacher({ name:nameCheck.normalized, email, academy });
+    closeModal();
+    toast('success','Profesor agregado', `${nameCheck.normalized} fue registrado en el sistema.`);
+    render();
+  }catch(error){
+    toast('error','No se pudo guardar', apiErrorMessage(error));
+  }
 }
 
 function deleteTeacher(id){
@@ -177,10 +191,14 @@ function deleteTeacher(id){
     title:'¿Eliminar profesor?',
     body:`Esta acción eliminará a <strong>${p.name}</strong> del sistema de forma permanente.`,
     confirmText:'Eliminar', confirmClass:'btn-danger',
-    onConfirm: ()=>{
-      DB.teachers = DB.teachers.filter(x=>x.id!==id);
-      toast('success','Profesor eliminado','El registro se eliminó correctamente.');
-      manageTeachers();
+    onConfirm: async ()=>{
+      try{
+        await DainoApi.deleteTeacher(id);
+        toast('success','Profesor eliminado','El registro se eliminó correctamente.');
+        manageTeachers();
+      }catch(error){
+        toast('error','No se pudo eliminar', apiErrorMessage(error));
+      }
     }
   });
 }

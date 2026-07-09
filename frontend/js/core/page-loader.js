@@ -1,7 +1,9 @@
 // Loads HTML partials first, then app scripts that depend on those DOM nodes.
 const APP_SCRIPTS = [
+  'js/data/config.js',
   'js/core/helpers.js',
   'js/data/mock-data.js',
+  'js/data/api-client.js',
   'js/auth/auth.js',
   'js/core/shell.js',
   'js/core/render.js',
@@ -57,7 +59,10 @@ function renderBootError(error){
 (async function bootPage(){
   try{
     await loadHtmlPartials();
-    for(const src of APP_SCRIPTS) await loadScript(src);
+    for(const src of APP_SCRIPTS){
+      await loadScript(src);
+      if(src === 'js/data/api-client.js') await initializeDainoData();
+    }
   }catch(error){
     renderBootError(error);
   }

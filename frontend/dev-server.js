@@ -47,5 +47,5 @@ const server = http.createServer((req, res)=>{
 });
 
 server.listen(port, host, ()=>{
-  console.log(`DAINO frontend running at https://${host}:${port}/`);
+  console.log(`DAINO frontend running at http://${host}:${port}/`);
 });

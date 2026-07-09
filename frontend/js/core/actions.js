@@ -42,7 +42,7 @@ document.addEventListener('click', (e)=>{
 
     case 'mail-folder': mailFolder = actionEl.dataset.folder; render(); break;
     case 'open-notification': openNotification(id); break;
-    case 'mark-all-read': DB.notifications.forEach(c=>c.read=true); updateMailBadge(); render(); toast('success','Listo','Todas las notificaciones se marcaron como leídas.'); break;
+    case 'mark-all-read': markAllNotificationsRead(); break;
 
     case 'create-user': createUserModal(); break;
     case 'save-user': saveUser(); break;

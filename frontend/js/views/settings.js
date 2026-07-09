@@ -47,13 +47,17 @@ function createFacultyModal(){
   `);
 }
 
-function saveNewFaculty(){
+async function saveNewFaculty(){
   const name = $('#fac-nombre').value.trim();
   if(!name){ setError('fac-nombre','Escribe el nombre de la facultad.'); toast('error','Falta información','Escribe un nombre.'); return; }
-  DB.faculties.push({ id:Date.now(), name });
-  closeModal();
-  toast('success','Facultad agregada', `${name} fue registrada.`);
-  render();
+  try{
+    await DainoApi.createFaculty({ name });
+    closeModal();
+    toast('success','Facultad agregada', `${name} fue registrada.`);
+    render();
+  }catch(error){
+    toast('error','No se pudo guardar', apiErrorMessage(error));
+  }
 }
 
 function editFacultyModal(id){
@@ -72,14 +76,17 @@ function editFacultyModal(id){
   `);
 }
 
-function saveFacultyEdit(id){
+async function saveFacultyEdit(id){
   const name = $('#fac-edit-nombre').value.trim();
   if(!name){ setError('fac-edit-nombre','El nombre es obligatorio.'); toast('error','Falta información','Escribe un nombre.'); return; }
-  const f = DB.faculties.find(x=>x.id===id);
-  f.name = name;
-  closeModal();
-  toast('success','Facultad actualizada','Los cambios se guardaron correctamente.');
-  render();
+  try{
+    await DainoApi.updateFaculty(id, { name });
+    closeModal();
+    toast('success','Facultad actualizada','Los cambios se guardaron correctamente.');
+    render();
+  }catch(error){
+    toast('error','No se pudo guardar', apiErrorMessage(error));
+  }
 }
 
 function deleteFaculty(id){
@@ -88,6 +95,14 @@ function deleteFaculty(id){
     title:'¿Eliminar facultad?',
     body:`Se eliminará <strong>${f.name}</strong> permanentemente.`,
     confirmText:'Eliminar', confirmClass:'btn-danger',
-    onConfirm:()=>{ DB.faculties = DB.faculties.filter(x=>x.id!==id); toast('success','Facultad eliminada','El registro se eliminó correctamente.'); render(); }
+    onConfirm: async ()=>{
+      try{
+        await DainoApi.deleteFaculty(id);
+        toast('success','Facultad eliminada','El registro se eliminó correctamente.');
+        render();
+      }catch(error){
+        toast('error','No se pudo eliminar', apiErrorMessage(error));
+      }
+    }
   });
 }

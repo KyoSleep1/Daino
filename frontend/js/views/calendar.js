@@ -168,25 +168,14 @@ async function saveGroupCalendarUpload(){
   else setError('upload-calendar-file','');
   if(!ok){ toast('error','No se pudo procesar','Revisa los campos marcados.'); return; }
 
-  const body = new FormData();
-  body.append('file', file);
   try{
-    const response = await fetch(`/api/groups/${groupId}/calendar?actorId=${SESSION.user.id}&actorRole=${SESSION.role}`, {
-      method:'POST',
-      body,
-    });
-    if(!response.ok){
-      const text = await response.text();
-      throw new Error(text || 'No se pudo procesar el PDF.');
-    }
-    const calendar = await response.json();
-    upsertGroupCalendar(calendar);
+    const calendar = await DainoApi.uploadGroupCalendar(groupId, file);
     calendarScheduleGroupId = calendar.groupId;
     closeModal();
     toast('success','Horario publicado','La cuadrícula del calendario se actualizó para el grupo.');
     render();
   }catch(error){
-    toast('error','No se pudo procesar el PDF','Ejecuta la app desde el backend o revisa que el PDF coincida con el grupo seleccionado.');
+    toast('error','No se pudo procesar el PDF', apiErrorMessage(error));
   }
 }
 
@@ -210,7 +199,7 @@ function createNoteModal(){
   `, {className:'modal-compact'});
 }
 
-function saveNote(){
+async function saveNote(){
   const title = $('#nota-titulo').value.trim();
   const date = dtISO('nota-fecha');
   const time = timeValue('nota-hora');
@@ -219,10 +208,14 @@ function saveNote(){
   if(!date){ setDtError('nota-fecha','Selecciona una fecha.'); ok=false; } else setDtError('nota-fecha','');
   if(!ok){ toast('error','Faltan datos','Completa el formulario correctamente.'); return; }
 
-  DB.notes.push({ id:Date.now(), userId:SESSION.user.id, title, date, time, info:$('#nota-info').value.trim() });
-  closeModal();
-  toast('success','Nota creada','Se agregó a tu calendario personal.');
-  goToCalendarDate(date);
+  try{
+    await DainoApi.createNote({ userId:SESSION.user.id, title, date, time, info:$('#nota-info').value.trim() });
+    closeModal();
+    toast('success','Nota creada','Se agregó a tu calendario personal.');
+    goToCalendarDate(date);
+  }catch(error){
+    toast('error','No se pudo guardar', apiErrorMessage(error));
+  }
 }
 
 function editNoteModal(id){
@@ -246,7 +239,7 @@ function editNoteModal(id){
   `, {className:'modal-compact'});
 }
 
-function saveNoteEdit(id){
+async function saveNoteEdit(id){
   const title = $('#enota-titulo').value.trim();
   const date = dtISO('enota-fecha');
   const time = timeValue('enota-hora');
@@ -254,11 +247,14 @@ function saveNoteEdit(id){
   if(!title){ setError('enota-titulo','El título es obligatorio.'); ok=false; } else setError('enota-titulo','');
   if(!date){ setDtError('enota-fecha','Selecciona una fecha.'); ok=false; } else setDtError('enota-fecha','');
   if(!ok){ toast('error','Faltan datos','Completa el formulario correctamente.'); return; }
-  const n = DB.notes.find(x=>x.id===id);
-  n.title=title; n.date=date; n.time=time; n.info=$('#enota-info').value.trim();
-  closeModal();
-  toast('success','Nota actualizada','Los cambios se guardaron correctamente.');
-  goToCalendarDate(date);
+  try{
+    await DainoApi.updateNote(id, { userId:SESSION.user.id, title, date, time, info:$('#enota-info').value.trim() });
+    closeModal();
+    toast('success','Nota actualizada','Los cambios se guardaron correctamente.');
+    goToCalendarDate(date);
+  }catch(error){
+    toast('error','No se pudo guardar', apiErrorMessage(error));
+  }
 }
 
 function deleteNote(id){
@@ -267,7 +263,15 @@ function deleteNote(id){
     title:'¿Eliminar nota?',
     body:`Se eliminará <strong>${n.title}</strong> permanentemente.`,
     confirmText:'Eliminar', confirmClass:'btn-danger',
-    onConfirm:()=>{ DB.notes = DB.notes.filter(x=>x.id!==id); toast('success','Nota eliminada','El registro se eliminó correctamente.'); if(currentView==='calendar') render(); }
+    onConfirm: async ()=>{
+      try{
+        await DainoApi.deleteNote(id, SESSION.user.id);
+        toast('success','Nota eliminada','El registro se eliminó correctamente.');
+        if(currentView==='calendar') render();
+      }catch(error){
+        toast('error','No se pudo eliminar', apiErrorMessage(error));
+      }
+    }
   });
 }
 

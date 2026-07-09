@@ -3,6 +3,7 @@
    ============================================================ */
 let pendingEmail = '';
 let pendingRegistration = null;
+let pendingRecoveryCode = '';
 const PASSWORD_ICON_RARE = '\uD83D\uDC41';
 const PASSWORD_ICON_CLOSED = '\uD83D\uDE48';
 
@@ -72,7 +73,7 @@ if(document.readyState === 'loading') window.addEventListener('DOMContentLoaded'
 else bootAuthScreens();
 
 /* ---- LOGIN (credentials looked up against DB, role comes from the profile) ---- */
-$('#form-login').addEventListener('submit', (e)=>{
+$('#form-login').addEventListener('submit', async (e)=>{
   e.preventDefault();
   const email = $('#login-email').value.trim();
   const pass = $('#login-pass').value;
@@ -84,6 +85,22 @@ $('#form-login').addEventListener('submit', (e)=>{
   if(!pass){ setError('login-pass','Escribe tu contraseña.'); ok=false; } else setError('login-pass','');
 
   if(!ok){ toast('error','Revisa el formulario','Corrige los campos marcados antes de continuar.'); return; }
+
+  if(!DainoApi.useMockData){
+    const btn = e.target.querySelector('button[type="submit"]');
+    btn.disabled = true; btn.textContent = 'Ingresando...';
+    try{
+      const auth = await DainoApi.login(email, pass);
+      btn.disabled = false; btn.textContent = 'Iniciar sesion';
+      resetPasswordToggles($('#auth-root'));
+      login(auth.user, auth.role);
+    }catch(error){
+      btn.disabled = false; btn.textContent = 'Iniciar sesion';
+      setError('login-pass','Correo o contrasena incorrectos.');
+      toast('error','No pudimos iniciar sesion', apiErrorMessage(error));
+    }
+    return;
+  }
 
   const user = DB.users.find(u => u.email.toLowerCase() === email.toLowerCase());
   if(!user || user.password !== pass){
@@ -107,7 +124,7 @@ $('#form-login').addEventListener('submit', (e)=>{
 
 /* ---- REGISTER ---- */
 wireNameAutoClean('reg-name');
-$('#form-register').addEventListener('submit', (e)=>{
+$('#form-register').addEventListener('submit', async (e)=>{
   e.preventDefault();
   const nameRaw = $('#reg-name').value;
   const email = $('#reg-email').value.trim();
@@ -139,6 +156,29 @@ $('#form-register').addEventListener('submit', (e)=>{
   else setError('reg-pass2','');
 
   if(!ok){ toast('error','No pudimos crear tu cuenta','Revisa los campos marcados en rojo.'); return; }
+
+  if(!DainoApi.useMockData){
+    const btn = e.target.querySelector('button[type="submit"]');
+    btn.disabled = true; btn.textContent = 'Creando...';
+    try{
+      await DainoApi.register({
+        name: nameCheck.normalized,
+        email,
+        password: pass,
+        confirmPassword: pass2,
+        groupId,
+      });
+      pendingEmail = email;
+      $('#verify-email-display').textContent = email;
+      toast('success','Cuenta creada','Te enviamos un codigo de verificacion.');
+      showAuthScreen('verify');
+    }catch(error){
+      toast('error','No pudimos crear tu cuenta', apiErrorMessage(error));
+    }finally{
+      btn.disabled = false; btn.textContent = 'Crear cuenta';
+    }
+    return;
+  }
 
   const selectedSubject = DB.subjects.find(m=>m.id===selectedGroup.subjectId);
   pendingEmail = email;
@@ -182,6 +222,7 @@ $('#form-recover-step2').addEventListener('submit', (e)=>{
     return;
   }
   setError('rec-code','');
+  pendingRecoveryCode = code;
   toast('success','Código verificado','Ahora puedes crear tu nueva contraseña.');
   showAuthScreen('recover-newpass');
 });
@@ -192,7 +233,7 @@ $('#btn-cancel-recover').addEventListener('click', ()=>{
 });
 
 /* ---- RECOVER PASSWORD — step 3: set new password ---- */
-$('#form-recover-step3').addEventListener('submit', (e)=>{
+$('#form-recover-step3').addEventListener('submit', async (e)=>{
   e.preventDefault();
   const pass = $('#rec-pass').value;
   const pass2 = $('#rec-pass2').value;
@@ -206,6 +247,27 @@ $('#form-recover-step3').addEventListener('submit', (e)=>{
   else setError('rec-pass2','');
 
   if(!ok){ toast('error','Revisa el formulario','Corrige los campos marcados.'); return; }
+
+  if(!DainoApi.useMockData){
+    const btn = e.target.querySelector('button[type="submit"]');
+    btn.disabled = true; btn.textContent = 'Restableciendo...';
+    try{
+      await DainoApi.recoverPassword({
+        email: pendingEmail,
+        code: pendingRecoveryCode,
+        password: pass,
+        confirmPassword: pass2,
+      });
+      toast('success','Contrasena actualizada','Ya puedes iniciar sesion con tu nueva contrasena.');
+      e.target.reset();
+      showAuthScreen('login');
+    }catch(error){
+      toast('error','No se pudo actualizar', apiErrorMessage(error));
+    }finally{
+      btn.disabled = false; btn.textContent = 'Restablecer contrasena';
+    }
+    return;
+  }
 
   const user = DB.users.find(u=>u.email.toLowerCase()===pendingEmail.toLowerCase());
   if(user) user.password = pass;
@@ -231,7 +293,7 @@ wireCodeInputs('code-inputs');
 wireCodeInputs('verify-code-inputs');
 
 /* ---- VERIFY EMAIL ---- */
-$('#btn-verify').addEventListener('click', ()=>{
+$('#btn-verify').addEventListener('click', async ()=>{
   const code = $$('#verify-code-inputs input').map(i=>i.value).join('');
   if(code.length < 5){
     setError('verify-code','Ingresa el código completo de 5 dígitos.');
@@ -239,6 +301,23 @@ $('#btn-verify').addEventListener('click', ()=>{
     return;
   }
   setError('verify-code','');
+  if(!DainoApi.useMockData){
+    const btn = $('#btn-verify');
+    btn.disabled = true; btn.textContent = 'Verificando...';
+    try{
+      await DainoApi.verifyRegistration(pendingEmail, code);
+      pendingRegistration = null;
+      $('#form-register').reset();
+      populateRegisterGroupSelect();
+      $$('#verify-code-inputs input').forEach(i=>i.value='');
+      showAuthScreen('verified');
+    }catch(error){
+      toast('error','No se pudo verificar', apiErrorMessage(error));
+    }finally{
+      btn.disabled = false; btn.textContent = 'Verificar';
+    }
+    return;
+  }
   if(pendingRegistration && !DB.users.some(u=>u.email.toLowerCase()===pendingRegistration.email.toLowerCase())){
     const { groupId, ...user } = pendingRegistration;
     DB.users.push(user);

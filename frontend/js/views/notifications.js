@@ -32,8 +32,14 @@ function renderNotifications(){
   `;
 }
 
-function openNotification(id){
+async function openNotification(id){
   const c = DB.notifications.find(x=>x.id===id);
+  if(!c) return;
+  try{
+    await DainoApi.openNotification(id);
+  }catch(error){
+    toast('error','No se pudo actualizar', apiErrorMessage(error));
+  }
   c.read = true;
   updateMailBadge();
   openModal(`
@@ -47,6 +53,17 @@ function openNotification(id){
     </div>
   `);
   if(currentView==='notifications') render();
+}
+
+async function markAllNotificationsRead(){
+  try{
+    await DainoApi.markAllNotificationsRead();
+    updateMailBadge();
+    render();
+    toast('success','Listo','Todas las notificaciones se marcaron como leídas.');
+  }catch(error){
+    toast('error','No se pudo actualizar', apiErrorMessage(error));
+  }
 }
 
 function updateMailBadge(){
