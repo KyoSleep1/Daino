@@ -46,12 +46,45 @@ function loadScript(src){
   });
 }
 
+function classifyBootError(error){
+  const message = String(error?.message || 'Unknown startup error');
+  const isPartialLoadError = message.startsWith('Unable to load partials/');
+  const isScriptLoadError = message.startsWith('Unable to load js/');
+  const isNetworkFetchError = message === 'Failed to fetch';
+
+  if(isPartialLoadError || isScriptLoadError){
+    return {
+      title: 'DAINO could not load frontend files',
+      description: 'The app started, but one or more static files could not be loaded from this server. Check that your deployed web root contains index.html, css/, js/, partials/, and assets/.',
+      detailsLabel: 'Missing or unreachable file',
+      message,
+    };
+  }
+
+  if(isNetworkFetchError){
+    return {
+      title: 'DAINO could not connect to the API',
+      description: 'The frontend loaded, but a network request failed during startup. This usually means the API domain is unreachable, DNS is still propagating, or the backend is not responding.',
+      detailsLabel: 'Network error',
+      message,
+    };
+  }
+
+  return {
+    title: 'DAINO could not finish starting',
+    description: 'The frontend loaded, but startup failed while initializing the app. Review the error below and confirm that the API and static files are both configured correctly.',
+    detailsLabel: 'Startup error',
+    message,
+  };
+}
+
 function renderBootError(error){
+  const bootError = classifyBootError(error);
   document.body.innerHTML = `
     <main style="font-family:Arial,sans-serif;max-width:680px;margin:64px auto;padding:24px;line-height:1.5;">
-      <h1 style="color:#0A2D63;">DAINO could not start</h1>
-      <p>The frontend is split into HTML partials, so it must be opened through a local web server.</p>
-      <pre style="white-space:pre-wrap;background:#f4f6f8;padding:12px;border-radius:8px;">${error.message}</pre>
+      <h1 style="color:#0A2D63;">${bootError.title}</h1>
+      <p>${bootError.description}</p>
+      <pre style="white-space:pre-wrap;background:#f4f6f8;padding:12px;border-radius:8px;"><strong>${bootError.detailsLabel}:</strong> ${bootError.message}</pre>
     </main>
   `;
 }
