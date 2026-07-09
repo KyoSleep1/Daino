@@ -25,7 +25,7 @@ import com.daino.app.domain.Role;
 import com.daino.app.store.DainoStore;
 
 @RestController
-@RequestMapping("/api/users")
+@RequestMapping("/users")
 public class UserController {
 
     private final DainoStore store;

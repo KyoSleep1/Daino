@@ -17,7 +17,7 @@ import com.daino.app.domain.User;
 import com.daino.app.store.DainoStore;
 
 @RestController
-@RequestMapping("/api/auth")
+@RequestMapping("/auth")
 public class AuthController {
 
     private final DainoStore store;

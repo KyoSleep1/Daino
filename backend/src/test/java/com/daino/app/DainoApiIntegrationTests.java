@@ -32,7 +32,7 @@ class DainoApiIntegrationTests {
 
     @Test
     void registerVerifyAndLoginUseInMemoryUser() throws Exception {
-        mockMvc.perform(post("/api/auth/register")
+        mockMvc.perform(post("/auth/register")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                         {
@@ -46,7 +46,7 @@ class DainoApiIntegrationTests {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("pending_verification"));
 
-        mockMvc.perform(post("/api/auth/verify")
+        mockMvc.perform(post("/auth/verify")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                         {
@@ -57,7 +57,7 @@ class DainoApiIntegrationTests {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.role").value("student"));
 
-        mockMvc.perform(post("/api/auth/login")
+        mockMvc.perform(post("/auth/login")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                         {
@@ -71,7 +71,7 @@ class DainoApiIntegrationTests {
 
     @Test
     void registrationRejectsNonInstitutionalEmail() throws Exception {
-        mockMvc.perform(post("/api/auth/register")
+        mockMvc.perform(post("/auth/register")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                         {
@@ -88,7 +88,7 @@ class DainoApiIntegrationTests {
 
     @Test
     void subjectSelfEnrollmentRouteIsRemovedAndAdminCanChangeStudentGroup() throws Exception {
-        mockMvc.perform(put("/api/students/1/subjects/9/enrollment")
+        mockMvc.perform(put("/students/1/subjects/9/enrollment")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                         {
@@ -98,7 +98,7 @@ class DainoApiIntegrationTests {
                         """))
                 .andExpect(status().isNotFound());
 
-        mockMvc.perform(patch("/api/users/1/group")
+        mockMvc.perform(patch("/users/1/group")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                         {
@@ -111,7 +111,7 @@ class DainoApiIntegrationTests {
                 .andExpect(jsonPath("$.studentId").value(1))
                 .andExpect(jsonPath("$.groupId").value(6));
 
-        mockMvc.perform(get("/api/subjects")
+        mockMvc.perform(get("/subjects")
                 .param("mineOnly", "true")
                 .param("studentId", "1"))
                 .andExpect(status().isOk())
@@ -126,7 +126,7 @@ class DainoApiIntegrationTests {
         MockMultipartFile file = new MockMultipartFile("file", "horarioay26.pdf", "application/pdf",
                 Files.readAllBytes(officialPdf));
 
-        mockMvc.perform(multipart("/api/groups/1/calendar")
+        mockMvc.perform(multipart("/groups/1/calendar")
                 .file(file)
                 .param("actorId", "6")
                 .param("actorRole", "admin"))
@@ -139,7 +139,7 @@ class DainoApiIntegrationTests {
 
     @Test
     void notesAllowAnyMinute() throws Exception {
-        mockMvc.perform(post("/api/notes")
+        mockMvc.perform(post("/notes")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                         {

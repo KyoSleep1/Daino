@@ -20,7 +20,7 @@ import com.daino.app.domain.Faculty;
 import com.daino.app.store.DainoStore;
 
 @RestController
-@RequestMapping("/api/faculties")
+@RequestMapping("/faculties")
 public class FacultyController {
 
     private final DainoStore store;

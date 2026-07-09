@@ -9,7 +9,7 @@ import com.daino.app.api.dto.UserDto;
 import com.daino.app.store.DainoStore;
 
 @RestController
-@RequestMapping("/api/bootstrap")
+@RequestMapping("/bootstrap")
 public class BootstrapController {
 
     private final DainoStore store;

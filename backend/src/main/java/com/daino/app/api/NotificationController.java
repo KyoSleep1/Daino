@@ -14,7 +14,7 @@ import com.daino.app.domain.NotificationItem;
 import com.daino.app.store.DainoStore;
 
 @RestController
-@RequestMapping("/api/notifications")
+@RequestMapping("/notifications")
 public class NotificationController {
 
     private final DainoStore store;

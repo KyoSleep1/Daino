@@ -30,7 +30,7 @@ public class SubjectController {
         this.store = store;
     }
 
-    @GetMapping("/api/subjects")
+    @GetMapping("/subjects")
     public List<Subject> subjects(
             @RequestParam(required = false) String career,
             @RequestParam(defaultValue = "false") boolean mineOnly,
@@ -38,26 +38,26 @@ public class SubjectController {
         return store.filterSubjects(career, mineOnly, studentId);
     }
 
-    @PostMapping("/api/subjects")
+    @PostMapping("/subjects")
     @ResponseStatus(HttpStatus.CREATED)
     public Subject createSubject(@Valid @RequestBody SubjectRequest request) {
         return store.createSubject(request.name(), request.code(), request.career(), request.term(),
                 request.credits(), request.description());
     }
 
-    @PutMapping("/api/subjects/{id}")
+    @PutMapping("/subjects/{id}")
     public Subject updateSubject(@PathVariable long id, @Valid @RequestBody SubjectUpdateRequest request) {
         return store.updateSubject(id, request.name(), request.code(), request.career(), request.term(),
                 request.credits(), request.description());
     }
 
-    @DeleteMapping("/api/subjects/{id}")
+    @DeleteMapping("/subjects/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteSubject(@PathVariable long id) {
         store.deleteSubject(id);
     }
 
-    @GetMapping("/api/groups")
+    @GetMapping("/groups")
     public List<CourseGroup> groups(@RequestParam(required = false) Long subjectId, @RequestParam(required = false) Long teacherId) {
         return store.groups().stream()
                 .filter(group -> subjectId == null || group.subjectId() == subjectId)

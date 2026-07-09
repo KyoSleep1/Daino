@@ -22,7 +22,7 @@ import com.daino.app.domain.TeacherProfile;
 import com.daino.app.store.DainoStore;
 
 @RestController
-@RequestMapping("/api/teachers")
+@RequestMapping("/teachers")
 public class TeacherController {
 
     private final DainoStore store;
