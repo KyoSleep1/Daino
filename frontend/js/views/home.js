@@ -22,12 +22,12 @@ function notificationPill(notification, extraClass=''){
 
 function renderHome(){
   const name = SESSION.user.name.split(' ')[0];
-  const greeting = SESSION.role === 'teacher' ? '¡Hola, Profesor!' : SESSION.role === 'admin' ? `¡Hola, Administrador!` : `¡Hola, ${name}!`;
+  const greeting = `¡Hola, ${name}!`;
 
   const header = `
     <div class="view-header">
       <div>
-        <h1>${greeting} 👋</h1>
+        <h1>${greeting}</h1>
         <p>Esto es lo que pasa en tu comunidad Daino hoy, ${new Date().toLocaleDateString('es-MX',{weekday:'long', day:'numeric', month:'long'})}.</p>
       </div>
       ${SESSION.role === 'admin' ? `<button class="btn btn-primary" data-action="open-group-calendar-upload">Subir horario PDF</button>` : ''}

@@ -156,7 +156,13 @@ async function dainoRequest(path, options={}){
 
 async function dainoFetch(path, init){
   const configuredBase = normalizeApiBaseUrl(DAINO_CONFIG.apiBaseUrl);
-  return fetch(`${configuredBase}${path}`, init);
+  try{
+    return await fetch(`${configuredBase}${path}`, init);
+  }catch(error){
+    throw new Error(error?.message === 'Failed to fetch'
+      ? 'No se pudo conectar con el servidor. Verifica que el backend este activo y que el PDF no exceda el limite permitido.'
+      : error?.message || 'No se pudo conectar con el servidor.');
+  }
 }
 
 async function refreshBootstrap(){
@@ -604,10 +610,9 @@ const DainoApi = {
       upsertGroupCalendar(calendar);
       return {schedules:[calendar],warnings:[]};
     }
-    if(!periodId) throw new Error('Selecciona un periodo académico válido.');
     const body = new FormData();
     body.append('file', file);
-    body.append('periodId', periodId);
+    if(periodId) body.append('periodId', periodId);
     const result = await dainoRequest('/schedules/upload', { method:'POST', body });
     const schedules=(result.schedules||[]).map(normalizeCalendar);
     schedules.forEach(upsertGroupCalendar);

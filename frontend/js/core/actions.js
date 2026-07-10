@@ -45,6 +45,7 @@ document.addEventListener('click', (e)=>{
     case 'publish-schedule': publishSchedule(id); break;
     case 'resolve-schedule-slot': resolveScheduleSlot(Number(actionEl.dataset.scheduleId), Number(actionEl.dataset.slotId)); break;
     case 'resolve-schedule-warning': resolveScheduleWarning(Number(actionEl.dataset.scheduleId), Number(actionEl.dataset.warningId)); break;
+    case 'resolve-schedule-warnings': resolveScheduleWarnings(Number(actionEl.dataset.scheduleId), actionEl.dataset.warningIds); break;
     case 'view-day': viewDay(actionEl.dataset.date); break;
     case 'go-to-notice': goToCalendarDate(actionEl.dataset.date, true); break;
 

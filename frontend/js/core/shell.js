@@ -16,7 +16,7 @@ function login(user, role, accessToken=null, options={}){
   $('#topbar-avatar').textContent = initials(user.name);
 
   updateMailBadge();
-  if(!options.silent) toast('success', `¡Hola, ${user.name}!`, `Iniciaste sesión como ${roleLabel.toLowerCase()}.`);
+  if(!options.silent) toast('success', `¡Hola, ${user.name.split(' ')[0]}!`, 'Bienvenido de vuelta.');
   navigate('home');
 }
 

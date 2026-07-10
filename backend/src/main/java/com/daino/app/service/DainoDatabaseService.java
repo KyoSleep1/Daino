@@ -335,9 +335,10 @@ public class DainoDatabaseService {
     }
 
     @Transactional
-    public ScheduleImportResult uploadSchedules(long periodId, byte[] pdfBytes, String filename, long actorId) {
-        requirePeriod(periodId); validatePdfUpload(pdfBytes, filename);
+    public ScheduleImportResult uploadSchedules(Long requestedPeriodId, byte[] pdfBytes, String filename, long actorId) {
+        validatePdfUpload(pdfBytes, filename);
         List<OfficialCalendarPdfParser.ParsedCalendar> parsedCalendars = calendarPdfParser.parseAll(pdfBytes);
+        long periodId = resolvePdfPeriodId(requestedPeriodId, parsedCalendars);
         java.util.ArrayList<OfficialSchedule> schedules = new java.util.ArrayList<>();
         java.util.ArrayList<String> warnings = new java.util.ArrayList<>();
         for (OfficialCalendarPdfParser.ParsedCalendar parsed : parsedCalendars) {
@@ -363,18 +364,51 @@ public class DainoDatabaseService {
             long actorId, OfficialCalendarPdfParser.ParsedCalendar parsed) {
         StudentGroup group = requireStudentGroup(groupId);
         if (group.facultyId() != facultyId) throw ApiException.badRequest("El grupo detectado no pertenece a la faculty detectada.");
+        jdbc.update("DELETE FROM official_schedule WHERE student_group_id = ? AND academic_period_id = ?", groupId, periodId);
         long scheduleId = insert("INSERT INTO official_schedule (student_group_id, academic_period_id, status, source_filename, source_checksum, source_page, source_page_count, uploaded_by) VALUES (?, ?, 'draft', ?, ?, ?, ?, ?)",
                 groupId, periodId, cleanFilename(filename), checksum(pdfBytes), parsed.sourcePage(), parsed.sourcePageCount(), actorId);
         ensureOfferingsFromPdf(parsed.slots(), facultyId, groupId, periodId);
         List<CourseOffering> offers = courseOfferings(Role.admin, actorId, facultyId, groupId, periodId, null, null);
+        int unmatchedSlots = 0;
         for (ScheduleSlot slot : parsed.slots()) {
             Match match = closestOffering(slot, offers);
             insert("INSERT INTO schedule_slot (official_schedule_id, day_of_week, start_time, end_time, subject_text, subject_code_text, teacher_text, room, course_offering_id, match_confidence, needs_review) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                     scheduleId, slot.day(), LocalTime.parse(slot.startTime()), LocalTime.parse(slot.endTime()), slot.subjectName(), nullableText(slot.subjectCode()), nullableText(slot.teacher()), nullableText(slot.room()), match.offeringId(), match.confidence(), match.offeringId() == null);
-            if (match.offeringId() == null) addWarning(scheduleId, "unmatched_slot", "No se encontro una oferta cercana para una clase del PDF.", slot.subjectCode() + " " + slot.subjectName());
+            if (match.offeringId() == null) unmatchedSlots++;
         }
+        if (unmatchedSlots > 0) addWarning(scheduleId, "unmatched_slots", unmatchedSlots + " bloques quedaron sin oferta academica relacionada.", "Revisar bloques marcados en el horario.");
         for (String warning : parsed.warnings()) addWarning(scheduleId, "parser", warning, null);
         return requireSchedule(scheduleId);
+    }
+
+    private long resolvePdfPeriodId(Long requestedPeriodId, List<OfficialCalendarPdfParser.ParsedCalendar> parsedCalendars) {
+        if (requestedPeriodId != null && requestedPeriodId > 0) return requirePeriod(requestedPeriodId).id();
+        List<AcademicPeriod> periods = academicPeriods();
+        for (OfficialCalendarPdfParser.ParsedCalendar parsed : parsedCalendars) {
+            AcademicPeriod detected = matchAcademicPeriod(parsed.period(), periods);
+            if (detected != null) return detected.id();
+        }
+        return currentAcademicPeriod().id();
+    }
+
+    private AcademicPeriod matchAcademicPeriod(String rawPeriod, List<AcademicPeriod> periods) {
+        String normalized = normalize(rawPeriod == null ? "" : rawPeriod);
+        if (normalized.isBlank()) return null;
+        Integer year = null;
+        Matcher yearMatcher = Pattern.compile("\\b(20\\d{2})\\b").matcher(rawPeriod == null ? "" : rawPeriod);
+        if (yearMatcher.find()) year = Integer.parseInt(yearMatcher.group(1));
+        String code = null;
+        if (normalized.contains("enero") || normalized.contains("january") || normalized.contains("abril") || normalized.contains("april")) code = "JAN_APR";
+        else if (normalized.contains("mayo") || normalized.contains("may") || normalized.contains("agosto") || normalized.contains("august")) code = "MAY_AUG";
+        else if (normalized.contains("septiembre") || normalized.contains("september") || normalized.contains("diciembre") || normalized.contains("december")) code = "SEP_DEC";
+        if (code == null) return null;
+        final Integer detectedYear = year;
+        final String detectedCode = code;
+        return periods.stream()
+                .filter(period -> detectedYear == null || period.year() == detectedYear)
+                .filter(period -> period.code().equalsIgnoreCase(detectedCode))
+                .findFirst()
+                .orElseGet(() -> periods.stream().filter(period -> period.code().equalsIgnoreCase(detectedCode)).findFirst().orElse(null));
     }
 
     private DetectedGroup detectGroup(String rawOfficialGroup, String program) {
@@ -428,7 +462,7 @@ public class DainoDatabaseService {
     public OfficialSchedule updateScheduleSlot(long scheduleId, long slotId, Long offeringId, String room) {
         requireSchedule(scheduleId);
         int updated = jdbc.update("UPDATE schedule_slot SET course_offering_id = ?, room = COALESCE(?, room), match_confidence = ?, needs_review = ? WHERE id = ? AND official_schedule_id = ?",
-                offeringId, offeringId == null ? null : 100.0, offeringId == null, slotId, scheduleId);
+                offeringId, room == null || room.isBlank() ? null : room.trim(), offeringId == null ? null : 100.0, offeringId == null, slotId, scheduleId);
         if (updated == 0) throw ApiException.badRequest("El bloque del horario no existe.");
         if (offeringId != null) requireOffering(offeringId);
         return requireSchedule(scheduleId);

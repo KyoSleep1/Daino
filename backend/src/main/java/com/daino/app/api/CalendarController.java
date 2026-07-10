@@ -35,7 +35,7 @@ public class CalendarController {
     @GetMapping("/schedules") public List<OfficialSchedule> schedules(){var user=currentUser.get();return store.visibleSchedules(user.role(),user.id());}
     @GetMapping("/schedules/{id}") public OfficialSchedule schedule(@PathVariable long id){var user=currentUser.get();return store.schedule(id,user.role(),user.id());}
     @PostMapping(value="/schedules/upload",consumes=MediaType.MULTIPART_FORM_DATA_VALUE) @ResponseStatus(HttpStatus.CREATED)
-    public ScheduleImportResponse upload(@RequestParam long periodId,@RequestParam MultipartFile file) throws java.io.IOException {
+    public ScheduleImportResponse upload(@RequestParam(required=false) Long periodId,@RequestParam MultipartFile file) throws java.io.IOException {
         var user=currentUser.requireAdmin();
         var result=store.uploadSchedules(periodId,file.getBytes(),file.getOriginalFilename(),user.id());
         return new ScheduleImportResponse(result.schedules(),result.warnings());

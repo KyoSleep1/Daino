@@ -1,9 +1,21 @@
 /* ---------- MATERIAS ---------- */
 let subjectFilters = { career:'', mine:false };
+function subjectCodeOf(subject){
+  return String(subject?.code || '').trim() || 'SIN-CLAVE';
+}
+
+function subjectOfferings(subjectId){
+  return (DB.groups || []).filter(group=>Number(group.subjectId) === Number(subjectId));
+}
+
 function renderSubjects(){
   const mySubjectIds = SESSION.role === 'student' ? enrolledSubjectIds(SESSION.user.id) : new Set();
-  const filtered = DB.subjects.filter(m=>{
-    const matchCareer = !subjectFilters.career || DB.groups.some(g=>g.subjectId===m.id && (DB.faculties.find(f=>f.acronym===g.faculty)?.name === subjectFilters.career));
+  const filtered = (DB.subjects || []).filter(m=>{
+    const matchCareer = !subjectFilters.career || (DB.groups || []).some(g=>{
+      if(Number(g.subjectId) !== Number(m.id)) return false;
+      const facultyName = (DB.faculties || []).find(f=>Number(f.id) === Number(g.facultyId) || f.acronym === g.faculty)?.name || g.faculty || '';
+      return facultyName === subjectFilters.career;
+    });
     const matchMine = SESSION.role !== 'student' || !subjectFilters.mine || mySubjectIds.has(m.id);
     return matchCareer && matchMine;
   });
@@ -21,17 +33,18 @@ function renderSubjects(){
 
     ${filtered.length ? `<div class="grid grid-3">
       ${filtered.map(m=>{
-        const subjectGroups = DB.groups.filter(g=>g.subjectId===m.id);
-        const teacherNames = [...new Set(subjectGroups.map(g=>DB.teachers.find(p=>p.id===g.teacherId)?.name).filter(Boolean))];
+        const code = subjectCodeOf(m);
+        const subjectGroups = subjectOfferings(m.id);
+        const teacherNames = [...new Set(subjectGroups.map(g=>(DB.teachers || []).find(p=>Number(p.id)===Number(g.teacherId))?.name || g.teacher).filter(Boolean))];
         const enrollment = SESSION.role === 'student' ? studentEnrollment(SESSION.user.id, m.id) : null;
         return `
         <div class="entity-card">
           <div class="entity-top">
-            <div class="avatar-lg" style="background:var(--azul-principal);">${m.code.slice(0,2)}</div>
-            <div><strong>${m.name}</strong><span>${m.code || 'Sin clave'} · ${subjectGroups.length} oferta(s)</span></div>
+            <div class="avatar-lg" style="background:var(--azul-principal);">${code.slice(0,2)}</div>
+            <div><strong>${m.name}</strong><span>${code} · ${subjectGroups.length} oferta(s)</span></div>
           </div>
-          <div class="entity-tags"><span class="badge badge-green">${m.credits} créditos</span>${enrollment ? '<span class="badge badge-amber">Inscrito</span>' : ''}</div>
-          <span style="font-size:12px;color:var(--gris-texto);">👤 ${teacherNames.length ? teacherNames.join(', ') : 'Sin asignar'}</span>
+          <div class="entity-tags"><span class="badge badge-green">${m.credits || 0} créditos</span>${enrollment ? '<span class="badge badge-amber">Inscrito</span>' : ''}</div>
+          <span class="entity-muted-line">${icon('user')} ${teacherNames.length ? teacherNames.join(', ') : 'Sin asignar'}</span>
           <div class="entity-actions">
             <button class="btn btn-outline btn-sm" data-action="view-subject" data-id="${m.id}">Ver detalle</button>
           </div>
@@ -42,21 +55,21 @@ function renderSubjects(){
 }
 
 function viewSubject(id){
-  const m = DB.subjects.find(x=>x.id===id);
-  const subjectGroups = DB.groups.filter(g=>g.subjectId===id);
+  const m = DB.subjects.find(x=>Number(x.id)===Number(id));
+  const subjectGroups = subjectOfferings(id);
   const canEdit = SESSION.role==='admin' || (SESSION.role==='teacher' && subjectGroups.some(g=>g.teacherId===SESSION.user.id));
   openModal(`
     <div class="modal-header"><h3>${m.name}</h3><button class="modal-close" data-close>✕</button></div>
     <div class="modal-body">
       <div class="entity-tags" style="margin-bottom:14px;">
-        <span class="badge badge-blue">${m.code}</span>
-        <span class="badge badge-green">${m.credits} créditos</span>
+        <span class="badge badge-blue">${subjectCodeOf(m)}</span>
+        <span class="badge badge-green">${m.credits || 0} créditos</span>
       </div>
-      <div class="field"><label>Descripción</label><textarea rows="3" disabled>${m.description}</textarea></div>
+      <div class="field"><label>Descripción</label><textarea rows="3" disabled>${m.description || ''}</textarea></div>
       <label style="display:block;font-size:12.5px;font-weight:600;color:var(--text-heading);margin:14px 0 8px;">Ofertas activas</label>
       ${subjectGroups.length
           ? subjectGroups.map(g=>{
-              const teacher = DB.teachers.find(p=>p.id===g.teacherId);
+              const teacher = (DB.teachers || []).find(p=>Number(p.id)===Number(g.teacherId));
               return `<div class="grupo-row"><strong>${g.faculty || ''} Grupo ${g.group}</strong><span>${teacher?.name || g.teacher || 'Sin asignar'} · ${g.period || 'Periodo vigente'}</span></div>`;
             }).join('')
           : `<p class="field-hint">No hay ofertas activas para esta materia en el periodo actual.</p>`}
@@ -69,15 +82,15 @@ function viewSubject(id){
 }
 
 function editSubject(id){
-  const m = DB.subjects.find(x=>x.id===id);
+  const m = DB.subjects.find(x=>Number(x.id)===Number(id));
   openModal(`
     <div class="modal-header"><h3>Editar materia</h3><button class="modal-close" data-close>✕</button></div>
     <div class="modal-body">
       <form id="form-edit-materia" novalidate>
         <div class="field"><label for="em-nombre">Nombre</label><input id="em-nombre" value="${m.name}"><span class="field-error" data-error-for="em-nombre"></span></div>
-        <div class="field"><label for="em-clave">Clave (general, no de un grupo)</label><input id="em-clave" value="${m.code}"><span class="field-error" data-error-for="em-clave"></span></div>
-        <div class="field"><label for="em-creditos">Créditos</label><input id="em-creditos" type="number" min="1" value="${m.credits}"></div>
-        <div class="field"><label for="em-desc">Descripción</label><textarea id="em-desc" rows="3">${m.description}</textarea></div>
+        <div class="field"><label for="em-clave">Clave (general, no de un grupo)</label><input id="em-clave" value="${m.code || ''}"><span class="field-error" data-error-for="em-clave"></span></div>
+        <div class="field"><label for="em-creditos">Créditos</label><input id="em-creditos" type="number" min="1" value="${m.credits || 0}"></div>
+        <div class="field"><label for="em-desc">Descripción</label><textarea id="em-desc" rows="3">${m.description || ''}</textarea></div>
       </form>
     </div>
     <div class="modal-footer">
@@ -124,8 +137,8 @@ function manageSubjects(){
                 <td>${m.name}</td>
                 <td>${m.code}</td>
                 <td class="row-actions">
-                  <button class="icon-action" data-action="edit-subject" data-id="${m.id}" title="Editar">✏️</button>
-                  <button class="icon-action danger" data-action="delete-subject" data-id="${m.id}" title="Eliminar">🗑️</button>
+                  <button class="icon-action" data-action="edit-subject" data-id="${m.id}" title="Editar">${icon('pencil')}</button>
+                  <button class="icon-action danger" data-action="delete-subject" data-id="${m.id}" title="Eliminar">${icon('trash-2')}</button>
                 </td>
               </tr>`).join('')}
           </tbody>
@@ -177,7 +190,7 @@ function manageOfferings(){
   openModal(`
     <div class="modal-header"><h3>Ofertas académicas</h3><button class="modal-close" data-close>✕</button></div>
     <div class="modal-body"><div class="table-wrap"><table><thead><tr><th>Materia</th><th>Grupo</th><th>Periodo</th><th>Profesor</th><th></th></tr></thead><tbody>
-      ${DB.groups.map(g=>`<tr><td>${g.subject || DB.subjects.find(s=>s.id===g.subjectId)?.name || ''}</td><td>${g.faculty || ''} ${g.group}</td><td>${g.period || ''}</td><td>${g.teacher || DB.teachers.find(t=>t.id===g.teacherId)?.name || ''}</td><td><button class="icon-action danger" data-action="delete-offering" data-id="${g.id}" title="Eliminar">🗑️</button></td></tr>`).join('')}
+      ${(DB.groups || []).map(g=>`<tr><td>${g.subject || DB.subjects.find(s=>Number(s.id)===Number(g.subjectId))?.name || ''}</td><td>${g.faculty || ''} ${g.group}</td><td>${g.period || ''}</td><td>${g.teacher || DB.teachers.find(t=>Number(t.id)===Number(g.teacherId))?.name || ''}</td><td><button class="icon-action danger" data-action="delete-offering" data-id="${g.id}" title="Eliminar">${icon('trash-2')}</button></td></tr>`).join('')}
     </tbody></table></div></div>
     <div class="modal-footer"><button class="btn btn-primary" data-action="create-offering">Agregar oferta</button></div>`);
 }

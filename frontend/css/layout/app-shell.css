@@ -25,8 +25,8 @@
   transition:background .15s var(--ease), color .15s var(--ease);
   position:relative;
 }
-.nav-ico{width:20px;text-align:center;display:inline-flex;align-items:center;justify-content:center;}
-.nav-ico svg,.app-icon{width:18px;height:18px;display:inline-block;vertical-align:-3px;}
+.nav-ico{width:20px;text-align:center;display:inline-flex;align-items:center;justify-content:center;flex:0 0 20px;}
+.nav-ico svg,.app-icon{width:18px;height:18px;display:inline-flex;align-items:center;justify-content:center;vertical-align:-3px;stroke:currentColor;color:inherit;flex:0 0 auto;}
 .nav-item:hover{background:rgba(255,255,255,.08);color:#fff;}
 .nav-item.active{background:var(--azul-secundario);color:#fff;}
 .nav-badge{
