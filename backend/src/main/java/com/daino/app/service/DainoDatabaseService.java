@@ -67,7 +67,7 @@ public class DainoDatabaseService {
 
     public List<StudentGroup> studentGroups(Long facultyId) {
         String sql = "SELECT id, faculty_id, label, section_number, term_number, active FROM student_group"
-                + (facultyId == null ? "" : " WHERE faculty_id = ?") + " ORDER BY faculty_id, section_number, term_number";
+                + (facultyId == null ? "" : " WHERE faculty_id = ?") + " ORDER BY faculty_id, term_number, section_number";
         return facultyId == null ? jdbc.query(sql, (rs, row) -> mapStudentGroup(rs))
                 : jdbc.query(sql, (rs, row) -> mapStudentGroup(rs), facultyId);
     }
@@ -202,16 +202,27 @@ public class DainoDatabaseService {
 
     @Transactional
     public User createUser(String rawName, String rawEmail, Role role, Long facultyId, Long groupId, String academy) {
+        return createUser(rawName, rawEmail, role, facultyId, groupId, academy, "Temporary123");
+    }
+
+    @Transactional
+    public User createUser(String rawName, String rawEmail, Role role, Long facultyId, Long groupId, String academy, String password) {
         validateFullName(rawName);
+        validateStrongPassword(password);
         String email = role == Role.student ? validateStudentEmail(rawEmail) : validateInstitutionalEmail(rawEmail);
         if (findUserByEmail(email).isPresent()) throw ApiException.conflict("Ya existe un usuario con ese correo.");
-        long id = insertUser(normalizeName(rawName), email, passwords.encode("Temporary123"), role);
+        long id = insertUser(normalizeName(rawName), email, passwords.encode(password), role);
         createRoleProfile(id, role, email, facultyId, groupId, academy);
         return requireUser(id);
     }
 
     @Transactional
     public User updateUser(long id, String rawName, String rawEmail, Role requestedRole, Boolean active, Long facultyId, Long groupId, String academy) {
+        return updateUser(id, rawName, rawEmail, requestedRole, active, facultyId, groupId, academy, null);
+    }
+
+    @Transactional
+    public User updateUser(long id, String rawName, String rawEmail, Role requestedRole, Boolean active, Long facultyId, Long groupId, String academy, String password) {
         User user = requireUser(id);
         Role role = requestedRole == null ? user.role() : requestedRole;
         if (role != user.role()) throw ApiException.badRequest("Cambiar el rol requiere crear un usuario nuevo para preservar sus relaciones.");
@@ -220,6 +231,10 @@ public class DainoDatabaseService {
         Optional<User> existing = findUserByEmail(email);
         if (existing.isPresent() && existing.get().id() != id) throw ApiException.conflict("Ya existe un usuario con ese correo.");
         jdbc.update("UPDATE app_user SET full_name = ?, email = ?, active = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?", normalizeName(rawName), email, active == null ? user.active() : active, id);
+        if (password != null && !password.isBlank()) {
+            validateStrongPassword(password);
+            jdbc.update("UPDATE app_user SET password_hash = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?", passwords.encode(password), id);
+        }
         if (role == Role.student && groupId != null) assignStudentGroup(id, facultyId, groupId);
         if (role == Role.teacher && academy != null) jdbc.update("UPDATE teacher_profile SET academic_area = ? WHERE user_id = ?", requireText(academy, "El area academica es obligatoria."), id);
         return requireUser(id);
@@ -506,7 +521,7 @@ public class DainoDatabaseService {
         String cleanAcronym = requireText(acronym, "Las siglas son obligatorias.").toUpperCase(Locale.ROOT);
         long id = insert("INSERT INTO faculty (name, acronym) VALUES (?, ?)", cleanName, cleanAcronym);
         for (int section = 1; section <= 5; section++) for (int term = 1; term <= 9; term++)
-            jdbc.update("INSERT INTO student_group (faculty_id, section_number, term_number, label) VALUES (?, ?, ?, ?)", id, section, term, section + "-" + term);
+            jdbc.update("INSERT INTO student_group (faculty_id, section_number, term_number, label) VALUES (?, ?, ?, ?)", id, section, term, term + "-" + section);
         return requireFaculty(id);
     }
 

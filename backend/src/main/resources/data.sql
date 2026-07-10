@@ -13,7 +13,7 @@ INSERT INTO faculty (id, name, acronym, active) VALUES
 
 INSERT INTO student_group (faculty_id, section_number, term_number, label)
 SELECT f.id, sections.section_number, terms.term_number,
-       CONCAT(sections.section_number, '-', terms.term_number)
+       CONCAT(terms.term_number, '-', sections.section_number)
 FROM faculty f
 CROSS JOIN (SELECT 1 AS section_number UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5) sections
 CROSS JOIN (SELECT 1 AS term_number UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9) terms;

@@ -49,6 +49,13 @@ class DainoApiIntegrationTests {
                 """)).andExpect(status().isBadRequest()).andExpect(content().string(containsString("no pertenece")));
     }
 
+    @Test void groupsUseTermThenSectionFormat() throws Exception {
+        mockMvc.perform(get("/faculties/1/groups").header(HttpHeaders.AUTHORIZATION, token(1, Role.admin)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].group").value("1-1"))
+                .andExpect(jsonPath("$[1].group").value("3-1"));
+    }
+
     @Test void adminCannotCreateDuplicateCourseOfferingAndStudentOnlySeesOwnOfferings() throws Exception {
         mockMvc.perform(post("/course-offerings").header(HttpHeaders.AUTHORIZATION, token(1, Role.admin)).contentType(MediaType.APPLICATION_JSON).content("""
                 {"facultyId":1,"groupId":2,"periodId":1,"subjectId":1,"teacherId":2}

@@ -230,7 +230,7 @@ function mockCreateUser(payload){
     id,
     name: payload.name,
     email: payload.email,
-    password: 'Temporal123',
+    password: payload.password || 'Temporal123',
     role,
     studentNumber: role === 'student' ? String(Date.now()).slice(-10) : null,
     career: '',

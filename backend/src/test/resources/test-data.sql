@@ -1,5 +1,5 @@
 INSERT INTO faculty (id, name, acronym) VALUES (1, 'Ingenieria en Tecnologias de la Informacion e Innovacion Digital', 'TIID'), (2, 'Ingenieria en Biotecnologia', 'BT');
-INSERT INTO student_group (id, faculty_id, section_number, term_number, label) VALUES (1, 1, 1, 1, '1-1'), (2, 1, 1, 3, '1-3'), (3, 2, 1, 1, '1-1');
+INSERT INTO student_group (id, faculty_id, section_number, term_number, label) VALUES (1, 1, 1, 1, '1-1'), (2, 1, 1, 3, '3-1'), (3, 2, 1, 1, '1-1');
 INSERT INTO academic_period (id, year_value, code, name, start_date, end_date) VALUES (1, 2026, 'MAY_AUG', 'May - August 2026', '2026-05-04', '2026-08-28');
 INSERT INTO app_user (id, full_name, email, password_hash, role) VALUES
     (1, 'Administrador Sistema Daino', 'admin@upsin.edu.mx', '$2y$10$5nxIzJ6H/YvVF1QpScl.S./0gBoe9tVwa8ME9LR3G5lwYJCTYFIkG', 'admin'),
