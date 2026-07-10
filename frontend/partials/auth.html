@@ -29,7 +29,7 @@
           <label for="login-pass">Contraseña</label>
           <div class="pass-wrap">
             <input type="password" id="login-pass" placeholder="••••••••" autocomplete="current-password">
-            <button type="button" class="pass-toggle" data-toggle="login-pass" aria-label="Mostrar contraseña">👁</button>
+            <button type="button" class="pass-toggle" data-toggle="login-pass" aria-label="Mostrar contraseña"></button>
           </div>
           <span class="field-error" data-error-for="login-pass"></span>
         </div>
@@ -59,8 +59,13 @@
         </div>
         <div class="field">
           <label for="reg-email">Correo institucional</label>
-          <input type="email" id="reg-email" placeholder="ana.perez@upsin.edu.mx">
+          <input type="email" id="reg-email" inputmode="numeric" placeholder="2023500378@upsin.edu.mx">
           <span class="field-error" data-error-for="reg-email"></span>
+        </div>
+        <div class="field">
+          <label for="reg-faculty">Carrera</label>
+          <select id="reg-faculty"><option value="">Selecciona tu carrera</option></select>
+          <span class="field-error" data-error-for="reg-faculty"></span>
         </div>
         <div class="field">
           <label for="reg-group">Grupo</label>
@@ -73,7 +78,7 @@
           <label for="reg-pass">Contraseña</label>
           <div class="pass-wrap">
             <input type="password" id="reg-pass" placeholder="Mínimo 8 caracteres">
-            <button type="button" class="pass-toggle" data-toggle="reg-pass" aria-label="Mostrar contraseña">👁</button>
+            <button type="button" class="pass-toggle" data-toggle="reg-pass" aria-label="Mostrar contraseña"></button>
           </div>
           <span class="field-hint">Usa mayúsculas, minúsculas y al menos un número.</span>
           <span class="field-error" data-error-for="reg-pass"></span>
@@ -82,7 +87,7 @@
           <label for="reg-pass2">Confirmar contraseña</label>
           <div class="pass-wrap">
             <input type="password" id="reg-pass2" placeholder="Repite tu contraseña">
-            <button type="button" class="pass-toggle" data-toggle="reg-pass2" aria-label="Mostrar contraseña">👁</button>
+            <button type="button" class="pass-toggle" data-toggle="reg-pass2" aria-label="Mostrar contraseña"></button>
           </div>
           <span class="field-error" data-error-for="reg-pass2"></span>
         </div>
@@ -155,7 +160,7 @@
           <label for="rec-pass">Nueva contraseña</label>
           <div class="pass-wrap">
             <input type="password" id="rec-pass" placeholder="Mínimo 8 caracteres">
-            <button type="button" class="pass-toggle" data-toggle="rec-pass" aria-label="Mostrar contraseña">👁</button>
+            <button type="button" class="pass-toggle" data-toggle="rec-pass" aria-label="Mostrar contraseña"></button>
           </div>
           <span class="field-error" data-error-for="rec-pass"></span>
         </div>
@@ -163,7 +168,7 @@
           <label for="rec-pass2">Confirmar contraseña</label>
           <div class="pass-wrap">
             <input type="password" id="rec-pass2" placeholder="Repite tu contraseña">
-            <button type="button" class="pass-toggle" data-toggle="rec-pass2" aria-label="Mostrar contraseña">👁</button>
+            <button type="button" class="pass-toggle" data-toggle="rec-pass2" aria-label="Mostrar contraseña"></button>
           </div>
           <span class="field-error" data-error-for="rec-pass2"></span>
         </div>
@@ -195,7 +200,7 @@
   <!-- VERIFIED SUCCESS -->
   <section class="auth-screen" id="screen-verified" data-screen hidden>
     <div class="auth-card small center-content">
-      <div class="success-icon">✓</div>
+      <div class="success-icon"><i data-lucide="circle-check"></i></div>
       <h2 class="auth-title">Cuenta verificada</h2>
       <p class="auth-desc">Tu correo se confirmó correctamente. Ya puedes iniciar sesión.</p>
       <button class="btn btn-primary btn-block" data-goto="login">Iniciar sesión</button>

@@ -150,6 +150,7 @@ function refreshDtPopover(fieldId){
   const pop = document.getElementById(`${fieldId}-popover`);
   if(!pop) return;
   pop.innerHTML = renderDtPopoverBody(fieldId);
+  refreshIcons(pop);
   wireDtPopoverHandlers(fieldId);
 }
 
@@ -161,6 +162,7 @@ function toggleDtPopover(fieldId){
   $$('.dsel.open').forEach(d=>d.classList.remove('open'));
   if(!isOpen){
     pop.innerHTML = renderDtPopoverBody(fieldId);
+    refreshIcons(pop);
     wireDtPopoverHandlers(fieldId);
     pop.classList.add('show');
   }

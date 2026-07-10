@@ -15,7 +15,7 @@ function runGlobalSearch(q){
   ).slice(0,4);
 
   const matMatches = DB.subjects.filter(m =>
-    m.name.toLowerCase().includes(q) || m.code.toLowerCase().includes(q) || m.career.toLowerCase().includes(q)
+    m.name.toLowerCase().includes(q) || String(m.code||'').toLowerCase().includes(q) || String(m.career||'').toLowerCase().includes(q)
   ).slice(0,4);
 
   const mailMatches = DB.notifications.filter(c =>
@@ -46,6 +46,7 @@ function runGlobalSearch(q){
     </div>`;
   }
   searchResultsBox.innerHTML = html;
+  refreshIcons(searchResultsBox);
   searchResultsBox.hidden = false;
 }
 

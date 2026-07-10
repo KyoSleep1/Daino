@@ -75,14 +75,19 @@ function viewTeacherProfile(id){
 
 function editTeacherProfile(id){
   const p = DB.teachers.find(x=>x.id===id);
+  const assignedIds=new Set(DB.groups.filter(group=>Number(group.teacherId)===Number(id)).map(group=>Number(group.id)));
   openModal(`
     <div class="modal-header"><h3>Editar perfil</h3><button class="modal-close" data-close>✕</button></div>
     <div class="modal-body">
       <form id="form-edit-profesor" novalidate>
         <div class="field"><label for="ep-nombre">Nombre</label><input id="ep-nombre" value="${p.name}"><span class="field-error" data-error-for="ep-nombre"></span></div>
-        <div class="field"><label for="ep-correo">Correo institucional</label><input id="ep-correo" value="${p.email}"><span class="field-error" data-error-for="ep-correo"></span></div>
+        <div class="field"><label>Correo institucional</label><input value="${p.email}" disabled></div>
+        <div class="field"><label for="ep-academia">Academia</label><input id="ep-academia" value="${p.academy}"></div>
         <div class="field"><label for="ep-tel">Teléfono</label><input id="ep-tel" value="${p.phone}"></div>
         <div class="field"><label for="ep-bio">Biografía / Perfil</label><textarea id="ep-bio" rows="3">${p.bio}</textarea></div>
+        <div class="field"><label>Facultades y materias impartidas</label><div class="assignment-list">
+          ${DB.groups.map(group=>`<label class="check-row"><input type="checkbox" name="teacher-offering" value="${group.id}" ${assignedIds.has(Number(group.id))?'checked':''}><span><strong>${group.faculty} - ${group.subject}</strong><small>Grupo ${group.group} · ${group.period}</small></span></label>`).join('') || '<span class="field-hint">Primero crea ofertas académicas para poder asignarlas.</span>'}
+        </div><span class="field-hint">Seleccionar una oferta la reasigna a este profesor.</span></div>
       </form>
     </div>
     <div class="modal-footer">
@@ -95,21 +100,18 @@ function editTeacherProfile(id){
 
 async function saveTeacher(id){
   const nameCheck = validateName($('#ep-nombre').value);
-  const email = $('#ep-correo').value.trim();
-  const emailCheck = validateEmailUpsin(email);
   let ok = true;
   if(!nameCheck.valid){ setError('ep-nombre', nameCheck.message); ok=false; } else setError('ep-nombre','');
-  if(!emailCheck.valid){ setError('ep-correo', emailCheck.message); ok=false; } else setError('ep-correo','');
   if(!ok){ toast('error','No se pudo guardar','Revisa los campos marcados.'); return; }
 
   const p = DB.teachers.find(x=>x.id===id);
   try{
     await DainoApi.updateTeacher(id, {
       name: nameCheck.normalized,
-      email,
-      academy: p.academy,
+      academy: $('#ep-academia').value.trim(),
       phone: $('#ep-tel').value.trim(),
       bio: $('#ep-bio').value.trim(),
+      offeringIds: $$('input[name="teacher-offering"]:checked').map(input=>Number(input.value)),
     });
     closeModal();
     toast('success','Perfil actualizado','Los cambios se guardaron correctamente.');

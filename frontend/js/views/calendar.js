@@ -74,12 +74,12 @@ function renderCalendar(){
 function activeGroupCalendar(groupCalendars){
   if(!groupCalendars.length) return null;
   if(calendarScheduleGroupId){
-    const selected = groupCalendars.find(calendar=>sameAcademicGroup(calendar.groupId, calendarScheduleGroupId));
+    const selected = groupCalendars.find(calendar=>sameCourseAcademicGroup(calendar.groupId, calendarScheduleGroupId));
     if(selected) return selected;
   }
   if(SESSION.role === 'student'){
     const enrollment = studentGroupEnrollment(SESSION.user.id);
-    return groupCalendars.find(calendar=>enrollment?.groupId && sameAcademicGroup(calendar.groupId, enrollment.groupId)) || groupCalendars[0];
+    return groupCalendars.find(calendar=>enrollment?.groupId && sameStudentCourseGroup(enrollment.groupId, calendar.groupId)) || groupCalendars[0];
   }
   return groupCalendars[0];
 }
@@ -87,7 +87,7 @@ function activeGroupCalendar(groupCalendars){
 function renderGroupSchedule(calendar, groupCalendars){
   const selector = SESSION.role !== 'student' && groupCalendars.length > 1
     ? `<div class="schedule-select">${dselHTML('cal-schedule-group', groupCalendars.map(item=>{
-        const group = DB.groups.find(g=>g.id===item.groupId);
+        const group = studentGroupById(item.groupId);
         return { value:item.groupId, label:`Grupo ${group?.group || item.officialGroup || item.groupId}` };
       }), calendar?.groupId || groupCalendars[0].groupId, 'Grupo')}</div>`
     : '';
@@ -105,7 +105,7 @@ function renderGroupSchedule(calendar, groupCalendars){
   return `<div class="card schedule-card">
     <div class="schedule-head">
       <div>
-        <h3 class="section-title">Horario oficial del grupo ${calendar.officialGroup || (DB.groups.find(g=>g.id===calendar.groupId)?.group || '')}</h3>
+        <h3 class="section-title">Horario oficial del grupo ${calendar.officialGroup || studentGroupById(calendar.groupId)?.group || ''}</h3>
         <p>${calendar.period || 'Periodo vigente'}${calendar.tutor ? ` · Tutor: ${calendar.tutor}` : ''}</p>
       </div>
       ${selector}
@@ -125,7 +125,8 @@ function renderGroupSchedule(calendar, groupCalendars){
         }).join('')}
       `).join('')}
     </div>
-    ${calendar.warnings?.length ? `<div class="schedule-warnings">${calendar.warnings.map(w=>`<span>${w}</span>`).join('')}</div>` : ''}
+    ${calendar.warnings?.length ? `<div class="schedule-warnings">${calendar.warnings.map(w=>`<span>${typeof w==='string' ? w : w.message}</span>`).join('')}</div>` : ''}
+    ${SESSION.role==='admin' && calendar.status==='draft' ? `<div class="schedule-head" style="margin-top:12px;"><span class="badge badge-amber">Borrador: requiere revisión</span><div class="button-row"><button class="btn btn-outline btn-sm" data-action="review-schedule" data-id="${calendar.id}">Resolver</button><button class="btn btn-primary btn-sm" data-action="publish-schedule" data-id="${calendar.id}">Publicar</button></div></div>` : ''}
   </div>`;
 }
 
@@ -142,13 +143,13 @@ function groupCalendarUploadModal(){
     toast('error','Sin permisos','Solo un administrador puede subir horarios oficiales.');
     return;
   }
-  const options = academicGroupOptions();
+  const periods=(DB.academicPeriods||[]).map(period=>({value:period.id,label:period.name}));
   openModal(`
     <div class="modal-header"><h3>Subir horario oficial</h3><button class="modal-close" data-close>✕</button></div>
     <div class="modal-body">
       <form id="form-group-calendar-upload" class="compact-form" novalidate>
-        <div class="field"><label>Grupo</label>${dselHTML('upload-calendar-group', options, calendarScheduleGroupId || options[0]?.value || '', 'Grupo')}<span class="field-error" data-error-for="upload-calendar-group"></span></div>
-        <div class="field"><label for="upload-calendar-file">PDF oficial</label><input id="upload-calendar-file" type="file" accept="application/pdf,.pdf"><span class="field-hint">El sistema leerá la cuadrícula del PDF y guardará las clases como datos, no como imagen.</span><span class="field-error" data-error-for="upload-calendar-file"></span></div>
+        <div class="field"><label>Periodo</label>${dselHTML('upload-calendar-period',periods,DB.activeAcademicPeriod?.id||periods[0]?.value,'Periodo')}<span class="field-error" data-error-for="upload-calendar-period"></span></div>
+        <div class="field"><label for="upload-calendar-file">PDF oficial multi-grupo</label><input id="upload-calendar-file" type="file" accept="application/pdf,.pdf"><span class="field-hint">Se detectarán automáticamente la facultad, el grupo, las materias, los códigos y los profesores de cada página.</span><span class="field-error" data-error-for="upload-calendar-file"></span></div>
       </form>
     </div>
     <div class="modal-footer">
@@ -159,24 +160,50 @@ function groupCalendarUploadModal(){
 }
 
 async function saveGroupCalendarUpload(){
-  const groupId = Number($('#upload-calendar-group')?.dataset.value || 0);
+  const periodId = Number($('#upload-calendar-period')?.dataset.value || 0);
   const file = $('#upload-calendar-file')?.files?.[0];
   let ok = true;
-  if(!DB.groups.some(g=>g.id===groupId)){ setError('upload-calendar-group','Selecciona un grupo válido.'); ok=false; } else setError('upload-calendar-group','');
+  if(!periodId){ setError('upload-calendar-period','Selecciona un periodo.'); ok=false; } else setError('upload-calendar-period','');
   if(!file){ setError('upload-calendar-file','Selecciona el PDF oficial.'); ok=false; }
   else if(file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')){ setError('upload-calendar-file','El archivo debe ser PDF.'); ok=false; }
   else setError('upload-calendar-file','');
   if(!ok){ toast('error','No se pudo procesar','Revisa los campos marcados.'); return; }
 
   try{
-    const calendar = await DainoApi.uploadGroupCalendar(groupId, file);
-    calendarScheduleGroupId = calendar.groupId;
+    const result = await DainoApi.uploadSchedules(file,periodId);
+    calendarScheduleGroupId = result.schedules[0]?.groupId || null;
     closeModal();
-    toast('success','Horario publicado','La cuadrícula del calendario se actualizó para el grupo.');
+    const detail=result.warnings.length?`${result.schedules.length} horarios creados; ${result.warnings.length} páginas requieren revisión.`:`${result.schedules.length} horarios fueron detectados y creados como borrador.`;
+    toast(result.schedules.length?'success':'info','Importación terminada',detail);
     render();
   }catch(error){
     toast('error','No se pudo procesar el PDF', apiErrorMessage(error));
   }
+}
+
+function reviewSchedule(scheduleId){
+  const schedule=(DB.groupCalendars||[]).find(item=>Number(item.id)===Number(scheduleId));
+  if(!schedule) return;
+  const offers=DB.groups.filter(item=>Number(item.groupId||item.id)===Number(schedule.groupId) && Number(item.periodId||DB.activeAcademicPeriod?.id)===Number(schedule.periodId||DB.activeAcademicPeriod?.id));
+  openModal(`<div class="modal-header"><h3>Revisar horario ${schedule.group}</h3><button class="modal-close" data-close>✕</button></div><div class="modal-body">
+    ${(schedule.warnings||[]).filter(w=>typeof w==='string'||!w.resolved).length ? `<h4>Advertencias</h4>${(schedule.warnings||[]).filter(w=>typeof w==='string'||!w.resolved).map(warning=>`<div class="list-row"><div class="list-row-main"><strong>${typeof warning==='string' ? warning : warning.message}</strong></div>${typeof warning==='string' ? '' : `<button class="btn btn-outline btn-sm" data-action="resolve-schedule-warning" data-schedule-id="${schedule.id}" data-warning-id="${warning.id}">Resolver</button>`}</div>`).join('')}` : ''}
+    <h4>Bloques sin asignar</h4>${(schedule.slots||[]).filter(slot=>slot.needsReview).map(slot=>`<div class="field"><label>${slot.day} ${slot.startTime} · ${slot.subjectName || slot.subjectCode || 'Sin materia'}</label>${dselHTML(`slot-offer-${slot.id}`,offers.map(offer=>({value:offer.id,label:`${offer.subject || DB.subjects.find(s=>s.id===offer.subjectId)?.name || ''} · ${offer.teacher || ''}`})),slot.courseOfferingId,'Oferta')}<button class="btn btn-outline btn-sm" data-action="resolve-schedule-slot" data-schedule-id="${schedule.id}" data-slot-id="${slot.id}">Asignar</button></div>`).join('') || '<p class="field-hint">No hay bloques pendientes.</p>'}
+  </div><div class="modal-footer"><button class="btn btn-dark" data-close>Cerrar</button></div>`);
+}
+
+async function resolveScheduleSlot(scheduleId,slotId){
+  const offerId=Number($(`#slot-offer-${slotId}`)?.dataset.value||0);
+  if(!offerId){toast('error','Selecciona una oferta','Elige la materia y profesor correctos.');return;}
+  try{await DainoApi.resolveScheduleSlot(scheduleId,slotId,offerId);closeModal();render();toast('success','Bloque asignado','La coincidencia fue corregida.');}catch(error){toast('error','No se pudo resolver',apiErrorMessage(error));}
+}
+
+async function resolveScheduleWarning(scheduleId,warningId){
+  if(!warningId){toast('error','Advertencia no disponible','Actualiza el horario para resolver esta advertencia.');return;}
+  try{await DainoApi.resolveScheduleWarning(scheduleId,warningId);closeModal();render();toast('success','Advertencia resuelta','La advertencia quedó registrada como revisada.');}catch(error){toast('error','No se pudo resolver',apiErrorMessage(error));}
+}
+
+async function publishSchedule(scheduleId){
+  try{await DainoApi.publishSchedule(scheduleId);render();toast('success','Horario publicado','El grupo ya puede consultar el horario oficial.');}catch(error){toast('error','No se puede publicar',apiErrorMessage(error));}
 }
 
 function createNoteModal(){

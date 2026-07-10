@@ -17,6 +17,8 @@ function normalizeCalendar(calendar){
   if(!calendar) return calendar;
   return {
     ...calendar,
+    groupId: Number(calendar.groupId),
+    officialGroup: calendar.officialGroup || calendar.group || '',
     slots: calendar.slots || [],
     warnings: calendar.warnings || [],
   };
@@ -36,16 +38,28 @@ function normalizeUser(user){
 
 function normalizeBootstrap(payload){
   const data = payload || {};
+  const offerings = data.courseOfferings || data.groups || [];
+  const faculties = data.faculties || [];
   return {
-    careers: data.careers || [],
+    careers: faculties.map(f=>f.name),
     users: (data.users || []).map(normalizeUser),
     teachers: data.teachers || [],
-    subjects: data.subjects || [],
-    groups: data.groups || [],
+    subjects: (data.subjects || []).map(subject=>({ ...subject, career:subject.career || '', term:subject.term || null })),
+    groups: offerings.map(offering=>({
+      ...offering,
+      subjectId: offering.subjectId,
+      teacherId: offering.teacherId,
+      group: offering.group,
+      students: offering.students || 0,
+    })),
+    studentGroups: data.studentGroups || [],
     enrollments: data.enrollments || [],
-    groupCalendars: (data.groupCalendars || []).map(normalizeCalendar),
+    groupCalendars: (data.schedules || data.groupCalendars || []).map(normalizeCalendar),
     notes: (data.notes || []).map(normalizeNote),
-    faculties: data.faculties || [],
+    faculties,
+    academicPeriods: data.academicPeriods || [],
+    activeAcademicPeriod: data.activeAcademicPeriod || null,
+    registrationEnabled: data.registrationEnabled !== false,
     notifications: data.notifications || [],
   };
 }
@@ -57,10 +71,14 @@ function applyBootstrapData(payload){
   DB.teachers = data.teachers;
   DB.subjects = data.subjects;
   DB.groups = data.groups;
+  DB.studentGroups = data.studentGroups;
   DB.enrollments = data.enrollments;
   DB.groupCalendars = data.groupCalendars;
   DB.notes = data.notes;
   DB.faculties = data.faculties;
+  DB.academicPeriods = data.academicPeriods;
+  DB.activeAcademicPeriod = data.activeAcademicPeriod;
+  DB.registrationEnabled = data.registrationEnabled;
   DB.notifications = data.notifications;
 }
 
@@ -216,6 +234,7 @@ function mockCreateUser(payload){
   };
   DB.users.push(created);
   syncMockTeacherFromUser(created);
+  if(role === 'student' && payload.groupId) setStudentGroup(created.id, payload.groupId);
   return created;
 }
 
@@ -239,8 +258,9 @@ function mockDeleteUser(id){
 function mockUpdateUser(id, payload){
   const user = DB.users.find(item=>Number(item.id) === Number(id));
   if(!user) throw new Error('El usuario no existe.');
+  const { groupId, ...userPayload } = payload;
   const previousRole = user.role;
-  const nextRole = payload.role || previousRole;
+  const nextRole = userPayload.role || previousRole;
 
   if(previousRole === 'teacher' && nextRole !== 'teacher' && DB.groups.some(group=>Number(group.teacherId) === Number(user.id))){
     throw new Error('No se puede cambiar el rol de un profesor con materias asignadas.');
@@ -252,7 +272,7 @@ function mockUpdateUser(id, payload){
   }
   if(previousRole === 'teacher' && nextRole !== 'teacher') DB.teachers = removeById(DB.teachers, user.id);
 
-  Object.assign(user, payload, { role:nextRole });
+  Object.assign(user, userPayload, { role:nextRole });
   if(previousRole !== nextRole && nextRole === 'student'){
     user.studentNumber = String(Date.now()).slice(-10);
     user.career = '';
@@ -265,6 +285,7 @@ function mockUpdateUser(id, payload){
     user.term = null;
     user.academy = 'Sin academia';
   }
+  if(nextRole === 'student' && groupId) setStudentGroup(user.id, groupId);
   syncMockTeacherFromUser(user);
   recomputeMockTeacherMetadata();
   return user;
@@ -274,7 +295,6 @@ function mockDeleteSubject(id){
   DB.subjects = removeById(DB.subjects, id);
   const groupIds = DB.groups.filter(group=>Number(group.subjectId) === Number(id)).map(group=>Number(group.id));
   DB.groups = DB.groups.filter(group=>Number(group.subjectId) !== Number(id));
-  DB.enrollments = DB.enrollments.filter(enrollment=>!groupIds.includes(Number(enrollment.groupId)));
   DB.groupCalendars = (DB.groupCalendars || []).filter(calendar=>!groupIds.includes(Number(calendar.groupId)));
   recomputeMockTeacherMetadata();
 }
@@ -328,8 +348,9 @@ const DainoApi = {
 
   async register(payload){
     if(this.useMockData){
-      const selectedGroup = DB.groups.find(group=>Number(group.id) === Number(payload.groupId));
-      const selectedSubject = DB.subjects.find(subject=>Number(subject.id) === Number(selectedGroup?.subjectId));
+      const selectedGroup = DB.studentGroups.find(group=>Number(group.id) === Number(payload.groupId));
+      const selectedOffering = DB.groups.find(group=>normalizeGroupLabel(group.group) === normalizeGroupLabel(selectedGroup?.group));
+      const selectedSubject = DB.subjects.find(subject=>Number(subject.id) === Number(selectedOffering?.subjectId));
       const user = {
         id: nextId(DB.users),
         name: payload.name,
@@ -399,7 +420,7 @@ const DainoApi = {
     if(this.useMockData) return setStudentGroup(userId, groupId);
     const enrollment = await dainoRequest(`/users/${userId}/group`, {
       method:'PATCH',
-      json:{ groupId },
+      json:{ facultyId:studentGroupById(groupId)?.facultyId, groupId },
     });
     await refreshBootstrap();
     return enrollment;
@@ -415,6 +436,15 @@ const DainoApi = {
     const user = normalizeUser(await dainoRequest(`/users/${id}/profile`, { method:'PATCH', json:payload }));
     await refreshBootstrap();
     return user;
+  },
+
+  async updateSettings(payload){
+    if(this.useMockData){ DB.registrationEnabled = payload.registrationEnabled; return payload; }
+    const settings = await dainoRequest('/settings', { method:'PATCH', json:payload });
+    DB.registrationEnabled = settings.registrationEnabled;
+    const registerLink=document.querySelector('[data-goto="register"]');
+    if(registerLink) registerLink.hidden=!settings.registrationEnabled;
+    return settings;
   },
 
   async changePassword(id, payload){
@@ -488,6 +518,25 @@ const DainoApi = {
     return null;
   },
 
+  async createCourseOffering(payload){
+    if(this.useMockData){
+      const group = studentGroupById(payload.groupId);
+      const created = { id:nextId(DB.groups), ...payload, group:group?.group || '', students:0 };
+      DB.groups.push(created);
+      return created;
+    }
+    const offering = await dainoRequest('/course-offerings', { method:'POST', json:payload });
+    await refreshBootstrap();
+    return offering;
+  },
+
+  async deleteCourseOffering(id){
+    if(this.useMockData){ DB.groups = removeById(DB.groups, id); return null; }
+    await dainoRequest(`/course-offerings/${id}`, { method:'DELETE' });
+    await refreshBootstrap();
+    return null;
+  },
+
   async createFaculty(payload){
     if(this.useMockData){
       const created = { id:nextId(DB.faculties), ...payload };
@@ -548,17 +597,48 @@ const DainoApi = {
     return null;
   },
 
-  async uploadGroupCalendar(groupId, file){
+  async uploadSchedules(file, periodId){
     if(this.useMockData){
+      const groupId=DB.studentGroups[0]?.id;
       const calendar = mockCalendarFromPdf(groupId, file);
       upsertGroupCalendar(calendar);
-      return calendar;
+      return {schedules:[calendar],warnings:[]};
     }
+    if(!periodId) throw new Error('Selecciona un periodo académico válido.');
     const body = new FormData();
     body.append('file', file);
-    const calendar = normalizeCalendar(await dainoRequest(`/groups/${groupId}/calendar`, { method:'POST', body }));
-    upsertGroupCalendar(calendar);
-    return calendar;
+    body.append('periodId', periodId);
+    const result = await dainoRequest('/schedules/upload', { method:'POST', body });
+    const schedules=(result.schedules||[]).map(normalizeCalendar);
+    schedules.forEach(upsertGroupCalendar);
+    return {schedules,warnings:result.warnings||[]};
+  },
+
+  async resolveScheduleSlot(scheduleId, slotId, courseOfferingId, room){
+    if(this.useMockData) return null;
+    const schedule = normalizeCalendar(await dainoRequest(`/schedules/${scheduleId}/slots/${slotId}`, { method:'PATCH', json:{ courseOfferingId, room } }));
+    upsertGroupCalendar(schedule); return schedule;
+  },
+
+  async resolveScheduleWarning(scheduleId, warningId){
+    if(this.useMockData) return null;
+    const schedule = normalizeCalendar(await dainoRequest(`/schedules/${scheduleId}/warnings/${warningId}/resolve`, { method:'PATCH' }));
+    upsertGroupCalendar(schedule); return schedule;
+  },
+
+  async publishSchedule(scheduleId){
+    if(this.useMockData) return null;
+    const schedule = normalizeCalendar(await dainoRequest(`/schedules/${scheduleId}/publish`, { method:'PATCH' }));
+    upsertGroupCalendar(schedule); return schedule;
+  },
+
+  async createNotification(payload){
+    if(this.useMockData){
+      const created={id:nextId(DB.notifications),sender:SESSION.user?.name || 'Sistema Daino',subject:payload.title,preview:payload.message,type:payload.type,read:false};
+      DB.notifications.unshift(created); return created;
+    }
+    const notification = await dainoRequest('/notifications', { method:'POST', json:payload });
+    await refreshBootstrap(); return notification;
   },
 
   async openNotification(id){

@@ -24,7 +24,7 @@ const APP_SCRIPTS = [
   'js/ui/theme.js',
   'js/app.js',
 ];
-const APP_ASSET_VERSION = '20260710-security-2';
+const APP_ASSET_VERSION = '20260710-ui-refactor-1';
 
 async function loadHtmlPartials(){
   const hosts = Array.from(document.querySelectorAll('[data-include]'));

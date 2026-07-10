@@ -7,6 +7,7 @@ const modalBackdrop = $('#modal-backdrop');
 function openModal(innerHTML, opts={}){
   modalRoot.innerHTML = `<div class="modal ${opts.small?'small':''} ${opts.className||''}" id="active-modal">${innerHTML}</div>`;
   modalBackdrop.hidden = false;
+  refreshIcons(modalRoot);
   requestAnimationFrame(()=>{
     modalBackdrop.classList.add('show');
     $('#active-modal').classList.add('show');
@@ -25,7 +26,7 @@ document.addEventListener('keydown', (e)=>{ if(e.key === 'Escape') closeModal();
 function confirmModal({title, body, confirmText='Confirmar', confirmClass='btn-primary', onConfirm}){
   openModal(`
     <div class="modal-body" style="text-align:center;padding-top:26px;">
-      <div class="modal-icon warn">⚠️</div>
+      <div class="modal-icon warn">${icon('triangle-alert')}</div>
       <h3 style="margin:0 0 8px;color:var(--text-heading);">${title}</h3>
       <p style="color:var(--gris-texto);font-size:13.5px;">${body}</p>
     </div>

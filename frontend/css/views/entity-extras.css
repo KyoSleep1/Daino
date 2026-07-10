@@ -22,3 +22,8 @@
 }
 .enrollment-panel .field{margin-bottom:10px;}
 .enrollment-panel .entity-actions{margin-top:4px;}
+.assignment-list{display:grid;gap:6px;max-height:260px;overflow:auto;border:1px solid var(--border-subtle);padding:8px;border-radius:6px;}
+.check-row{display:flex;align-items:flex-start;gap:9px;padding:8px;border-radius:5px;background:var(--bg-surface-2);cursor:pointer;}
+.check-row input{width:auto;margin-top:3px;}
+.check-row span{display:flex;flex-direction:column;gap:2px;font-size:12px;}
+.check-row small{color:var(--gris-texto);}

@@ -81,24 +81,26 @@ $('#topbar-avatar-btn').addEventListener('click', ()=> navigate('profile'));
 
 /* ---- Nav config + dynamic build per role ---- */
 const NAV_ITEMS = [
-  { view:'home',     icon:'🏠', label:'Inicio',          roles:['student','teacher','admin'] },
-  { view:'teachers', icon:'👨‍🏫', label:'Profesores',      roles:['student','teacher','admin'] },
-  { view:'subjects',   icon:'📚', label:'Materias',        roles:['student','teacher','admin'] },
-  { view:'calendar', icon:'📅', label:'Calendario',      roles:['student','teacher','admin'] },
-  { view:'notifications',     icon:'🔔', label:'Notificaciones',  roles:['student','teacher','admin'], badge:true },
-  { view:'users',   icon:'👥', label:'Usuarios',        roles:['admin'] },
-  { view:'settings',     icon:'⚙️', label:'Configuración',   roles:['admin'] },
-  { view:'profile',     icon:'👤', label:'Mi cuenta',       roles:['student','teacher','admin'] },
+  { view:'home', icon:'house', label:'Inicio', roles:['student','teacher','admin'] },
+  { view:'teachers', icon:'presentation', label:'Profesores', roles:['student','teacher','admin'] },
+  { view:'subjects', icon:'book-open', label:'Materias', roles:['student','teacher','admin'] },
+  { view:'calendar', icon:'calendar-days', label:'Calendario', roles:['student','teacher','admin'] },
+  { view:'notifications', icon:'bell', label:'Notificaciones', roles:['student','teacher','admin'], badge:true },
+  { view:'users', icon:'users', label:'Usuarios', roles:['admin'] },
+  { view:'faculties', icon:'landmark', label:'Facultades', roles:['admin'] },
+  { view:'settings', icon:'settings', label:'Configuración', roles:['admin'] },
+  { view:'profile', icon:'user', label:'Mi cuenta', roles:['student','teacher','admin'] },
 ];
 
 function buildSidebarNav(role){
   const nav = $('.sidebar-nav');
   nav.innerHTML = NAV_ITEMS.filter(item => item.roles.includes(role)).map(item => `
     <button class="nav-item" data-view="${item.view}">
-      <span class="nav-ico">${item.icon}</span>${item.label}
-      ${item.badge ? `<span class="nav-badge" id="mail-badge">0</span>` : ''}
+      <span class="nav-ico">${icon(item.icon)}</span>${item.label}
+      ${item.badge ? `<span class="nav-badge" id="mail-badge" hidden>0</span>` : ''}
     </button>
   `).join('');
+  refreshIcons(nav);
 }
 
 $('.sidebar-nav').addEventListener('click', (e)=>{
@@ -113,7 +115,7 @@ let pendingCalendarTarget = null; // {year, month, day} — set right before jum
 let highlightDay = null;          // day number to pulse-highlight on next calendar render
 
 function navigate(view){
-  if(view === 'users' || view === 'settings'){
+  if(view === 'users' || view === 'faculties' || view === 'settings'){
     if(SESSION.role !== 'admin'){ renderAccessDenied(); currentView='denied'; setActiveNav(null); return; }
   }
   if(view === 'calendar'){

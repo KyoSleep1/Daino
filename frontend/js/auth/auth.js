@@ -4,31 +4,32 @@
 let pendingEmail = '';
 let pendingRegistration = null;
 let pendingRecoveryCode = '';
-const PASSWORD_ICON_VISIBLE = '\uD83D\uDC41';
-const PASSWORD_ICON_HIDDEN = '\uD83D\uDE48';
-const PASSWORD_ICON_RARE = '\uD83D\uDC12';
 const PASSWORD_MONKEY_PROBABILITY = 0.067;
+const PASSWORD_MONKEY_MODE = Math.random() < PASSWORD_MONKEY_PROBABILITY;
 
-function passwordHiddenIcon(){
-  return Math.random() < PASSWORD_MONKEY_PROBABILITY ? PASSWORD_ICON_RARE : PASSWORD_ICON_VISIBLE;
-}
-
-function setPasswordToggleState(btn, isVisible, useRandomHiddenIcon=false){
-  btn.textContent = isVisible ? PASSWORD_ICON_HIDDEN : (useRandomHiddenIcon ? passwordHiddenIcon() : PASSWORD_ICON_VISIBLE);
+function setPasswordToggleState(btn, isVisible){
+  btn.innerHTML = PASSWORD_MONKEY_MODE
+    ? `<span class="password-monkey" aria-hidden="true">${isVisible ? '🙈' : '🐵'}</span>`
+    : icon(isVisible ? 'eye-off' : 'eye');
   btn.setAttribute('aria-label', isVisible ? 'Ocultar contraseña' : 'Mostrar contraseña');
   btn.setAttribute('aria-pressed', String(isVisible));
   btn.classList.toggle('is-visible', isVisible);
+  refreshIcons(btn);
 }
 
 function resetPasswordToggles(ctx=document){
   $$('.pass-toggle', ctx).forEach(btn=>{
     const input = document.getElementById(btn.dataset.toggle);
     if(input) input.type = 'password';
-    setPasswordToggleState(btn, false, true);
+    setPasswordToggleState(btn, false);
   });
 }
 
 function showAuthScreen(name){
+  if(name === 'register' && DB.registrationEnabled === false){
+    toast('info','Registro cerrado','El autoregistro de alumnos está desactivado.');
+    name = 'login';
+  }
   resetPasswordToggles($('#auth-root'));
   $$('#auth-root [data-screen]').forEach(s => s.hidden = true);
   const target = document.getElementById(`screen-${name}`);
@@ -54,13 +55,26 @@ document.addEventListener('click', (e)=>{
   setPasswordToggleState(btn, isPass);
 });
 
+function populateRegisterFacultySelect(){
+  const select = $('#reg-faculty');
+  if(!select) return;
+  select.innerHTML = '<option value="">Selecciona tu carrera</option>' +
+    (DB.faculties || []).filter(f=>f.active !== false).map(f=>`<option value="${f.id}">${f.acronym} - ${f.name}</option>`).join('');
+}
+
 function populateRegisterGroupSelect(){
   const select = $('#reg-group');
   if(!select) return;
+  const facultyId = Number($('#reg-faculty')?.value || 0);
+  const groups = facultyId ? (DB.studentGroups || []).filter(g=>Number(g.facultyId) === facultyId) : [];
   select.innerHTML = '<option value="">Selecciona tu grupo</option>' +
-    academicGroupOptions().map(option=>`<option value="${option.value}">${option.label}</option>`).join('');
+    groups.map(g=>`<option value="${g.id}">Grupo ${g.group}</option>`).join('');
 }
+populateRegisterFacultySelect();
 populateRegisterGroupSelect();
+const registerLink = document.querySelector('[data-goto="register"]');
+if(registerLink) registerLink.hidden = DB.registrationEnabled === false;
+document.addEventListener('change', event=>{ if(event.target.id === 'reg-faculty') populateRegisterGroupSelect(); });
 
 /* ---- Simulated boot / loading screen ---- */
 function bootAuthScreens(){
@@ -128,6 +142,7 @@ $('#form-register').addEventListener('submit', async (e)=>{
   e.preventDefault();
   const nameRaw = $('#reg-name').value;
   const email = $('#reg-email').value.trim();
+  const facultyId = Number($('#reg-faculty').value || 0);
   const groupId = Number($('#reg-group').value || 0);
   const pass = $('#reg-pass').value;
   const pass2 = $('#reg-pass2').value;
@@ -138,13 +153,19 @@ $('#form-register').addEventListener('submit', async (e)=>{
 
   const emailCheck = validateEmailUpsin(email);
   if(!emailCheck.valid){ setError('reg-email', emailCheck.message); ok=false; } else setError('reg-email','');
+  if(emailCheck.valid && !/^\d+@upsin\.edu\.mx$/i.test(email)){
+    setError('reg-email','Usa tu matrícula numérica antes de @upsin.edu.mx.'); ok=false;
+  }
   if(emailCheck.valid && DB.users.some(u=>u.email.toLowerCase()===email.toLowerCase())){
     setError('reg-email','Ya existe una cuenta con ese correo.');
     ok=false;
   }
 
-  const selectedGroup = DB.groups.find(g=>g.id===groupId);
-  if(!selectedGroup){ setError('reg-group','Selecciona un grupo válido.'); ok=false; } else setError('reg-group','');
+  if(!facultyId){ setError('reg-faculty','Selecciona tu carrera.'); ok=false; } else setError('reg-faculty','');
+  const selectedGroup = studentGroupById(groupId);
+  if(!selectedGroup){ setError('reg-group','Selecciona un grupo válido.'); ok=false; }
+  else if(Number(selectedGroup.facultyId) !== facultyId){ setError('reg-group','El grupo no pertenece a la carrera seleccionada.'); ok=false; }
+  else setError('reg-group','');
 
   const strongPass = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/.test(pass);
   if(!pass){ setError('reg-pass','Crea una contraseña.'); ok=false; }
@@ -166,6 +187,7 @@ $('#form-register').addEventListener('submit', async (e)=>{
         email,
         password: pass,
         confirmPassword: pass2,
+        facultyId,
         groupId,
       });
       pendingEmail = email;
@@ -180,7 +202,8 @@ $('#form-register').addEventListener('submit', async (e)=>{
     return;
   }
 
-  const selectedSubject = DB.subjects.find(m=>m.id===selectedGroup.subjectId);
+  const selectedCourseGroup = DB.groups.find(g=>sameGroupLabel(g.group, selectedGroup.group));
+  const selectedSubject = DB.subjects.find(m=>m.id===selectedCourseGroup?.subjectId);
   pendingEmail = email;
   pendingRegistration = {
     id: nextId(DB.users),

@@ -7,6 +7,7 @@ function renderNotifications(){
   return `
     <div class="view-header">
       <div><h1>Notificaciones</h1><p>Consulta los avisos, recordatorios y novedades de la plataforma.</p></div>
+      ${SESSION.role==='admin' ? '<button class="btn btn-primary" data-action="create-notification">Crear aviso</button>' : ''}
     </div>
 
     <div class="mail-layout">
@@ -30,6 +31,35 @@ function renderNotifications(){
       </div>
     </div>
   `;
+}
+
+function notificationTargetOptions(type){
+  if(type==='role') return [{value:'student',label:'Alumnos'},{value:'teacher',label:'Profesores'},{value:'admin',label:'Administradores'}];
+  if(type==='faculty') return (DB.faculties||[]).map(f=>({value:f.id,label:`${f.acronym} - ${f.name}`}));
+  if(type==='group') return (DB.studentGroups||[]).map(g=>({value:g.id,label:`${DB.faculties.find(f=>Number(f.id)===Number(g.facultyId))?.acronym || ''} Grupo ${g.group}`}));
+  if(type==='user') return (DB.users||[]).map(u=>({value:u.id,label:`${u.name} (${u.email})`}));
+  return [];
+}
+
+function createNotificationModal(){
+  openModal(`<div class="modal-header"><h3>Nuevo aviso</h3><button class="modal-close" data-close>✕</button></div><div class="modal-body"><form class="compact-form">
+    <div class="field"><label for="notice-title">Título</label><input id="notice-title"><span class="field-error" data-error-for="notice-title"></span></div>
+    <div class="field"><label for="notice-message">Mensaje</label><textarea id="notice-message" rows="4"></textarea><span class="field-error" data-error-for="notice-message"></span></div>
+    <div class="field"><label>Tipo</label>${dselHTML('notice-type',[{value:'system',label:'Sistema'},{value:'academic',label:'Académico'}],'system','Tipo')}</div>
+    <div class="field"><label>Destinatarios</label>${dselHTML('notice-target-type',[{value:'all',label:'Toda la comunidad'},{value:'role',label:'Por rol'},{value:'faculty',label:'Por carrera'},{value:'group',label:'Por grupo'},{value:'user',label:'Usuario específico'}],'all','Destinatarios')}</div>
+    <div class="field" id="notice-target-value" hidden></div>
+  </form></div><div class="modal-footer"><button class="btn btn-ghost" data-close>Cancelar</button><button class="btn btn-primary" data-action="save-notification">Enviar aviso</button></div>`);
+  registerDsel('notice-target-type',type=>{const options=notificationTargetOptions(type);const field=$('#notice-target-value');field.hidden=type==='all';field.innerHTML=`<label>Selecciona</label>${dselHTML('notice-target',options,options[0]?.value,'Selecciona')}`;});
+}
+
+async function saveNotification(){
+  const title=$('#notice-title').value.trim(); const message=$('#notice-message').value.trim(); let ok=true;
+  if(!title){setError('notice-title','Escribe un título.');ok=false;}else setError('notice-title','');
+  if(!message){setError('notice-message','Escribe un mensaje.');ok=false;}else setError('notice-message','');
+  if(!ok)return;
+  const targetType=$('#notice-target-type').dataset.value;
+  const targetValue=targetType==='all'?null:$('#notice-target')?.dataset.value;
+  try{await DainoApi.createNotification({title,message,type:$('#notice-type').dataset.value,targets:[{type:targetType,value:targetValue}]});closeModal();toast('success','Aviso enviado','Los destinatarios seleccionados ya lo pueden consultar.');render();}catch(error){toast('error','No se pudo enviar',apiErrorMessage(error));}
 }
 
 async function openNotification(id){
@@ -69,6 +99,7 @@ async function markAllNotificationsRead(){
 function updateMailBadge(){
   const n = DB.notifications.filter(c=>!c.read).length;
   const badge = $('#mail-badge');
-  if(!badge) return;
-  if(n>0){ badge.style.display='inline-block'; badge.textContent = n; } else { badge.style.display='none'; }
+  if(badge){ badge.hidden=n===0; badge.style.display=n>0?'inline-block':'none'; badge.textContent=n; }
+  const dot=$('#btn-bell .dot');
+  if(dot){ dot.hidden=n===0; dot.style.display=n>0?'block':'none'; }
 }

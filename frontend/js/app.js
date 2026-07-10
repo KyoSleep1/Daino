@@ -5,3 +5,4 @@
 
 applyTheme(getStoredTheme());
 updateMailBadge();
+refreshIcons(document);

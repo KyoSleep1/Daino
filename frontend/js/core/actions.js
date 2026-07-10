@@ -25,6 +25,10 @@ document.addEventListener('click', (e)=>{
     case 'create-subject': showCreateSubjectForm(); break;
     case 'save-new-subject': saveNewSubject(); break;
     case 'delete-subject': deleteSubject(id); break;
+    case 'manage-offerings': manageOfferings(); break;
+    case 'create-offering': createOfferingModal(); break;
+    case 'save-offering': saveOffering(); break;
+    case 'delete-offering': deleteOffering(id); break;
     case 'toggle-my-subjects': subjectFilters.mine = !subjectFilters.mine; render(); break;
     case 'toggle-my-teachers': teacherFilters.mine = !teacherFilters.mine; render(); break;
 
@@ -37,19 +41,25 @@ document.addEventListener('click', (e)=>{
     case 'delete-note': deleteNote(id); break;
     case 'open-group-calendar-upload': groupCalendarUploadModal(); break;
     case 'save-group-calendar-upload': saveGroupCalendarUpload(); break;
+    case 'review-schedule': reviewSchedule(id); break;
+    case 'publish-schedule': publishSchedule(id); break;
+    case 'resolve-schedule-slot': resolveScheduleSlot(Number(actionEl.dataset.scheduleId), Number(actionEl.dataset.slotId)); break;
+    case 'resolve-schedule-warning': resolveScheduleWarning(Number(actionEl.dataset.scheduleId), Number(actionEl.dataset.warningId)); break;
     case 'view-day': viewDay(actionEl.dataset.date); break;
     case 'go-to-notice': goToCalendarDate(actionEl.dataset.date, true); break;
 
     case 'mail-folder': mailFolder = actionEl.dataset.folder; render(); break;
     case 'open-notification': openNotification(id); break;
     case 'mark-all-read': markAllNotificationsRead(); break;
+    case 'create-notification': createNotificationModal(); break;
+    case 'save-notification': saveNotification(); break;
 
     case 'create-user': createUserModal(); break;
     case 'save-user': saveUser(); break;
     case 'delete-user': deleteUser(id); break;
     case 'edit-user': editUserModal(id); break;
     case 'save-user-edit': saveUserEdit(id); break;
-    case 'save-settings': toast('success','Configuración guardada','Los cambios se aplicaron correctamente.'); break;
+    case 'save-settings': saveSettings(); break;
     case 'create-faculty': createFacultyModal(); break;
     case 'save-new-faculty': saveNewFaculty(); break;
     case 'edit-faculty': editFacultyModal(id); break;

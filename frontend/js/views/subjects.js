@@ -3,7 +3,7 @@ let subjectFilters = { career:'', mine:false };
 function renderSubjects(){
   const mySubjectIds = SESSION.role === 'student' ? enrolledSubjectIds(SESSION.user.id) : new Set();
   const filtered = DB.subjects.filter(m=>{
-    const matchCareer = !subjectFilters.career || m.career === subjectFilters.career;
+    const matchCareer = !subjectFilters.career || DB.groups.some(g=>g.subjectId===m.id && (DB.faculties.find(f=>f.acronym===g.faculty)?.name === subjectFilters.career));
     const matchMine = SESSION.role !== 'student' || !subjectFilters.mine || mySubjectIds.has(m.id);
     return matchCareer && matchMine;
   });
@@ -11,7 +11,7 @@ function renderSubjects(){
   return `
     <div class="view-header">
       <div><h1>Materias</h1><p>Explora el plan de estudios, créditos y grupos activos.</p></div>
-      ${SESSION.role==='admin' ? `<button class="btn btn-primary" data-action="manage-subjects">🛠 Gestionar materias</button>` : ''}
+      ${SESSION.role==='admin' ? `<div class="button-row"><button class="btn btn-outline" data-action="manage-offerings">Ofertas académicas</button><button class="btn btn-primary" data-action="manage-subjects">Gestionar materias</button></div>` : ''}
     </div>
 
     <div class="filter-bar centered">
@@ -28,9 +28,9 @@ function renderSubjects(){
         <div class="entity-card">
           <div class="entity-top">
             <div class="avatar-lg" style="background:var(--azul-principal);">${m.code.slice(0,2)}</div>
-            <div><strong>${m.name}</strong><span>${m.code} · Cuat. ${m.term}</span></div>
+            <div><strong>${m.name}</strong><span>${m.code || 'Sin clave'} · ${subjectGroups.length} oferta(s)</span></div>
           </div>
-          <div class="entity-tags"><span class="badge badge-blue">${m.career}</span><span class="badge badge-green">${m.credits} cr?ditos</span>${enrollment ? '<span class="badge badge-amber">Inscrito</span>' : ''}</div>
+          <div class="entity-tags"><span class="badge badge-green">${m.credits} créditos</span>${enrollment ? '<span class="badge badge-amber">Inscrito</span>' : ''}</div>
           <span style="font-size:12px;color:var(--gris-texto);">👤 ${teacherNames.length ? teacherNames.join(', ') : 'Sin asignar'}</span>
           <div class="entity-actions">
             <button class="btn btn-outline btn-sm" data-action="view-subject" data-id="${m.id}">Ver detalle</button>
@@ -44,7 +44,6 @@ function renderSubjects(){
 function viewSubject(id){
   const m = DB.subjects.find(x=>x.id===id);
   const subjectGroups = DB.groups.filter(g=>g.subjectId===id);
-  const isInternshipTerm = m.term === 6;
   const canEdit = SESSION.role==='admin' || (SESSION.role==='teacher' && subjectGroups.some(g=>g.teacherId===SESSION.user.id));
   openModal(`
     <div class="modal-header"><h3>${m.name}</h3><button class="modal-close" data-close>✕</button></div>
@@ -52,19 +51,15 @@ function viewSubject(id){
       <div class="entity-tags" style="margin-bottom:14px;">
         <span class="badge badge-blue">${m.code}</span>
         <span class="badge badge-green">${m.credits} créditos</span>
-        <span class="badge badge-amber">${m.term}° cuatrimestre</span>
       </div>
-      <div class="field"><label>Carrera</label><input value="${m.career}" disabled></div>
       <div class="field"><label>Descripción</label><textarea rows="3" disabled>${m.description}</textarea></div>
-      <label style="display:block;font-size:12.5px;font-weight:600;color:var(--text-heading);margin:14px 0 8px;">Grupos</label>
-      ${isInternshipTerm
-        ? `<p class="field-hint">Los alumnos de 6° cuatrimestre están en estadías, por lo que esta materia no tiene grupos activos este periodo.</p>`
-        : subjectGroups.length
+      <label style="display:block;font-size:12.5px;font-weight:600;color:var(--text-heading);margin:14px 0 8px;">Ofertas activas</label>
+      ${subjectGroups.length
           ? subjectGroups.map(g=>{
               const teacher = DB.teachers.find(p=>p.id===g.teacherId);
-              return `<div class="grupo-row"><strong>Grupo ${g.group}</strong><span>${teacher?teacher.name:'Sin asignar'} · ${g.students} alumnos</span></div>`;
+              return `<div class="grupo-row"><strong>${g.faculty || ''} Grupo ${g.group}</strong><span>${teacher?.name || g.teacher || 'Sin asignar'} · ${g.period || 'Periodo vigente'}</span></div>`;
             }).join('')
-          : `<p class="field-hint">No hay grupos activos para esta materia en el periodo actual.</p>`}
+          : `<p class="field-hint">No hay ofertas activas para esta materia en el periodo actual.</p>`}
     </div>
     <div class="modal-footer">
       ${canEdit ? `<button class="btn btn-outline" data-action="edit-subject" data-id="${m.id}">Editar</button>` : ''}
@@ -105,8 +100,6 @@ async function saveSubject(id){
     await DainoApi.updateSubject(id, {
       name,
       code,
-      career: m.career,
-      term: m.term,
       credits: Number($('#em-creditos').value)||m.credits,
       description: $('#em-desc').value.trim(),
     });
@@ -152,11 +145,7 @@ function showCreateSubjectForm(){
       <form id="form-nueva-materia" novalidate>
         <div class="field"><label for="nm-nombre">Nombre de la materia</label><input id="nm-nombre" placeholder="Algoritmos Avanzados"><span class="field-error" data-error-for="nm-nombre"></span></div>
         <div class="field"><label for="nm-clave">Clave general</label><input id="nm-clave" placeholder="Ej. ALG-AVZ"><span class="field-hint">Un código para la materia en general — no de un grupo en particular.</span><span class="field-error" data-error-for="nm-clave"></span></div>
-        <div class="field"><label for="nm-carrera">Carrera</label>
-          <select id="nm-carrera"><option value="">Selecciona una carrera</option>${CAREERS.map(c=>`<option>${c}</option>`).join('')}</select>
-          <span class="field-error" data-error-for="nm-carrera"></span>
-        </div>
-        <div class="field"><label for="nm-cuatrimestre">Cuatrimestre</label><input id="nm-cuatrimestre" type="number" min="1" max="9" placeholder="5"></div>
+        <div class="field"><label for="nm-creditos">Créditos</label><input id="nm-creditos" type="number" min="0" value="6"></div>
       </form>
     </div>
     <div class="modal-footer">
@@ -169,21 +158,55 @@ function showCreateSubjectForm(){
 async function saveNewSubject(){
   const name = $('#nm-nombre').value.trim();
   const code = $('#nm-clave').value.trim();
-  const career = $('#nm-carrera').value.trim();
   let ok = true;
   if(!name){ setError('nm-nombre','Escribe el nombre.'); ok=false; } else setError('nm-nombre','');
   if(!code){ setError('nm-clave','La clave es obligatoria.'); ok=false; } else setError('nm-clave','');
-  if(!career){ setError('nm-carrera','Indica la carrera.'); ok=false; } else setError('nm-carrera','');
   if(!ok){ toast('error','Faltan datos','Completa el formulario correctamente.'); return; }
 
   try{
-    await DainoApi.createSubject({ name, code, career, term:Number($('#nm-cuatrimestre').value)||1, credits:6, description:'' });
+    await DainoApi.createSubject({ name, code, credits:Number($('#nm-creditos').value)||0, description:'' });
     closeModal();
     toast('success','Materia creada', `${name} fue agregada al plan de estudios.`);
     render();
   }catch(error){
     toast('error','No se pudo guardar', apiErrorMessage(error));
   }
+}
+
+function manageOfferings(){
+  openModal(`
+    <div class="modal-header"><h3>Ofertas académicas</h3><button class="modal-close" data-close>✕</button></div>
+    <div class="modal-body"><div class="table-wrap"><table><thead><tr><th>Materia</th><th>Grupo</th><th>Periodo</th><th>Profesor</th><th></th></tr></thead><tbody>
+      ${DB.groups.map(g=>`<tr><td>${g.subject || DB.subjects.find(s=>s.id===g.subjectId)?.name || ''}</td><td>${g.faculty || ''} ${g.group}</td><td>${g.period || ''}</td><td>${g.teacher || DB.teachers.find(t=>t.id===g.teacherId)?.name || ''}</td><td><button class="icon-action danger" data-action="delete-offering" data-id="${g.id}" title="Eliminar">🗑️</button></td></tr>`).join('')}
+    </tbody></table></div></div>
+    <div class="modal-footer"><button class="btn btn-primary" data-action="create-offering">Agregar oferta</button></div>`);
+}
+
+function createOfferingModal(){
+  const faculties=(DB.faculties||[]).filter(f=>f.active!==false);
+  const facultyId=faculties[0]?.id;
+  const groups=(DB.studentGroups||[]).filter(g=>g.facultyId===facultyId);
+  openModal(`
+    <div class="modal-header"><h3>Nueva oferta académica</h3><button class="modal-close" data-close>✕</button></div>
+    <div class="modal-body"><form class="compact-form">
+      <div class="field"><label>Facultad</label>${dselHTML('offer-faculty',faculties.map(f=>({value:f.id,label:`${f.acronym} - ${f.name}`})),facultyId,'Facultad')}</div>
+      <div class="field" id="offer-group-field"><label>Grupo</label>${dselHTML('offer-group',groups.map(g=>({value:g.id,label:g.group})),groups[0]?.id,'Grupo')}</div>
+      <div class="field"><label>Periodo</label>${dselHTML('offer-period',(DB.academicPeriods||[]).map(p=>({value:p.id,label:p.name})),DB.activeAcademicPeriod?.id,'Periodo')}</div>
+      <div class="field"><label>Materia</label>${dselHTML('offer-subject',DB.subjects.map(s=>({value:s.id,label:s.name})),DB.subjects[0]?.id,'Materia')}</div>
+      <div class="field"><label>Profesor</label>${dselHTML('offer-teacher',DB.teachers.filter(t=>t.active!==false).map(t=>({value:t.id,label:t.name})),DB.teachers[0]?.id,'Profesor')}</div>
+    </form></div><div class="modal-footer"><button class="btn btn-ghost" data-close>Cancelar</button><button class="btn btn-primary" data-action="save-offering">Guardar</button></div>`);
+  registerDsel('offer-faculty',id=>{const list=(DB.studentGroups||[]).filter(g=>Number(g.facultyId)===Number(id));$('#offer-group-field').innerHTML=`<label>Grupo</label>${dselHTML('offer-group',list.map(g=>({value:g.id,label:g.group})),list[0]?.id,'Grupo')}`;});
+}
+
+async function saveOffering(){
+  try{
+    await DainoApi.createCourseOffering({facultyId:Number($('#offer-faculty').dataset.value),groupId:Number($('#offer-group').dataset.value),periodId:Number($('#offer-period').dataset.value),subjectId:Number($('#offer-subject').dataset.value),teacherId:Number($('#offer-teacher').dataset.value)});
+    closeModal(); toast('success','Oferta creada','La materia quedó asignada al grupo y periodo.'); render();
+  }catch(error){ toast('error','No se pudo crear la oferta',apiErrorMessage(error)); }
+}
+
+async function deleteOffering(id){
+  try{ await DainoApi.deleteCourseOffering(id); toast('success','Oferta eliminada','La oferta académica fue eliminada.'); manageOfferings(); }catch(error){ toast('error','No se pudo eliminar',apiErrorMessage(error)); }
 }
 
 function deleteSubject(id){

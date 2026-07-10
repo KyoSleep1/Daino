@@ -55,6 +55,8 @@
   position:absolute;right:6px;top:50%;transform:translateY(-50%);
   background:transparent;border:none;font-size:16px;padding:6px;border-radius:6px;
 }
+.pass-toggle svg{width:19px;height:19px;display:block;}
+.pass-toggle .password-monkey{font-size:18px;line-height:1;}
 .pass-toggle:hover{background:var(--gris-claro);}
 
 .role-select .role-pills{display:flex;gap:8px;flex-wrap:wrap;}

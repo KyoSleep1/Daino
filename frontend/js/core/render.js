@@ -14,11 +14,13 @@ function render(){
     case 'calendar': wrap.innerHTML = renderCalendar(); break;
     case 'notifications': wrap.innerHTML = renderNotifications(); break;
     case 'users': wrap.innerHTML = renderUsers(); break;
+    case 'faculties': wrap.innerHTML = renderFaculties(); break;
     case 'settings': wrap.innerHTML = renderSettings(); break;
     case 'profile': wrap.innerHTML = renderProfile(); break;
     default: wrap.innerHTML = renderHome();
   }
   viewArea.appendChild(wrap);
+  refreshIcons(wrap);
   wireViewEvents();
 
   if(currentView === 'calendar' && highlightDay){
