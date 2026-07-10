@@ -7,6 +7,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -14,6 +15,8 @@ import org.springframework.web.bind.annotation.RestController;
 import com.daino.app.api.dto.AuthResponse;
 import com.daino.app.api.dto.UserDto;
 import com.daino.app.domain.User;
+import com.daino.app.security.CurrentUser;
+import com.daino.app.security.JwtService;
 import com.daino.app.service.DainoDatabaseService;
 
 @RestController
@@ -21,14 +24,19 @@ import com.daino.app.service.DainoDatabaseService;
 public class AuthController {
 
     private final DainoDatabaseService store;
+    private final JwtService jwt;
+    private final CurrentUser currentUser;
 
-    public AuthController(DainoDatabaseService store) {
+    public AuthController(DainoDatabaseService store, JwtService jwt, CurrentUser currentUser) {
         this.store = store;
+        this.jwt = jwt;
+        this.currentUser = currentUser;
     }
 
     @PostMapping("/login")
     public AuthResponse login(@Valid @RequestBody LoginRequest request) {
-        return AuthResponse.from(store.login(request.email(), request.password()));
+        User user = store.login(request.email(), request.password());
+        return AuthResponse.from(user, jwt.issue(user));
     }
 
     @PostMapping("/register")
@@ -39,11 +47,22 @@ public class AuthController {
 
     @PostMapping("/verify")
     public AuthResponse verify(@Valid @RequestBody VerifyRequest request) {
-        return AuthResponse.from(store.verifyRegistration(request.email(), request.code()));
+        User user = store.verifyRegistration(request.email(), request.code());
+        return AuthResponse.from(user, jwt.issue(user));
+    }
+
+    @GetMapping("/me")
+    public AuthResponse me() {
+        User user = store.authenticatedUser(currentUser.get().id());
+        return AuthResponse.from(user, null);
     }
 
     @PostMapping("/recover-password")
     public UserDto recoverPassword(@Valid @RequestBody RecoverPasswordRequest request) {
+        User current = store.authenticatedUser(currentUser.get().id());
+        if (!current.email().equalsIgnoreCase(request.email())) {
+            throw com.daino.app.common.ApiException.forbidden("Solo puedes recuperar la contraseña de tu propia cuenta.");
+        }
         return UserDto.from(store.resetPassword(request.email(), request.code(), request.password(), request.confirmPassword()));
     }
 

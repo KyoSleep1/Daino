@@ -91,9 +91,11 @@ $('#form-login').addEventListener('submit', async (e)=>{
     btn.disabled = true; btn.textContent = 'Ingresando...';
     try{
       const auth = await DainoApi.login(email, pass);
+      SESSION.accessToken = auth.accessToken;
+      await DainoApi.bootstrap();
       btn.disabled = false; btn.textContent = 'Iniciar sesion';
       resetPasswordToggles($('#auth-root'));
-      login(auth.user, auth.role);
+      login(auth.user, auth.role, auth.accessToken);
     }catch(error){
       btn.disabled = false; btn.textContent = 'Iniciar sesion';
       setError('login-pass','Correo o contrasena incorrectos.');

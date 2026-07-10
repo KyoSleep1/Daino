@@ -173,9 +173,10 @@ DB.teachers = DB.users.filter(u => u.role === 'teacher').map(u => {
   };
 });
 
-// Session (mutable, in-memory only)
+// Session is restored from a validated API token when the app reloads.
 let SESSION = {
   loggedIn:false,
   role:null,       // 'student' | 'teacher' | 'admin'
   user:null,
+  accessToken:null,
 };

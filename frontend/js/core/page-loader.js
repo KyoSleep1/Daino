@@ -96,6 +96,7 @@ function renderBootError(error){
       await loadScript(src);
       if(src === 'js/data/api-client.js') await initializeDainoData();
     }
+    await restorePersistedSession();
   }catch(error){
     renderBootError(error);
   }

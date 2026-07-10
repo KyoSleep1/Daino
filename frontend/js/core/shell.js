@@ -1,8 +1,9 @@
 /* ============================================================
    LOGIN / LOGOUT — app shell
    ============================================================ */
-function login(user, role){
-  SESSION = { loggedIn:true, role, user };
+function login(user, role, accessToken=null, options={}){
+  SESSION = { loggedIn:true, role, user, accessToken };
+  if(accessToken) persistDainoSession(accessToken);
   $('#auth-root').style.display = 'none';
   $('#app-root').hidden = false;
 
@@ -15,19 +16,38 @@ function login(user, role){
   $('#topbar-avatar').textContent = initials(user.name);
 
   updateMailBadge();
-  toast('success', `¡Hola, ${user.name}!`, `Iniciaste sesión como ${roleLabel.toLowerCase()}.`);
+  if(!options.silent) toast('success', `¡Hola, ${user.name}!`, `Iniciaste sesión como ${roleLabel.toLowerCase()}.`);
   navigate('home');
 }
 
 function logout(){
   closeModal();
-  SESSION = { loggedIn:false, role:null, user:null };
+  clearDainoSession();
+  SESSION = { loggedIn:false, role:null, user:null, accessToken:null };
   $('#app-root').hidden = true;
   $('#auth-root').style.display = 'flex';
   $('#form-login').reset();
   setError('login-email',''); setError('login-pass','');
   showAuthScreen('login');
   toast('info','Sesión cerrada','Vuelve pronto a DAINO.');
+}
+
+async function restorePersistedSession(){
+  if(DAINO_CONFIG.useMockData) return false;
+  const saved = storedDainoSession();
+  if(!saved?.accessToken) return false;
+  SESSION.accessToken = saved.accessToken;
+  try{
+    const auth = await DainoApi.me();
+    await DainoApi.bootstrap();
+    const freshUser = DB.users.find(user=>Number(user.id) === Number(auth.user.id)) || auth.user;
+    login(freshUser, auth.role, saved.accessToken, { silent:true });
+    return true;
+  }catch(_error){
+    clearDainoSession();
+    SESSION = { loggedIn:false, role:null, user:null, accessToken:null };
+    return false;
+  }
 }
 $('#btn-logout').addEventListener('click', ()=> confirmModal({
   title:'¿Cerrar sesión?',

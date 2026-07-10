@@ -22,6 +22,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.daino.app.api.dto.UserDto;
 import com.daino.app.domain.Enrollment;
 import com.daino.app.domain.Role;
+import com.daino.app.security.CurrentUser;
 import com.daino.app.service.DainoDatabaseService;
 
 @RestController
@@ -29,46 +30,55 @@ import com.daino.app.service.DainoDatabaseService;
 public class UserController {
 
     private final DainoDatabaseService store;
+    private final CurrentUser currentUser;
 
-    public UserController(DainoDatabaseService store) {
+    public UserController(DainoDatabaseService store, CurrentUser currentUser) {
         this.store = store;
+        this.currentUser = currentUser;
     }
 
     @GetMapping
     public List<UserDto> users() {
+        currentUser.requireAdmin();
         return store.users().stream().map(UserDto::from).toList();
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public UserDto createUser(@Valid @RequestBody CreateUserRequest request) {
+        currentUser.requireAdmin();
         return UserDto.from(store.createUser(request.name(), request.email(), request.role()));
     }
 
     @PutMapping("/{id}")
     public UserDto updateUser(@PathVariable long id, @Valid @RequestBody UpdateUserRequest request) {
+        currentUser.requireAdmin();
         return UserDto.from(store.updateUser(id, request.name(), request.email(), request.active()));
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteUser(@PathVariable long id) {
+        currentUser.requireAdmin();
         store.deleteUser(id);
     }
 
     @PatchMapping("/{id}/profile")
     public UserDto updateProfile(@PathVariable long id, @Valid @RequestBody ProfileRequest request) {
+        currentUser.requireSelfOrAdmin(id);
         return UserDto.from(store.updateProfile(id, request.name(), request.email()));
     }
 
     @PatchMapping("/{id}/password")
     public UserDto changePassword(@PathVariable long id, @Valid @RequestBody PasswordRequest request) {
+        currentUser.requireSelfOrAdmin(id);
         return UserDto.from(store.changePassword(id, request.currentPassword(), request.password(), request.confirmPassword()));
     }
 
     @PatchMapping("/{id}/group")
     public Enrollment updateStudentGroup(@PathVariable long id, @Valid @RequestBody StudentGroupRequest request) {
-        return store.updateStudentGroup(id, request.groupId(), request.actorId(), request.actorRole());
+        currentUser.requireAdmin();
+        return store.updateStudentGroup(id, request.groupId(), currentUser.get().id(), currentUser.get().role());
     }
 
     public record CreateUserRequest(
@@ -96,8 +106,6 @@ public class UserController {
     }
 
     public record StudentGroupRequest(
-            @NotNull Long groupId,
-            @NotNull Long actorId,
-            @NotNull Role actorRole) {
+            @NotNull Long groupId) {
     }
 }

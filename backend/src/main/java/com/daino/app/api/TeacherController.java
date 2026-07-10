@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.daino.app.domain.TeacherProfile;
+import com.daino.app.security.CurrentUser;
 import com.daino.app.service.DainoDatabaseService;
 
 @RestController
@@ -26,9 +27,11 @@ import com.daino.app.service.DainoDatabaseService;
 public class TeacherController {
 
     private final DainoDatabaseService store;
+    private final CurrentUser currentUser;
 
-    public TeacherController(DainoDatabaseService store) {
+    public TeacherController(DainoDatabaseService store, CurrentUser currentUser) {
         this.store = store;
+        this.currentUser = currentUser;
     }
 
     @GetMapping
@@ -43,17 +46,20 @@ public class TeacherController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public TeacherProfile createTeacher(@Valid @RequestBody TeacherRequest request) {
+        currentUser.requireAdmin();
         return store.createTeacher(request.name(), request.email(), request.academy());
     }
 
     @PutMapping("/{id}")
     public TeacherProfile updateTeacher(@PathVariable long id, @Valid @RequestBody TeacherUpdateRequest request) {
+        currentUser.requireSelfOrAdmin(id);
         return store.updateTeacher(id, request.name(), request.email(), request.academy(), request.bio(), request.phone());
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteTeacher(@PathVariable long id) {
+        currentUser.requireAdmin();
         store.deleteUser(id);
     }
 

@@ -20,14 +20,17 @@ import org.springframework.web.bind.annotation.RestController;
 import com.daino.app.domain.CourseGroup;
 import com.daino.app.domain.Subject;
 import com.daino.app.service.DainoDatabaseService;
+import com.daino.app.security.CurrentUser;
 
 @RestController
 public class SubjectController {
 
     private final DainoDatabaseService store;
+    private final CurrentUser currentUser;
 
-    public SubjectController(DainoDatabaseService store) {
+    public SubjectController(DainoDatabaseService store, CurrentUser currentUser) {
         this.store = store;
+        this.currentUser = currentUser;
     }
 
     @GetMapping("/subjects")
@@ -41,12 +44,14 @@ public class SubjectController {
     @PostMapping("/subjects")
     @ResponseStatus(HttpStatus.CREATED)
     public Subject createSubject(@Valid @RequestBody SubjectRequest request) {
+        currentUser.requireAdmin();
         return store.createSubject(request.name(), request.code(), request.career(), request.term(),
                 request.credits(), request.description());
     }
 
     @PutMapping("/subjects/{id}")
     public Subject updateSubject(@PathVariable long id, @Valid @RequestBody SubjectUpdateRequest request) {
+        currentUser.requireAdmin();
         return store.updateSubject(id, request.name(), request.code(), request.career(), request.term(),
                 request.credits(), request.description());
     }
@@ -54,6 +59,7 @@ public class SubjectController {
     @DeleteMapping("/subjects/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteSubject(@PathVariable long id) {
+        currentUser.requireAdmin();
         store.deleteSubject(id);
     }
 

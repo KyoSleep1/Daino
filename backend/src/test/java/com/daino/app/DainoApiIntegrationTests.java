@@ -20,9 +20,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
+import org.springframework.http.HttpHeaders;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
+
+import com.daino.app.domain.Role;
+import com.daino.app.domain.User;
+import com.daino.app.security.JwtService;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -31,6 +36,9 @@ class DainoApiIntegrationTests {
 
     @Autowired
     private MockMvc mockMvc;
+
+    @Autowired
+    private JwtService jwt;
 
     @Test
     void registerVerifyAndLoginPersistUserInDatabase() throws Exception {
@@ -91,6 +99,7 @@ class DainoApiIntegrationTests {
     @Test
     void subjectSelfEnrollmentRouteIsRemovedAndAdminCanChangeStudentGroup() throws Exception {
         mockMvc.perform(put("/students/1/subjects/9/enrollment")
+                .header(HttpHeaders.AUTHORIZATION, token(6, Role.admin))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                         {
@@ -101,12 +110,11 @@ class DainoApiIntegrationTests {
                 .andExpect(status().isNotFound());
 
         mockMvc.perform(patch("/users/1/group")
+                .header(HttpHeaders.AUTHORIZATION, token(6, Role.admin))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                         {
-                          "groupId":6,
-                          "actorId":6,
-                          "actorRole":"admin"
+                          "groupId":6
                         }
                         """))
                 .andExpect(status().isOk())
@@ -114,6 +122,7 @@ class DainoApiIntegrationTests {
                 .andExpect(jsonPath("$.groupId").value(6));
 
         mockMvc.perform(get("/subjects")
+                .header(HttpHeaders.AUTHORIZATION, token(1, Role.student))
                 .param("mineOnly", "true")
                 .param("studentId", "1"))
                 .andExpect(status().isOk())
@@ -130,8 +139,7 @@ class DainoApiIntegrationTests {
 
         mockMvc.perform(multipart("/groups/1/calendar")
                 .file(file)
-                .param("actorId", "6")
-                .param("actorRole", "admin"))
+                .header(HttpHeaders.AUTHORIZATION, token(6, Role.admin)))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.groupId").value(1))
                 .andExpect(jsonPath("$.officialGroup").value("TIID3-1"))
@@ -142,10 +150,10 @@ class DainoApiIntegrationTests {
     @Test
     void notesAllowAnyMinute() throws Exception {
         mockMvc.perform(post("/notes")
+                .header(HttpHeaders.AUTHORIZATION, token(1, Role.student))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                         {
-                          "userId":1,
                           "title":"Preparar exposición",
                           "date":"2026-07-12",
                           "time":"14:37",
@@ -154,5 +162,20 @@ class DainoApiIntegrationTests {
                         """))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.time").value("14:37"));
+    }
+
+    @Test
+    void anonymousCallerCannotManageSubjects() throws Exception {
+        mockMvc.perform(post("/subjects")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"name":"Materia privada","code":"PRI-1","career":"Administración","term":1,"credits":6}
+                        """))
+                .andExpect(status().isUnauthorized());
+    }
+
+    private String token(long id, Role role) {
+        return "Bearer " + jwt.issue(new User(id, "Usuario de Prueba Uno", "prueba@upsin.edu.mx", "", role,
+                null, null, null, null, true));
     }
 }

@@ -74,6 +74,10 @@ public class DainoDatabaseService {
         return jdbc.query(userSelect(""), (rs, rowNum) -> mapUser(rs));
     }
 
+    public User authenticatedUser(long id) {
+        return requireUser(id);
+    }
+
     public List<Subject> subjects() {
         return jdbc.query("SELECT id_subject, subject_name, COALESCE(subject_code, subject_name) subject_code, career, semester, credits, description FROM subject ORDER BY id_subject",
                 (rs, rowNum) -> mapSubject(rs));
@@ -116,15 +120,23 @@ public class DainoDatabaseService {
     }
 
     public List<NotificationItem> notifications() {
+        return notificationQuery("");
+    }
+
+    public List<NotificationItem> notificationsForUser(long userId) {
+        requireUser(userId);
+        return notificationQuery("WHERE n.id_user = ?", userId);
+    }
+
+    private List<NotificationItem> notificationQuery(String where, Object... values) {
         return jdbc.query("""
                 SELECT n.id_noti, n.noti_type, COALESCE(a.full_name, 'Sistema DAINO') sender,
                        n.title, n.message, n.is_read, n.sent_at
                 FROM notification n
                 LEFT JOIN administrator a ON a.id_admin = n.id_admin
-                ORDER BY n.id_noti DESC
-                """, (rs, rowNum) -> new NotificationItem(rs.getLong("id_noti"), rs.getString("noti_type"),
+                """ + where + " ORDER BY n.id_noti DESC", (rs, rowNum) -> new NotificationItem(rs.getLong("id_noti"), rs.getString("noti_type"),
                         rs.getString("sender"), rs.getString("title"), rs.getString("message"), "",
-                        isRead(rs.getString("is_read")), rs.getObject("sent_at", LocalDate.class)));
+                        isRead(rs.getString("is_read")), rs.getObject("sent_at", LocalDate.class)), values);
     }
 
     public List<TeacherProfile> teachers() {
@@ -436,15 +448,16 @@ public class DainoDatabaseService {
     }
 
     @Transactional
-    public NotificationItem openNotification(long id) {
-        requireNotification(id);
-        jdbc.update("UPDATE notification SET is_read = 'Si' WHERE id_noti = ?", id);
-        return requireNotification(id);
+    public NotificationItem openNotification(long id, long userId) {
+        NotificationItem notification = requireNotificationForUser(id, userId);
+        jdbc.update("UPDATE notification SET is_read = 'Si' WHERE id_noti = ? AND id_user = ?", id, userId);
+        return notification.withRead(true);
     }
 
     @Transactional
-    public void markAllNotificationsRead() {
-        jdbc.update("UPDATE notification SET is_read = 'Si'");
+    public void markAllNotificationsRead(long userId) {
+        requireUser(userId);
+        jdbc.update("UPDATE notification SET is_read = 'Si' WHERE id_user = ?", userId);
     }
 
     private String userSelect(String suffix) {
@@ -551,6 +564,11 @@ public class DainoDatabaseService {
 
     private NotificationItem requireNotification(long id) {
         return notifications().stream().filter(notification -> notification.id() == id).findFirst()
+                .orElseThrow(() -> ApiException.notFound("La notificación no existe."));
+    }
+
+    private NotificationItem requireNotificationForUser(long id, long userId) {
+        return notificationsForUser(userId).stream().filter(notification -> notification.id() == id).findFirst()
                 .orElseThrow(() -> ApiException.notFound("La notificación no existe."));
     }
 

@@ -80,6 +80,27 @@ function apiErrorMessage(error){
   return error?.message || 'No se pudo completar la solicitud.';
 }
 
+const DAINO_SESSION_STORAGE_KEY = 'daino.session';
+
+function storedDainoSession(){
+  try{
+    const value = window.localStorage.getItem(DAINO_SESSION_STORAGE_KEY);
+    return value ? JSON.parse(value) : null;
+  }catch(_error){
+    return null;
+  }
+}
+
+function persistDainoSession(accessToken){
+  try{ window.localStorage.setItem(DAINO_SESSION_STORAGE_KEY, JSON.stringify({ accessToken })); }
+  catch(_error){}
+}
+
+function clearDainoSession(){
+  try{ window.localStorage.removeItem(DAINO_SESSION_STORAGE_KEY); }
+  catch(_error){}
+}
+
 async function dainoRequest(path, options={}){
   const init = {
     method: options.method || 'GET',
@@ -91,6 +112,7 @@ async function dainoRequest(path, options={}){
     init.headers['Content-Type'] = 'application/json';
     init.body = JSON.stringify(options.json);
   }
+  if(SESSION?.accessToken) init.headers.Authorization = `Bearer ${SESSION.accessToken}`;
 
   const response = await dainoFetch(path, init);
   const text = await response.text();
@@ -101,6 +123,7 @@ async function dainoRequest(path, options={}){
   }
 
   if(!response.ok){
+    if(response.status === 401) clearDainoSession();
     const details = Array.isArray(payload?.details) && payload.details.length ? ` ${payload.details.join(' ')}` : '';
     throw new Error(`${payload?.message || payload || response.statusText}${details}`.trim());
   }
@@ -246,6 +269,12 @@ const DainoApi = {
     return refreshBootstrap();
   },
 
+  async me(){
+    if(this.useMockData) return null;
+    const response = await dainoRequest('/auth/me');
+    return { user:normalizeUser(response.user), role:String(response.role).toLowerCase() };
+  },
+
   async login(email, password){
     if(this.useMockData){
       const user = DB.users.find(item=>item.email.toLowerCase() === email.toLowerCase());
@@ -255,7 +284,7 @@ const DainoApi = {
     }
     const response = await dainoRequest('/auth/login', { method:'POST', json:{ email, password } });
     replaceById(DB.users, normalizeUser(response.user));
-    return { user:normalizeUser(response.user), role:String(response.role).toLowerCase() };
+    return { user:normalizeUser(response.user), role:String(response.role).toLowerCase(), accessToken:response.accessToken };
   },
 
   async register(payload){
@@ -291,8 +320,7 @@ const DainoApi = {
       return mockAuthResponse(user);
     }
     const response = await dainoRequest('/auth/verify', { method:'POST', json:{ email, code } });
-    await refreshBootstrap();
-    return { user:normalizeUser(response.user), role:String(response.role).toLowerCase() };
+    return { user:normalizeUser(response.user), role:String(response.role).toLowerCase(), accessToken:response.accessToken };
   },
 
   async recoverPassword(payload){
@@ -335,7 +363,7 @@ const DainoApi = {
     if(this.useMockData) return setStudentGroup(userId, groupId);
     const enrollment = await dainoRequest(`/users/${userId}/group`, {
       method:'PATCH',
-      json:{ groupId, actorId:SESSION.user.id, actorRole:SESSION.role },
+      json:{ groupId },
     });
     await refreshBootstrap();
     return enrollment;
@@ -459,7 +487,8 @@ const DainoApi = {
       DB.notes.push(note);
       return note;
     }
-    const note = normalizeNote(await dainoRequest('/notes', { method:'POST', json:payload }));
+    const { userId, ...request } = payload;
+    const note = normalizeNote(await dainoRequest('/notes', { method:'POST', json:request }));
     replaceById(DB.notes, note);
     return note;
   },
@@ -470,14 +499,15 @@ const DainoApi = {
       Object.assign(note, normalizeNote(payload));
       return note;
     }
-    const note = normalizeNote(await dainoRequest(`/notes/${id}`, { method:'PUT', json:payload }));
+    const { userId, ...request } = payload;
+    const note = normalizeNote(await dainoRequest(`/notes/${id}`, { method:'PUT', json:request }));
     replaceById(DB.notes, note);
     return note;
   },
 
-  async deleteNote(id, userId){
+  async deleteNote(id){
     if(this.useMockData){ DB.notes = removeById(DB.notes, id); return null; }
-    await dainoRequest(`/notes/${id}?userId=${encodeURIComponent(userId)}`, { method:'DELETE' });
+    await dainoRequest(`/notes/${id}`, { method:'DELETE' });
     DB.notes = removeById(DB.notes, id);
     return null;
   },
@@ -490,8 +520,7 @@ const DainoApi = {
     }
     const body = new FormData();
     body.append('file', file);
-    const query = `actorId=${encodeURIComponent(SESSION.user.id)}&actorRole=${encodeURIComponent(SESSION.role)}`;
-    const calendar = normalizeCalendar(await dainoRequest(`/groups/${groupId}/calendar?${query}`, { method:'POST', body }));
+    const calendar = normalizeCalendar(await dainoRequest(`/groups/${groupId}/calendar`, { method:'POST', body }));
     upsertGroupCalendar(calendar);
     return calendar;
   },
@@ -519,5 +548,7 @@ const DainoApi = {
 };
 
 async function initializeDainoData(){
-  await DainoApi.bootstrap();
+  if(DAINO_CONFIG.useMockData) return DB;
+  applyBootstrapData(await dainoRequest('/bootstrap/catalog'));
+  return DB;
 }

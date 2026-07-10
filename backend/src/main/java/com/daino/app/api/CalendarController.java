@@ -26,58 +26,63 @@ import com.daino.app.api.dto.CalendarResponse;
 import com.daino.app.domain.GroupCalendar;
 import com.daino.app.domain.Role;
 import com.daino.app.domain.UserNote;
+import com.daino.app.security.AuthenticatedUser;
+import com.daino.app.security.CurrentUser;
 import com.daino.app.service.DainoDatabaseService;
 
 @RestController
 public class CalendarController {
 
     private final DainoDatabaseService store;
+    private final CurrentUser currentUser;
 
-    public CalendarController(DainoDatabaseService store) {
+    public CalendarController(DainoDatabaseService store, CurrentUser currentUser) {
         this.store = store;
+        this.currentUser = currentUser;
     }
 
     @GetMapping("/calendar")
-    public CalendarResponse calendar(@RequestParam Role role, @RequestParam Long userId) {
-        return new CalendarResponse(store.notesForUser(userId), store.visibleGroupCalendars(role, userId));
+    public CalendarResponse calendar() {
+        AuthenticatedUser user = currentUser.get();
+        return new CalendarResponse(store.notesForUser(user.id()), store.visibleGroupCalendars(user.role(), user.id()));
     }
 
     @GetMapping("/groups/{groupId}/calendar")
-    public GroupCalendar groupCalendar(@PathVariable long groupId, @RequestParam long actorId, @RequestParam Role actorRole) {
-        return store.groupCalendar(groupId, actorId, actorRole);
+    public GroupCalendar groupCalendar(@PathVariable long groupId) {
+        AuthenticatedUser user = currentUser.get();
+        return store.groupCalendar(groupId, user.id(), user.role());
     }
 
     @PostMapping(value = "/groups/{groupId}/calendar", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
-    public GroupCalendar uploadGroupCalendar(@PathVariable long groupId, @RequestParam MultipartFile file,
-            @RequestParam long actorId, @RequestParam Role actorRole) throws java.io.IOException {
-        return store.uploadGroupCalendar(groupId, file.getBytes(), file.getOriginalFilename(), actorId, actorRole);
+    public GroupCalendar uploadGroupCalendar(@PathVariable long groupId, @RequestParam MultipartFile file) throws java.io.IOException {
+        AuthenticatedUser user = currentUser.requireAdmin();
+        return store.uploadGroupCalendar(groupId, file.getBytes(), file.getOriginalFilename(), user.id(), user.role());
     }
 
     @GetMapping("/notes")
-    public List<UserNote> notes(@RequestParam long userId) {
-        return store.notesForUser(userId);
+    public List<UserNote> notes() {
+        return store.notesForUser(currentUser.get().id());
     }
 
     @PostMapping("/notes")
     @ResponseStatus(HttpStatus.CREATED)
     public UserNote createNote(@Valid @RequestBody NoteRequest request) {
-        return store.createNote(request.userId(), request.title(), request.date(), request.time(), request.info());
+        return store.createNote(currentUser.get().id(), request.title(), request.date(), request.time(), request.info());
     }
 
     @PutMapping("/notes/{id}")
     public UserNote updateNote(@PathVariable long id, @Valid @RequestBody NoteRequest request) {
-        return store.updateNote(id, request.userId(), request.title(), request.date(), request.time(), request.info());
+        return store.updateNote(id, currentUser.get().id(), request.title(), request.date(), request.time(), request.info());
     }
 
     @DeleteMapping("/notes/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteNote(@PathVariable long id, @RequestParam long userId) {
-        store.deleteNote(id, userId);
+    public void deleteNote(@PathVariable long id) {
+        store.deleteNote(id, currentUser.get().id());
     }
 
     public record NoteRequest(
-            @NotNull Long userId,
             @NotBlank String title,
             @NotNull LocalDate date,
             @DateTimeFormat(pattern = "HH:mm") LocalTime time,

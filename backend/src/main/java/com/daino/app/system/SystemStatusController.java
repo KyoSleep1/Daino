@@ -10,14 +10,18 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.daino.app.security.CurrentUser;
+
 @RestController
 @RequestMapping("/system")
 public class SystemStatusController {
 
     private final JdbcTemplate jdbcTemplate;
+    private final CurrentUser currentUser;
 
-    public SystemStatusController(JdbcTemplate jdbcTemplate) {
+    public SystemStatusController(JdbcTemplate jdbcTemplate, CurrentUser currentUser) {
         this.jdbcTemplate = jdbcTemplate;
+        this.currentUser = currentUser;
     }
 
     @GetMapping("/health")
@@ -30,6 +34,7 @@ public class SystemStatusController {
 
     @GetMapping("/database")
     public ResponseEntity<Map<String, Object>> database() {
+        currentUser.requireAdmin();
         try {
             Integer result = jdbcTemplate.queryForObject("SELECT 1", Integer.class);
             return ResponseEntity.ok(Map.of(
