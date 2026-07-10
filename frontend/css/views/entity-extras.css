@@ -29,3 +29,10 @@
 .check-row small{color:var(--gris-texto);}
 .entity-muted-line{font-size:12px;color:var(--gris-texto);display:flex;align-items:center;gap:6px;min-width:0;}
 .entity-muted-line .app-icon{width:15px;height:15px;}
+.pagination-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;color:var(--gris-texto);font-size:12.5px;}
+.pagination-actions{display:flex;align-items:center;gap:8px;}
+.pagination-actions strong{color:var(--text-heading);font-size:12px;min-width:48px;text-align:center;}
+@media(max-width:560px){
+  .pagination-bar{align-items:stretch;flex-direction:column;}
+  .pagination-actions{justify-content:space-between;}
+}

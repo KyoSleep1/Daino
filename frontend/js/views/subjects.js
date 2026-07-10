@@ -19,6 +19,9 @@ function renderSubjects(){
     const matchMine = SESSION.role !== 'student' || !subjectFilters.mine || mySubjectIds.has(m.id);
     return matchCareer && matchMine;
   });
+  const page = clampPage(LIST_PAGE_STATE.subjects, filtered.length);
+  LIST_PAGE_STATE.subjects = page;
+  const visibleSubjects = pageSlice(filtered, page);
 
   return `
     <div class="view-header">
@@ -31,8 +34,9 @@ function renderSubjects(){
       ${SESSION.role==='student' ? `<button class="btn btn-outline btn-sm ${subjectFilters.mine?'active-filter':''}" data-action="toggle-my-subjects">Mis materias</button>` : ''}
     </div>
 
-    ${filtered.length ? `<div class="grid grid-3">
-      ${filtered.map(m=>{
+    ${filtered.length ? `
+    <div class="grid grid-3">
+      ${visibleSubjects.map(m=>{
         const code = subjectCodeOf(m);
         const subjectGroups = subjectOfferings(m.id);
         const teacherNames = [...new Set(subjectGroups.map(g=>(DB.teachers || []).find(p=>Number(p.id)===Number(g.teacherId))?.name || g.teacher).filter(Boolean))];
@@ -50,7 +54,9 @@ function renderSubjects(){
           </div>
         </div>`;
       }).join('')}
-    </div>` : emptyState('📚','Sin materias','No encontramos materias con esos filtros.')}
+    </div>
+    ${paginationHTML('subjects', page, filtered.length)}
+    ` : emptyState('📚','Sin materias','No encontramos materias con esos filtros.')}
   `;
 }
 

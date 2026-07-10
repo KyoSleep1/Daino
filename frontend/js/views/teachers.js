@@ -1,17 +1,20 @@
 /* ---------- PROFESORES ---------- */
 let teacherFilters = { subject:'', career:'', mine:false };
 function renderTeachers(){
-  const subjectNames = [...new Set(DB.groups.map(g=>DB.subjects.find(m=>m.id===g.subjectId)?.name).filter(Boolean))];
+  const subjectNames = [...new Set((DB.groups || []).map(g=>(DB.subjects || []).find(m=>Number(m.id)===Number(g.subjectId))?.name).filter(Boolean))];
   const myTeacherIds = SESSION.role === 'student' ? enrolledTeacherIds(SESSION.user.id) : new Set();
 
-  const filtered = DB.teachers.filter(p=>{
-    const myGroups = DB.groups.filter(g=>g.teacherId===p.id);
-    const mySubjects = myGroups.map(g=>DB.subjects.find(m=>m.id===g.subjectId)?.name).filter(Boolean);
+  const filtered = (DB.teachers || []).filter(p=>{
+    const myGroups = (DB.groups || []).filter(g=>Number(g.teacherId)===Number(p.id));
+    const mySubjects = myGroups.map(g=>(DB.subjects || []).find(m=>Number(m.id)===Number(g.subjectId))?.name).filter(Boolean);
     const matchM = !teacherFilters.subject || mySubjects.includes(teacherFilters.subject);
-    const matchC = !teacherFilters.career || p.careers.includes(teacherFilters.career);
+    const matchC = !teacherFilters.career || (p.careers || []).includes(teacherFilters.career);
     const matchMine = SESSION.role !== 'student' || !teacherFilters.mine || myTeacherIds.has(p.id);
     return matchM && matchC && matchMine;
   });
+  const page = clampPage(LIST_PAGE_STATE.teachers, filtered.length);
+  LIST_PAGE_STATE.teachers = page;
+  const visibleTeachers = pageSlice(filtered, page);
 
   return `
     <div class="view-header">
@@ -25,15 +28,16 @@ function renderTeachers(){
       ${SESSION.role==='student' ? `<button class="btn btn-outline btn-sm ${teacherFilters.mine?'active-filter':''}" data-action="toggle-my-teachers">Mis profesores</button>` : ''}
     </div>
 
-    ${filtered.length ? `<div class="grid grid-3">
-      ${filtered.map(p=>{
-        const myGroups = DB.groups.filter(g=>g.teacherId===p.id);
-        const mySubjects = [...new Set(myGroups.map(g=>DB.subjects.find(m=>m.id===g.subjectId)?.name).filter(Boolean))];
+    ${filtered.length ? `
+    <div class="grid grid-3">
+      ${visibleTeachers.map(p=>{
+        const myGroups = (DB.groups || []).filter(g=>Number(g.teacherId)===Number(p.id));
+        const mySubjects = [...new Set(myGroups.map(g=>(DB.subjects || []).find(m=>Number(m.id)===Number(g.subjectId))?.name).filter(Boolean))];
         return `
         <div class="entity-card">
           <div class="entity-top">
             <div class="avatar-lg">${initials(p.name)}</div>
-            <div><strong>${p.name}</strong><span>${p.academy}</span></div>
+            <div><strong>${p.name}</strong><span>${p.academy || 'Sin academia'}</span></div>
           </div>
           <div class="entity-tags">${mySubjects.length ? mySubjects.map(m=>`<span class="badge badge-blue">${m}</span>`).join('') : '<span class="badge badge-amber">Sin materias asignadas</span>'}</div>
           <div class="entity-actions">
@@ -41,7 +45,9 @@ function renderTeachers(){
           </div>
         </div>`;
       }).join('')}
-    </div>` : emptyState('🔍','Sin resultados','Prueba con otra materia o carrera.')}
+    </div>
+    ${paginationHTML('teachers', page, filtered.length)}
+    ` : emptyState('🔍','Sin resultados','Prueba con otra materia o carrera.')}
   `;
 }
 

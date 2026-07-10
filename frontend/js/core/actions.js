@@ -29,8 +29,8 @@ document.addEventListener('click', (e)=>{
     case 'create-offering': createOfferingModal(); break;
     case 'save-offering': saveOffering(); break;
     case 'delete-offering': deleteOffering(id); break;
-    case 'toggle-my-subjects': subjectFilters.mine = !subjectFilters.mine; render(); break;
-    case 'toggle-my-teachers': teacherFilters.mine = !teacherFilters.mine; render(); break;
+    case 'toggle-my-subjects': subjectFilters.mine = !subjectFilters.mine; LIST_PAGE_STATE.subjects = 1; render(); break;
+    case 'toggle-my-teachers': teacherFilters.mine = !teacherFilters.mine; LIST_PAGE_STATE.teachers = 1; render(); break;
 
     case 'cal-prev': calendarState.month--; if(calendarState.month<0){calendarState.month=11;calendarState.year--;} render(); break;
     case 'cal-next': calendarState.month++; if(calendarState.month>11){calendarState.month=0;calendarState.year++;} render(); break;
@@ -76,14 +76,18 @@ document.addEventListener('click', (e)=>{
     case 'goto-calendar': navigate('calendar'); break;
     case 'goto-calendar-detail': goToCalendarDate(actionEl.dataset.date, true); break;
     case 'goto-subjects': navigate('subjects'); break;
+    case 'paginate-list':
+      LIST_PAGE_STATE[actionEl.dataset.pageKey] = Number(actionEl.dataset.page) || 1;
+      render();
+      break;
   }
 });
 
 /* Filter bar listeners re-wired every render */
 function wireViewEvents(){
-  registerDsel('prof-filter-materia', (val)=>{ teacherFilters.subject = val; render(); });
-  registerDsel('prof-filter-carrera', (val)=>{ teacherFilters.career = val; render(); });
-  registerDsel('mat-filter-carrera', (val)=>{ subjectFilters.career = val; render(); });
+  registerDsel('prof-filter-materia', (val)=>{ teacherFilters.subject = val; LIST_PAGE_STATE.teachers = 1; render(); });
+  registerDsel('prof-filter-carrera', (val)=>{ teacherFilters.career = val; LIST_PAGE_STATE.teachers = 1; render(); });
+  registerDsel('mat-filter-carrera', (val)=>{ subjectFilters.career = val; LIST_PAGE_STATE.subjects = 1; render(); });
   registerDsel('cal-month-select', (val)=>{ calendarState.month = Number(val); render(); });
   registerDsel('cal-year-select', (val)=>{ calendarState.year = Number(val); render(); });
   registerDsel('cal-schedule-group', (val)=>{ calendarScheduleGroupId = Number(val); render(); });

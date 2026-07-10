@@ -1,5 +1,9 @@
 /* ---------- USUARIOS (admin) ---------- */
 function renderUsers(){
+  const users = (DB.users || []).filter(u=>Number(u.id)!==Number(SESSION.user.id));
+  const page = clampPage(LIST_PAGE_STATE.users, users.length);
+  LIST_PAGE_STATE.users = page;
+  const visibleUsers = pageSlice(users, page);
   return `
     <div class="view-header">
       <div><h1>Gestión de usuarios</h1><p>Administra a los usuarios del sistema Daino.</p></div>
@@ -10,7 +14,7 @@ function renderUsers(){
         <table>
           <thead><tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Grupo</th><th>Estado</th><th>Acciones</th></tr></thead>
           <tbody>
-            ${DB.users.filter(u=>Number(u.id)!==Number(SESSION.user.id)).map(u=>`
+            ${visibleUsers.map(u=>`
               <tr>
                 <td>${u.name}</td>
                 <td>${u.email}</td>
@@ -18,13 +22,14 @@ function renderUsers(){
                 <td>${u.role==='student' ? (assignedStudentGroup(u.id)?.group || 'Sin grupo') : '—'}</td>
                 <td><span class="badge ${u.active?'badge-green':'badge-red'}">${u.active?'Activo':'Inactivo'}</span></td>
                 <td class="row-actions">
-                  <button class="icon-action" data-action="edit-user" data-id="${u.id}" title="Editar">✏️</button>
-                  <button class="icon-action danger" data-action="delete-user" data-id="${u.id}" title="Eliminar">🗑️</button>
+                  <button class="icon-action" data-action="edit-user" data-id="${u.id}" title="Editar">${icon('pencil')}</button>
+                  <button class="icon-action danger" data-action="delete-user" data-id="${u.id}" title="Eliminar">${icon('trash-2')}</button>
                 </td>
               </tr>`).join('')}
           </tbody>
         </table>
       </div>
+      ${paginationHTML('users', page, users.length)}
     </div>
   `;
 }

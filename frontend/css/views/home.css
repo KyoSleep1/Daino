@@ -21,7 +21,7 @@
 }
 .topbar-search input:focus{outline:none;border-color:var(--azul-secundario);background:#fff;}
 .topbar-actions{margin-left:auto;display:flex;align-items:center;gap:14px;}
-.icon-btn{background:transparent;border:none;font-size:18px;position:relative;padding:6px;border-radius:8px;}
+.icon-btn{background:transparent;border:none;font-size:18px;position:relative;padding:6px;border-radius:8px;color:var(--text-heading);display:inline-flex;align-items:center;justify-content:center;}
 .icon-btn:hover{background:var(--gris-claro);}
 .icon-btn .dot{position:absolute;top:4px;right:4px;width:8px;height:8px;background:var(--rojo);border-radius:50%;}
 

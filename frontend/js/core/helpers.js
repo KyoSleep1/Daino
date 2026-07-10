@@ -6,6 +6,8 @@
 const $ = (sel, ctx=document) => ctx.querySelector(sel);
 const $$ = (sel, ctx=document) => Array.from(ctx.querySelectorAll(sel));
 const initials = (name) => name.split(' ').filter(w=>w.length>1 || /[A-Za-zÁ-ú]/.test(w)).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+const LIST_PAGE_SIZE = 6;
+const LIST_PAGE_STATE = { subjects:1, teachers:1, users:1 };
 
 const LEGACY_ICON_NAMES = {
   '🏠':'house','👨‍🏫':'presentation','📚':'book-open','📅':'calendar-days','🔔':'bell','👥':'users',
@@ -35,6 +37,30 @@ function refreshIcons(root=document){
     textNode.replaceWith(fragment);
   });
   if(window.lucide) window.lucide.createIcons({root,attrs:{'stroke-width':1.8}});
+}
+
+function clampPage(page, totalItems, pageSize=LIST_PAGE_SIZE){
+  const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
+  return Math.min(Math.max(1, Number(page) || 1), totalPages);
+}
+
+function pageSlice(items, page, pageSize=LIST_PAGE_SIZE){
+  const safePage = clampPage(page, items.length, pageSize);
+  return items.slice((safePage - 1) * pageSize, safePage * pageSize);
+}
+
+function paginationHTML(key, page, totalItems, pageSize=LIST_PAGE_SIZE){
+  if(totalItems <= pageSize) return '';
+  const safePage = clampPage(page, totalItems, pageSize);
+  const totalPages = Math.ceil(totalItems / pageSize);
+  return `<div class="pagination-bar" aria-label="Paginación">
+    <span>${(safePage - 1) * pageSize + 1}-${Math.min(safePage * pageSize, totalItems)} de ${totalItems}</span>
+    <div class="pagination-actions">
+      <button class="icon-action" data-action="paginate-list" data-page-key="${key}" data-page="${safePage - 1}" ${safePage === 1 ? 'disabled' : ''} title="Página anterior">${icon('chevron-left')}</button>
+      <strong>${safePage} / ${totalPages}</strong>
+      <button class="icon-action" data-action="paginate-list" data-page-key="${key}" data-page="${safePage + 1}" ${safePage === totalPages ? 'disabled' : ''} title="Página siguiente">${icon('chevron-right')}</button>
+    </div>
+  </div>`;
 }
 
 function toast(type, title, msg){
