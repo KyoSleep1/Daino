@@ -9,16 +9,17 @@ public final class ValidationUtils {
 
     public static final String EMAIL_DOMAIN = "upsin.edu.mx";
     public static final List<String> CAREERS = List.of(
-            "Tecnologías de la Información e Innovación Digital",
-            "Biotecnología",
-            "Mecatrónica",
-            "Energía y Desarrollo Sostenible",
-            "Logística",
-            "Biomédica",
-            "Animación y Efectos Visuales",
-            "Nanotecnología",
-            "Terapia Física",
-            "Administración");
+            "Ingenieria en Tecnologias de la Informacion e Innovacion Digital",
+            "Ingenieria en Biotecnologia",
+            "Ingenieria Mecatronica",
+            "Ingenieria Biomedica",
+            "Ingenieria en Logistica",
+            "Ingenieria en Animacion y Efectos Visuales",
+            "Ingenieria en Nanotecnologia",
+            "Ingenieria en Energia y Desarrollo Sostenible",
+            "Ingenieria Ambiental y Sustentabilidad",
+            "Licenciatura en Terapia Fisica",
+            "Licenciatura en Administracion");
 
     private static final Pattern EMAIL_PATTERN = Pattern.compile("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$");
     private static final Pattern NAME_PATTERN = Pattern.compile("^[A-Za-zÁÉÍÓÚáéíóúÑñÜü' -]+$");

@@ -1,13 +1,22 @@
 package com.daino.app.domain;
 
 public record ScheduleSlot(
+        long id,
         String day,
         String startTime,
         String endTime,
         String subjectCode,
         String subjectName,
         String teacher,
-        String room) {
+        String room,
+        Long courseOfferingId,
+        Double matchConfidence,
+        boolean needsReview) {
+
+    public ScheduleSlot(String day, String startTime, String endTime, String subjectCode, String subjectName,
+            String teacher, String room) {
+        this(0L, day, startTime, endTime, subjectCode, subjectName, teacher, room, null, null, true);
+    }
 
     public ScheduleSlot {
         day = day == null ? "" : day.trim();

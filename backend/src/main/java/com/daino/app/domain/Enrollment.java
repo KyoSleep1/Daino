@@ -2,6 +2,9 @@ package com.daino.app.domain;
 
 public record Enrollment(
         long studentId,
-        Long groupId,
-        String career) {
+        long groupId,
+        long facultyId,
+        String career,
+        String group,
+        int term) {
 }

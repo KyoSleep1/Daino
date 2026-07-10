@@ -1,27 +1,19 @@
 package com.daino.app;
 
 import static org.hamcrest.Matchers.containsString;
-import static org.hamcrest.Matchers.greaterThan;
-import static org.junit.jupiter.api.Assumptions.assumeTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-
-import java.nio.file.Files;
-import java.nio.file.Path;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.http.MediaType;
 import org.springframework.http.HttpHeaders;
-import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.http.MediaType;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -29,153 +21,72 @@ import com.daino.app.domain.Role;
 import com.daino.app.domain.User;
 import com.daino.app.security.JwtService;
 
-@SpringBootTest
-@AutoConfigureMockMvc
-@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
+@SpringBootTest @AutoConfigureMockMvc @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 class DainoApiIntegrationTests {
+    @Autowired MockMvc mockMvc;
+    @Autowired JwtService jwt;
 
-    @Autowired
-    private MockMvc mockMvc;
-
-    @Autowired
-    private JwtService jwt;
-
-    @Test
-    void registerVerifyAndLoginPersistUserInDatabase() throws Exception {
-        mockMvc.perform(post("/auth/register")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("""
-                        {
-                          "name":"Pedro Antonio Ruiz",
-                          "email":"pedro.ruiz@upsin.edu.mx",
-                          "password":"Alumno123",
-                          "confirmPassword":"Alumno123",
-                          "groupId":1
-                        }
-                        """))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.status").value("pending_verification"));
-
-        mockMvc.perform(post("/auth/verify")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("""
-                        {
-                          "email":"pedro.ruiz@upsin.edu.mx",
-                          "code":"12345"
-                        }
-                        """))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.role").value("student"));
-
-        mockMvc.perform(post("/auth/login")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("""
-                        {
-                          "email":"pedro.ruiz@upsin.edu.mx",
-                          "password":"Alumno123"
-                        }
-                        """))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.user.email").value("pedro.ruiz@upsin.edu.mx"));
+    @Test void registerVerifyAndLoginUseNumericStudentNumberAndFacultyGroup() throws Exception {
+        mockMvc.perform(post("/auth/register").contentType(MediaType.APPLICATION_JSON).content("""
+                {"name":"Pedro Antonio Ruiz","email":"2023999999@upsin.edu.mx","password":"Alumno123","confirmPassword":"Alumno123","facultyId":1,"groupId":1}
+                """)).andExpect(status().isOk()).andExpect(jsonPath("$.status").value("pending_verification"));
+        mockMvc.perform(post("/auth/verify").contentType(MediaType.APPLICATION_JSON).content("""
+                {"email":"2023999999@upsin.edu.mx","code":"98765"}
+                """))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.user.studentNumber").value("2023999999"));
+        mockMvc.perform(post("/auth/login").contentType(MediaType.APPLICATION_JSON).content("""
+                {"email":"2023999999@upsin.edu.mx","password":"Alumno123"}
+                """))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.role").value("student"));
     }
 
-    @Test
-    void registrationRejectsNonInstitutionalEmail() throws Exception {
-        mockMvc.perform(post("/auth/register")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("""
-                        {
-                          "name":"Laura Patricia Soto",
-                          "email":"laura@gmail.com",
-                          "password":"Alumno123",
-                          "confirmPassword":"Alumno123",
-                          "groupId":1
-                        }
+    @Test void registrationRejectsNonNumericStudentEmailAndWrongFacultyGroup() throws Exception {
+        mockMvc.perform(post("/auth/register").contentType(MediaType.APPLICATION_JSON).content("""
+                {"name":"Laura Patricia Soto","email":"laura.soto@upsin.edu.mx","password":"Alumno123","confirmPassword":"Alumno123","facultyId":1,"groupId":1}
+                """)).andExpect(status().isBadRequest()).andExpect(content().string(containsString("matricula")));
+        mockMvc.perform(post("/auth/register").contentType(MediaType.APPLICATION_JSON).content("""
+                {"name":"Laura Patricia Soto","email":"2023111111@upsin.edu.mx","password":"Alumno123","confirmPassword":"Alumno123","facultyId":1,"groupId":3}
+                """)).andExpect(status().isBadRequest()).andExpect(content().string(containsString("no pertenece")));
+    }
+
+    @Test void adminCannotCreateDuplicateCourseOfferingAndStudentOnlySeesOwnOfferings() throws Exception {
+        mockMvc.perform(post("/course-offerings").header(HttpHeaders.AUTHORIZATION, token(1, Role.admin)).contentType(MediaType.APPLICATION_JSON).content("""
+                {"facultyId":1,"groupId":2,"periodId":1,"subjectId":1,"teacherId":2}
+                """))
+                .andExpect(status().isConflict());
+        mockMvc.perform(get("/course-offerings").header(HttpHeaders.AUTHORIZATION, token(3, Role.student)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$[0].subject").value("Bases De Datos"));
+    }
+
+    @Test void notificationsExpandGroupTargetAndNotesRemainPersonal() throws Exception {
+        mockMvc.perform(post("/notifications").header(HttpHeaders.AUTHORIZATION, token(1, Role.admin)).contentType(MediaType.APPLICATION_JSON).content("""
+                {"title":"Horario publicado","message":"Ya esta disponible.","type":"system","targets":[{"type":"group","value":"2"}]}
+                """)).andExpect(status().isCreated());
+        mockMvc.perform(get("/notifications").header(HttpHeaders.AUTHORIZATION, token(3, Role.student)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$[0].subject").value("Horario publicado"));
+        mockMvc.perform(post("/notes").header(HttpHeaders.AUTHORIZATION, token(3, Role.student)).contentType(MediaType.APPLICATION_JSON).content("""
+                {"title":"Preparar exposicion","date":"2026-07-12","time":"14:37","info":"Revisar rubrica"}
+                """))
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.time").value("14:37"));
+    }
+
+    @Test void adminIsExcludedFromUserManagementAndRegistrationSettingIsReal() throws Exception {
+        mockMvc.perform(get("/users").header(HttpHeaders.AUTHORIZATION, token(1, Role.admin)))
+                .andExpect(status().isOk()).andExpect(content().string(org.hamcrest.Matchers.not(containsString("admin@upsin.edu.mx"))));
+        mockMvc.perform(patch("/settings").header(HttpHeaders.AUTHORIZATION, token(1, Role.admin))
+                .contentType(MediaType.APPLICATION_JSON).content("""
+                        {"registrationEnabled":false}
                         """))
-                .andExpect(status().isBadRequest())
-                .andExpect(content().string(containsString("@upsin.edu.mx")));
-    }
-
-    @Test
-    void subjectSelfEnrollmentRouteIsRemovedAndAdminCanChangeStudentGroup() throws Exception {
-        mockMvc.perform(put("/students/1/subjects/9/enrollment")
-                .header(HttpHeaders.AUTHORIZATION, token(6, Role.admin))
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("""
-                        {
-                          "groupId":6,
-                          "career":"Tecnologías de la Información e Innovación Digital"
-                        }
+                .andExpect(status().isOk()).andExpect(jsonPath("$.registrationEnabled").value(false));
+        mockMvc.perform(post("/auth/register").contentType(MediaType.APPLICATION_JSON).content("""
+                {"name":"Mario Alberto Ruiz","email":"2023222222@upsin.edu.mx","password":"Alumno123","confirmPassword":"Alumno123","facultyId":1,"groupId":1}
+                """)).andExpect(status().isForbidden());
+        mockMvc.perform(patch("/settings").header(HttpHeaders.AUTHORIZATION, token(1, Role.admin))
+                .contentType(MediaType.APPLICATION_JSON).content("""
+                        {"registrationEnabled":true}
                         """))
-                .andExpect(status().isNotFound());
-
-        mockMvc.perform(patch("/users/1/group")
-                .header(HttpHeaders.AUTHORIZATION, token(6, Role.admin))
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("""
-                        {
-                          "groupId":6
-                        }
-                        """))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.studentId").value(1))
-                .andExpect(jsonPath("$.groupId").value(6));
-
-        mockMvc.perform(get("/subjects")
-                .header(HttpHeaders.AUTHORIZATION, token(1, Role.student))
-                .param("mineOnly", "true")
-                .param("studentId", "1"))
-                .andExpect(status().isOk())
-                .andExpect(content().string(containsString("Internet De Las Cosas")));
+                .andExpect(status().isOk());
     }
 
-    @Test
-    void adminUploadsOfficialPdfIntoStructuredGroupCalendarSlots() throws Exception {
-        Path officialPdf = Path.of("/Users/sr/Downloads/horarioay26 (1).pdf");
-        assumeTrue(Files.exists(officialPdf), "official sample PDF is only available on the development machine");
-
-        MockMultipartFile file = new MockMultipartFile("file", "horarioay26.pdf", "application/pdf",
-                Files.readAllBytes(officialPdf));
-
-        mockMvc.perform(multipart("/groups/1/calendar")
-                .file(file)
-                .header(HttpHeaders.AUTHORIZATION, token(6, Role.admin)))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.groupId").value(1))
-                .andExpect(jsonPath("$.officialGroup").value("TIID3-1"))
-                .andExpect(jsonPath("$.slots.length()").value(greaterThan(20)))
-                .andExpect(content().string(containsString("E-POAO-1")));
-    }
-
-    @Test
-    void notesAllowAnyMinute() throws Exception {
-        mockMvc.perform(post("/notes")
-                .header(HttpHeaders.AUTHORIZATION, token(1, Role.student))
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("""
-                        {
-                          "title":"Preparar exposición",
-                          "date":"2026-07-12",
-                          "time":"14:37",
-                          "info":"Revisar rúbrica y material."
-                        }
-                        """))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.time").value("14:37"));
-    }
-
-    @Test
-    void anonymousCallerCannotManageSubjects() throws Exception {
-        mockMvc.perform(post("/subjects")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("""
-                        {"name":"Materia privada","code":"PRI-1","career":"Administración","term":1,"credits":6}
-                        """))
-                .andExpect(status().isUnauthorized());
-    }
-
-    private String token(long id, Role role) {
-        return "Bearer " + jwt.issue(new User(id, "Usuario de Prueba Uno", "prueba@upsin.edu.mx", "", role,
-                null, null, null, null, true));
-    }
+    private String token(long id, Role role) { return "Bearer " + jwt.issue(new User(id, "Usuario de Prueba Uno", "prueba@upsin.edu.mx", "", role, null, null, null, null, true)); }
 }

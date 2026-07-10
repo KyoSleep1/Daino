@@ -41,7 +41,7 @@ public class AuthController {
 
     @PostMapping("/register")
     public PendingRegistrationResponse register(@Valid @RequestBody RegisterRequest request) {
-        User pending = store.startRegistration(request.name(), request.email(), request.password(), request.confirmPassword(), request.groupId());
+        User pending = store.startRegistration(request.name(), request.email(), request.password(), request.confirmPassword(), request.facultyId(), request.groupId());
         return new PendingRegistrationResponse(UserDto.from(pending), "pending_verification");
     }
 
@@ -76,6 +76,7 @@ public class AuthController {
             @NotBlank @Email String email,
             @NotBlank String password,
             @NotBlank String confirmPassword,
+            @NotNull Long facultyId,
             @NotNull Long groupId) {
     }
 

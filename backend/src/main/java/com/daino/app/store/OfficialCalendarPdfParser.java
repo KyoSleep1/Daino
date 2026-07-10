@@ -25,16 +25,16 @@ import com.daino.app.domain.ScheduleSlot;
 public final class OfficialCalendarPdfParser {
 
     private static final List<String> DAYS = List.of("Lunes", "Martes", "Miércoles", "Jueves", "Viernes");
-    private static final Pattern GROUP_PATTERN = Pattern.compile("GRUPO/GRADO:\\s*([A-Z0-9-]+)", Pattern.CASE_INSENSITIVE);
+    private static final Pattern GROUP_PATTERN = Pattern.compile("\\b([A-Z]{1,8}\\d{1,2}-[1-5])\\b", Pattern.CASE_INSENSITIVE);
     private static final Pattern PERIOD_PATTERN = Pattern.compile("PERIODO:\\s*(.+?)(?:GRUPO/GRADO|Nombre del Tutor|HORARIO)", Pattern.CASE_INSENSITIVE | Pattern.DOTALL);
     private static final Pattern PROGRAM_PATTERN = Pattern.compile("Programa Educativo:\\s*(.+?)\\s*PERIODO", Pattern.CASE_INSENSITIVE | Pattern.DOTALL);
     private static final Pattern TUTOR_PATTERN = Pattern.compile("Nombre del Tutor:\\s*(.+?)\\s*GRUPO/GRADO", Pattern.CASE_INSENSITIVE | Pattern.DOTALL);
     private static final Pattern OFFICIAL_MARKER = Pattern.compile("HORARIO\\s+DE\\s+GRUPO|DPE-RG-14", Pattern.CASE_INSENSITIVE);
     private static final Pattern TIME_PATTERN = Pattern.compile("(\\d{1,2}:\\d{2})\\s*-\\s*(\\d{1,2}:\\d{2})");
-    private static final Pattern LEGEND_CODE_PATTERN = Pattern.compile("^([A-Z]-[A-Z0-9]+(?:-\\d+)?|TUTOR[IÍ]A)\\s+(.+)$");
+    private static final Pattern LEGEND_CODE_PATTERN = Pattern.compile("^([A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+|TUTOR[IÍ]A)\\s+(.+)$");
     private static final Pattern TEACHER_START_PATTERN = Pattern.compile("\\s+(Ing\\.|MC\\.|M\\.C\\.|Lcda\\.|Lic\\.|Dr\\.|Dra\\.|Gustavo\\b|[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+\\s+[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+)\\s+");
 
-    public ParsedCalendar parse(byte[] bytes, String selectedGroupLabel) {
+    public List<ParsedCalendar> parseAll(byte[] bytes) {
         try (PDDocument document = Loader.loadPDF(bytes)) {
             if (document.isEncrypted()) {
                 throw ApiException.badRequest("El PDF no debe estar encriptado.");
@@ -43,7 +43,7 @@ public final class OfficialCalendarPdfParser {
                 throw ApiException.badRequest("El PDF no contiene páginas.");
             }
 
-            List<PageCandidate> candidates = new ArrayList<>();
+            List<ParsedCalendar> calendars = new ArrayList<>();
             PDFTextStripper stripper = new PDFTextStripper();
             stripper.setSortByPosition(true);
             for (int pageIndex = 0; pageIndex < document.getNumberOfPages(); pageIndex++) {
@@ -54,41 +54,29 @@ public final class OfficialCalendarPdfParser {
                     continue;
                 }
                 String officialGroup = detectGroup(text);
-                if (matchesSelectedGroup(officialGroup, selectedGroupLabel)) {
-                    candidates.add(new PageCandidate(pageIndex, text, officialGroup));
+                PageCandidate candidate = new PageCandidate(pageIndex, text, officialGroup);
+                Map<String, LegendEntry> legend = parseLegend(candidate.text());
+                List<String> warnings = new ArrayList<>();
+                if (officialGroup.isBlank()) warnings.add("No se pudo detectar el grupo de esta pagina.");
+                if (legend.isEmpty()) warnings.add("No se pudo leer la leyenda de materias; se guardaron claves y salones cuando fue posible.");
+                List<ScheduleSlot> slots = extractSlots(document.getPage(pageIndex), legend, warnings);
+                if (slots.isEmpty()) {
+                    warnings.add("No se pudieron leer clases dentro de la cuadricula del horario.");
                 }
+                calendars.add(new ParsedCalendar(pageIndex + 1, document.getNumberOfPages(),
+                        clean(matchGroup(PROGRAM_PATTERN, text)), clean(matchGroup(PERIOD_PATTERN, text)),
+                        officialGroup, clean(matchGroup(TUTOR_PATTERN, text)), slots, warnings));
             }
-
-            if (candidates.isEmpty()) {
-                throw ApiException.badRequest("No se encontró una página para el grupo seleccionado dentro del PDF.");
-            }
-            if (candidates.size() > 1) {
-                throw ApiException.badRequest("El PDF contiene varias páginas que coinciden con el grupo seleccionado.");
-            }
-
-            PageCandidate candidate = candidates.getFirst();
-            Map<String, LegendEntry> legend = parseLegend(candidate.text());
-            List<String> warnings = new ArrayList<>();
-            if (legend.isEmpty()) {
-                warnings.add("No se pudo leer la leyenda de materias; se guardaron claves y salones cuando fue posible.");
-            }
-            List<ScheduleSlot> slots = extractSlots(document.getPage(candidate.pageIndex()), legend, warnings);
-            if (slots.isEmpty()) {
-                throw ApiException.badRequest("No se pudieron leer clases dentro de la cuadrícula del horario.");
-            }
-
-            return new ParsedCalendar(
-                    candidate.pageIndex() + 1,
-                    document.getNumberOfPages(),
-                    clean(matchGroup(PROGRAM_PATTERN, candidate.text())),
-                    clean(matchGroup(PERIOD_PATTERN, candidate.text())),
-                    candidate.officialGroup(),
-                    clean(matchGroup(TUTOR_PATTERN, candidate.text())),
-                    slots,
-                    warnings);
+            if (calendars.isEmpty()) throw ApiException.badRequest("El PDF no contiene paginas con la estructura oficial de horarios.");
+            return calendars;
         } catch (IOException exception) {
             throw ApiException.badRequest("No se pudo leer el PDF del horario.");
         }
+    }
+
+    public ParsedCalendar parse(byte[] bytes, String selectedGroupLabel) {
+        return parseAll(bytes).stream().filter(calendar -> matchesSelectedGroup(calendar.officialGroup(), selectedGroupLabel))
+                .findFirst().orElseThrow(() -> ApiException.badRequest("No se encontro una pagina para el grupo seleccionado dentro del PDF."));
     }
 
     private List<ScheduleSlot> extractSlots(PDPage page, Map<String, LegendEntry> legend, List<String> warnings) throws IOException {
@@ -151,6 +139,9 @@ public final class OfficialCalendarPdfParser {
             }
         }
         String[] parts = compact.split("\\s+", 2);
+        if (!LEGEND_CODE_PATTERN.matcher(compact + " placeholder").matches()) {
+            return null;
+        }
         return new CellParts(parts[0], "", "", parts.length > 1 ? parts[1] : "");
     }
 
@@ -192,12 +183,7 @@ public final class OfficialCalendarPdfParser {
 
     private String detectGroup(String text) {
         Matcher matcher = GROUP_PATTERN.matcher(clean(text));
-        if (!matcher.find()) {
-            return "";
-        }
-        String value = matcher.group(1);
-        Matcher groupMatcher = Pattern.compile("([A-Z]+\\d+-\\d+|\\d+-\\d+)").matcher(value);
-        return groupMatcher.find() ? groupMatcher.group(1) : value;
+        return matcher.find() ? matcher.group(1).toUpperCase(Locale.ROOT) : "";
     }
 
     private boolean matchesSelectedGroup(String officialGroup, String selectedGroupLabel) {
