@@ -1,5 +1,5 @@
   // ============================================================
-// DAINO — App logic (prototipo frontend, sin backend real)
+// Daino — App logic (prototipo frontend, sin backend real)
 // ============================================================
 
 /* ---------- Helpers ---------- */
@@ -11,8 +11,7 @@ function toast(type, title, msg){
   const root = $('#toast-root');
   const el = document.createElement('div');
   el.className = `toast ${type}`;
-  const icon = { success:'✅', error:'⚠️', warn:'🔔', info:'ℹ️' }[type] || 'ℹ️';
-  el.innerHTML = `<span class="toast-ico">${icon}</span><div><strong>${title}</strong><span>${msg||''}</span></div>`;
+  el.innerHTML = `<span class="toast-ico" aria-hidden="true"></span><div><strong>${title}</strong><span>${msg||''}</span></div>`;
   root.appendChild(el);
   setTimeout(()=>{ el.classList.add('hide'); setTimeout(()=>el.remove(), 260); }, 3800);
 }

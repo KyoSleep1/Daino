@@ -1,5 +1,5 @@
 /* ============================================================
-   DAINO — Comunidad universitaria inteligente
+   Daino — Comunidad universitaria inteligente
    Tokens
    ============================================================ */
 :root{
@@ -59,8 +59,10 @@ html[data-theme="dark"] .entity-card,
 html[data-theme="dark"] .auth-card,
 html[data-theme="dark"] .modal,
 html[data-theme="dark"] .topbar,
-html[data-theme="dark"] .mail-item:hover,
-html[data-theme="dark"] .toast{ background:var(--bg-surface); }
+html[data-theme="dark"] .mail-item:hover{ background:var(--bg-surface); }
+html[data-theme="dark"] .toast{ background:#fff; border-color:#fff; }
+html[data-theme="dark"] .toast strong{ color:var(--azul-principal); }
+html[data-theme="dark"] .toast span{ color:var(--gris-texto); }
 html[data-theme="dark"] .topbar{ border-bottom-color:var(--border-subtle); }
 html[data-theme="dark"] .field input,
 html[data-theme="dark"] .field select,

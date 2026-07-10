@@ -1,5 +1,5 @@
 /* ============================================================
-   DAINO - CSS entry point
+   Daino - CSS entry point
    ============================================================ */
 @import "./base/base.css";
 @import "./components/buttons.css";
@@ -16,7 +16,6 @@
 @import "./components/modal.css";
 @import "./components/toast.css";
 @import "./layout/responsive.css";
-@import "./components/demo-accounts.css";
 @import "./components/select.css";
 @import "./components/date-time-picker.css";
 @import "./views/calendar-highlight.css";

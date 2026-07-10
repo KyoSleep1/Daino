@@ -46,7 +46,7 @@ async function openNotification(id){
     <div class="modal-header"><h3>${c.subject}</h3><button class="modal-close" data-close>✕</button></div>
     <div class="modal-body">
       <p style="font-size:12.5px;color:var(--gris-texto);margin-bottom:14px;"><strong style="color:var(--text-heading);">${c.sender}</strong> · ${c.time}</p>
-      <p style="font-size:13.5px;line-height:1.6;color:var(--text-body);">${c.preview} Este es contenido de ejemplo del prototipo para mostrar cómo se vería la notificación completa dentro de DAINO.</p>
+      <p style="font-size:13.5px;line-height:1.6;color:var(--text-body);">${c.preview} Este es contenido de ejemplo del prototipo para mostrar cómo se vería la notificación completa dentro de Daino.</p>
     </div>
     <div class="modal-footer">
       <button class="btn btn-dark" data-close>Cerrar</button>

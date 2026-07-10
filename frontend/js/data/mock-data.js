@@ -1,5 +1,5 @@
 // ============================================================
-// DAINO - Mock data (prototype, no database connection)
+// Daino - Mock data (prototype, no database connection)
 // Institutional domain: @upsin.edu.mx
 // Study plan by terms. Active cohorts: 3rd, 6th, and 9th terms.
 // The 6th term is in internship placement, so it has no active subjects.
@@ -141,11 +141,11 @@ const DB = {
   ],
 
   notifications: [
-    { id:1, type:'system', sender:'Sistema DAINO', subject:'Mantenimiento programado el 5 de julio', preview:'La plataforma no estará disponible de 2:00 a 4:00 AM...', time:'09:14 AM', read:false },
+    { id:1, type:'system', sender:'Sistema Daino', subject:'Mantenimiento programado el 5 de julio', preview:'La plataforma no estará disponible de 2:00 a 4:00 AM...', time:'09:14 AM', read:false },
     { id:2, type:'system', sender:'Control escolar', subject:'Horario oficial disponible', preview:'El horario oficial de tu grupo ya puede consultarse en el calendario.', time:'Ayer', read:false },
-    { id:3, type:'note', sender:'Recordatorio DAINO', subject:'Tienes una nota pendiente para hoy', preview:'Repasar integrales antes del parcial...', time:'Ayer', read:false, date:'2026-07-07' },
+    { id:3, type:'note', sender:'Recordatorio Daino', subject:'Tienes una nota pendiente para hoy', preview:'Repasar integrales antes del parcial...', time:'Ayer', read:false, date:'2026-07-07' },
     { id:4, type:'person', sender:'María López', subject:'Duda sobre la entrega del proyecto', preview:'Hola Ana, quería confirmar si el formato PDF es aceptado...', time:'Lun', read:true },
-    { id:5, type:'system', sender:'Sistema DAINO', subject:'Bienvenida a la nueva plataforma', preview:'Gracias por unirte a la comunidad universitaria DAINO...', time:'20 jun', read:true },
+    { id:5, type:'system', sender:'Sistema Daino', subject:'Bienvenida a la nueva plataforma', preview:'Gracias por unirte a la comunidad universitaria Daino...', time:'20 jun', read:true },
   ],
 
 };

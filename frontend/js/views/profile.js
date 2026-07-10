@@ -27,7 +27,7 @@ function renderProfile(){
         <h3 class="section-title">Preferencias de la aplicación</h3>
         <div class="list-row">
           <span style="font-size:18px;">🌙</span>
-          <div class="list-row-main"><strong>Modo oscuro</strong><span>Cambia la apariencia de DAINO para reducir el brillo.</span></div>
+          <div class="list-row-main"><strong>Modo oscuro</strong><span>Cambia la apariencia de Daino para reducir el brillo.</span></div>
           <label class="toggle"><input type="checkbox" id="dark-mode-toggle" ${getStoredTheme()==='dark'?'checked':''}><span class="toggle-slider"></span></label>
         </div>
       </div>
@@ -42,7 +42,7 @@ function editMyProfileModal(){
     <div class="modal-body">
       <form id="form-mi-perfil" novalidate>
         <div class="field"><label for="mp-nombre">Nombre</label><input id="mp-nombre" value="${u.name}"><span class="field-error" data-error-for="mp-nombre"></span></div>
-        <div class="field"><label for="mp-correo">Correo</label><input id="mp-correo" value="${u.email}"><span class="field-error" data-error-for="mp-correo"></span></div>
+        <div class="field"><label for="mp-correo">Correo</label><input id="mp-correo" value="${u.email}" ${SESSION.role === 'student' ? 'disabled' : ''}><span class="field-hint">${SESSION.role === 'student' ? 'El correo institucional de los alumnos no se puede modificar.' : ''}</span><span class="field-error" data-error-for="mp-correo"></span></div>
       </form>
     </div>
     <div class="modal-footer">
@@ -55,7 +55,7 @@ function editMyProfileModal(){
 
 async function saveMyProfile(){
   const nameCheck = validateName($('#mp-nombre').value);
-  const email = $('#mp-correo').value.trim();
+  const email = SESSION.role === 'student' ? SESSION.user.email : $('#mp-correo').value.trim();
   const emailCheck = validateEmailUpsin(email);
   let ok = true;
   if(!nameCheck.valid){ setError('mp-nombre', nameCheck.message); ok=false; } else setError('mp-nombre','');
@@ -83,7 +83,10 @@ function changePasswordModal(){
     <div class="modal-header"><h3>Cambiar contraseña</h3><button class="modal-close" data-close>✕</button></div>
     <div class="modal-body">
       <form id="form-cambiar-pass" novalidate>
-        <div class="field"><label for="pw-actual">Contraseña actual</label><input id="pw-actual" type="password"><span class="field-error" data-error-for="pw-actual"></span></div>
+        <div class="field"><label for="pw-actual">Contraseña actual</label>
+          <div class="pass-wrap"><input id="pw-actual" type="password"><button type="button" class="pass-toggle" data-toggle="pw-actual" aria-label="Mostrar contraseña">👁</button></div>
+          <span class="field-error" data-error-for="pw-actual"></span>
+        </div>
         <div class="field"><label for="pw-nueva">Nueva contraseña</label>
           <div class="pass-wrap"><input id="pw-nueva" type="password"><button type="button" class="pass-toggle" data-toggle="pw-nueva" aria-label="Mostrar contraseña">👁</button></div>
           <span class="field-error" data-error-for="pw-nueva"></span>
@@ -99,6 +102,7 @@ function changePasswordModal(){
       <button class="btn btn-primary" data-action="save-new-password">Guardar</button>
     </div>
   `);
+  resetPasswordToggles($('#modal-root'));
 }
 
 async function saveNewPassword(){

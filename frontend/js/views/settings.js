@@ -1,7 +1,7 @@
 /* ---------- CONFIGURACIÓN (admin) ---------- */
 function renderSettings(){
   return `
-    <div class="view-header"><div><h1>Configuración general</h1><p>Ajustes globales de la plataforma DAINO.</p></div></div>
+    <div class="view-header"><div><h1>Configuración general</h1><p>Ajustes globales de la plataforma Daino.</p></div></div>
     <div class="grid grid-2">
       <div class="card">
         <h3 class="section-title">Facultades</h3>

@@ -24,6 +24,7 @@ const APP_SCRIPTS = [
   'js/ui/theme.js',
   'js/app.js',
 ];
+const APP_ASSET_VERSION = '20260710-security-2';
 
 async function loadHtmlPartials(){
   const hosts = Array.from(document.querySelectorAll('[data-include]'));
@@ -38,7 +39,7 @@ async function loadHtmlPartials(){
 function loadScript(src){
   return new Promise((resolve, reject)=>{
     const script = document.createElement('script');
-    script.src = src;
+    script.src = `${src}?v=${APP_ASSET_VERSION}`;
     script.async = false;
     script.onload = resolve;
     script.onerror = ()=> reject(new Error(`Unable to load ${src}`));
@@ -54,7 +55,7 @@ function classifyBootError(error){
 
   if(isPartialLoadError || isScriptLoadError){
     return {
-      title: 'DAINO could not load frontend files',
+      title: 'Daino no pudo cargar los archivos del frontend',
       description: 'The app started, but one or more static files could not be loaded from this server. Check that your deployed web root contains index.html, css/, js/, partials/, and assets/.',
       detailsLabel: 'Missing or unreachable file',
       message,
@@ -63,7 +64,7 @@ function classifyBootError(error){
 
   if(isNetworkFetchError){
     return {
-      title: 'DAINO could not connect to the API',
+      title: 'Daino no pudo conectarse a la API',
       description: 'The frontend loaded, but a network request failed during startup. This usually means the API domain is unreachable, DNS is still propagating, or the backend is not responding.',
       detailsLabel: 'Network error',
       message,
@@ -71,7 +72,7 @@ function classifyBootError(error){
   }
 
   return {
-    title: 'DAINO could not finish starting',
+    title: 'Daino no pudo terminar de iniciar',
     description: 'The frontend loaded, but startup failed while initializing the app. Review the error below and confirm that the API and static files are both configured correctly.',
     detailsLabel: 'Startup error',
     message,

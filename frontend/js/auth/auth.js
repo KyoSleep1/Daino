@@ -4,18 +4,27 @@
 let pendingEmail = '';
 let pendingRegistration = null;
 let pendingRecoveryCode = '';
-const PASSWORD_ICON_RARE = '\uD83D\uDC41';
-const PASSWORD_ICON_CLOSED = '\uD83D\uDE48';
+const PASSWORD_ICON_VISIBLE = '\uD83D\uDC41';
+const PASSWORD_ICON_HIDDEN = '\uD83D\uDE48';
+const PASSWORD_ICON_RARE = '\uD83D\uDC12';
+const PASSWORD_MONKEY_PROBABILITY = 0.067;
 
 function passwordHiddenIcon(){
-  return Math.random() < 0.067 ? PASSWORD_ICON_RARE : PASSWORD_ICON_CLOSED;
+  return Math.random() < PASSWORD_MONKEY_PROBABILITY ? PASSWORD_ICON_RARE : PASSWORD_ICON_VISIBLE;
+}
+
+function setPasswordToggleState(btn, isVisible, useRandomHiddenIcon=false){
+  btn.textContent = isVisible ? PASSWORD_ICON_HIDDEN : (useRandomHiddenIcon ? passwordHiddenIcon() : PASSWORD_ICON_VISIBLE);
+  btn.setAttribute('aria-label', isVisible ? 'Ocultar contraseña' : 'Mostrar contraseña');
+  btn.setAttribute('aria-pressed', String(isVisible));
+  btn.classList.toggle('is-visible', isVisible);
 }
 
 function resetPasswordToggles(ctx=document){
   $$('.pass-toggle', ctx).forEach(btn=>{
     const input = document.getElementById(btn.dataset.toggle);
     if(input) input.type = 'password';
-    btn.textContent = passwordHiddenIcon();
+    setPasswordToggleState(btn, false, true);
   });
 }
 
@@ -42,19 +51,8 @@ document.addEventListener('click', (e)=>{
   if(!input) return;
   const isPass = input.type === 'password';
   input.type = isPass ? 'text' : 'password';
-  btn.textContent = isPass ? PASSWORD_ICON_CLOSED : passwordHiddenIcon();
+  setPasswordToggleState(btn, isPass);
 });
-
-// Demo accounts helper toggle
-function wireDemoAccountsToggle(){
-  const toggleBtn = $('#demo-accounts-toggle');
-  if(toggleBtn) toggleBtn.addEventListener('click', ()=>{
-    const box = $('#demo-accounts');
-    box.hidden = !box.hidden;
-  });
-}
-if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wireDemoAccountsToggle);
-else wireDemoAccountsToggle();
 
 function populateRegisterGroupSelect(){
   const select = $('#reg-group');
