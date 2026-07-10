@@ -1,6 +1,7 @@
 /* Mail */
-.mail-layout{display:grid;grid-template-columns:220px 1fr;gap:20px;}
-@media(max-width:800px){.mail-layout{grid-template-columns:1fr;}}
+.mail-layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:20px;}
+.mail-layout > *{min-width:0;}
+@media(max-width:800px){.mail-layout{grid-template-columns:minmax(0,1fr);}}
 .mail-folders{display:flex;flex-direction:column;gap:4px;}
 .mail-folder-btn{
   display:flex;align-items:center;justify-content:space-between;background:transparent;border:none;

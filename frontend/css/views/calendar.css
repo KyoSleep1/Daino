@@ -4,11 +4,11 @@
 .cal-nav button{background:var(--gris-claro);border:none;width:34px;height:34px;border-radius:50%;font-size:15px;color:var(--text-heading);}
 .cal-nav button:hover{background:#e5eaf1;}
 .cal-nav strong{font-size:16px;color:var(--text-heading);min-width:150px;text-align:center;}
-.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;}
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;min-width:0;}
 .cal-dow{text-align:center;font-size:11px;font-weight:700;color:var(--gris-texto);padding-bottom:6px;text-transform:uppercase;}
 .cal-cell{
   background:#fff;border-radius:10px;min-height:90px;padding:8px 6px;font-size:12px;color:var(--gris-texto);
-  border:1.5px solid transparent;position:relative;cursor:pointer;transition:border-color .15s var(--ease);
+  border:1.5px solid transparent;position:relative;cursor:pointer;transition:border-color .15s var(--ease);min-width:0;
 }
 .cal-cell:hover{border-color:var(--azul-secundario);}
 .cal-cell.empty{background:transparent;cursor:default;}
@@ -47,7 +47,7 @@
 .schedule-warnings{display:flex;flex-direction:column;gap:5px;margin-top:10px;}
 .schedule-warnings span{font-size:11.5px;color:#9c6b1d;background:rgba(240,169,59,.14);border-radius:6px;padding:6px 8px;}
 @media(max-width:700px){
-  .cal-grid{grid-template-columns:repeat(7,1fr);gap:3px;}
+  .cal-grid{grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;}
   .cal-cell{min-height:56px;padding:4px;font-size:10px;}
   .cal-dow{font-size:9px;}
   .schedule-head{display:block;}
