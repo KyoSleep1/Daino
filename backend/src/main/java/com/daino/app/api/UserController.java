@@ -22,15 +22,15 @@ import org.springframework.web.bind.annotation.RestController;
 import com.daino.app.api.dto.UserDto;
 import com.daino.app.domain.Enrollment;
 import com.daino.app.domain.Role;
-import com.daino.app.store.DainoStore;
+import com.daino.app.service.DainoDatabaseService;
 
 @RestController
 @RequestMapping("/users")
 public class UserController {
 
-    private final DainoStore store;
+    private final DainoDatabaseService store;
 
-    public UserController(DainoStore store) {
+    public UserController(DainoDatabaseService store) {
         this.store = store;
     }
 

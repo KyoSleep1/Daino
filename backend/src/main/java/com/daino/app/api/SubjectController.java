@@ -19,14 +19,14 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.daino.app.domain.CourseGroup;
 import com.daino.app.domain.Subject;
-import com.daino.app.store.DainoStore;
+import com.daino.app.service.DainoDatabaseService;
 
 @RestController
 public class SubjectController {
 
-    private final DainoStore store;
+    private final DainoDatabaseService store;
 
-    public SubjectController(DainoStore store) {
+    public SubjectController(DainoDatabaseService store) {
         this.store = store;
     }
 

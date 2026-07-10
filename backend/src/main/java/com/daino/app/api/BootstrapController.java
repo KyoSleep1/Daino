@@ -6,15 +6,15 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.daino.app.api.dto.BootstrapResponse;
 import com.daino.app.api.dto.UserDto;
-import com.daino.app.store.DainoStore;
+import com.daino.app.service.DainoDatabaseService;
 
 @RestController
 @RequestMapping("/bootstrap")
 public class BootstrapController {
 
-    private final DainoStore store;
+    private final DainoDatabaseService store;
 
-    public BootstrapController(DainoStore store) {
+    public BootstrapController(DainoDatabaseService store) {
         this.store = store;
     }
 

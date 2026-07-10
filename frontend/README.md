@@ -37,10 +37,10 @@ Production hosting map:
 - API: `https://api.daino.cloud`
 - Database host used by the API: `db.daino.cloud`
 
-By default the frontend loads data from `https://api.daino.cloud`, including when running on the local dev server. You can override that in local development with:
+By default the frontend loads data from `http://127.0.0.1:8082` when running on the local dev server, and from `https://api.daino.cloud` in production. You can override the API base URL in local development with:
 
 ```js
-localStorage.setItem('daino.apiBaseUrl', 'http://127.0.0.1:8080')
+localStorage.setItem('daino.apiBaseUrl', 'http://127.0.0.1:8082')
 ```
 
 To force mock data in local development:

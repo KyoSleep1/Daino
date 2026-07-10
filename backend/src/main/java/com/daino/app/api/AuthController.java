@@ -14,15 +14,15 @@ import org.springframework.web.bind.annotation.RestController;
 import com.daino.app.api.dto.AuthResponse;
 import com.daino.app.api.dto.UserDto;
 import com.daino.app.domain.User;
-import com.daino.app.store.DainoStore;
+import com.daino.app.service.DainoDatabaseService;
 
 @RestController
 @RequestMapping("/auth")
 public class AuthController {
 
-    private final DainoStore store;
+    private final DainoDatabaseService store;
 
-    public AuthController(DainoStore store) {
+    public AuthController(DainoDatabaseService store) {
         this.store = store;
     }
 

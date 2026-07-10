@@ -26,14 +26,14 @@ import com.daino.app.api.dto.CalendarResponse;
 import com.daino.app.domain.GroupCalendar;
 import com.daino.app.domain.Role;
 import com.daino.app.domain.UserNote;
-import com.daino.app.store.DainoStore;
+import com.daino.app.service.DainoDatabaseService;
 
 @RestController
 public class CalendarController {
 
-    private final DainoStore store;
+    private final DainoDatabaseService store;
 
-    public CalendarController(DainoStore store) {
+    public CalendarController(DainoDatabaseService store) {
         this.store = store;
     }
 

@@ -19,15 +19,15 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.daino.app.domain.TeacherProfile;
-import com.daino.app.store.DainoStore;
+import com.daino.app.service.DainoDatabaseService;
 
 @RestController
 @RequestMapping("/teachers")
 public class TeacherController {
 
-    private final DainoStore store;
+    private final DainoDatabaseService store;
 
-    public TeacherController(DainoStore store) {
+    public TeacherController(DainoDatabaseService store) {
         this.store = store;
     }
 

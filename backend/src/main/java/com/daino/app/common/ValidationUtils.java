@@ -43,8 +43,8 @@ public final class ValidationUtils {
 
     public static void validateFullName(String raw) {
         String value = requireText(raw, "Escribe tu nombre completo.").replaceAll("\\s+", " ").trim();
-        if (value.length() < 8 || value.length() > 80) {
-            throw ApiException.badRequest("El nombre debe tener entre 8 y 80 caracteres.");
+        if (value.length() < 8 || value.length() > 75) {
+            throw ApiException.badRequest("El nombre debe tener entre 8 y 75 caracteres.");
         }
         if (!NAME_PATTERN.matcher(value).matches()) {
             throw ApiException.badRequest("El nombre solo puede contener letras, espacios, guiones y apóstrofes.");

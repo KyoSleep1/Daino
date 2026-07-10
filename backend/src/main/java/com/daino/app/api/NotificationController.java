@@ -11,15 +11,15 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.daino.app.domain.NotificationItem;
-import com.daino.app.store.DainoStore;
+import com.daino.app.service.DainoDatabaseService;
 
 @RestController
 @RequestMapping("/notifications")
 public class NotificationController {
 
-    private final DainoStore store;
+    private final DainoDatabaseService store;
 
-    public NotificationController(DainoStore store) {
+    public NotificationController(DainoDatabaseService store) {
         this.store = store;
     }
 

@@ -22,7 +22,7 @@ import org.apache.pdfbox.text.PDFTextStripperByArea;
 import com.daino.app.common.ApiException;
 import com.daino.app.domain.ScheduleSlot;
 
-final class OfficialCalendarPdfParser {
+public final class OfficialCalendarPdfParser {
 
     private static final List<String> DAYS = List.of("Lunes", "Martes", "Miércoles", "Jueves", "Viernes");
     private static final Pattern GROUP_PATTERN = Pattern.compile("GRUPO/GRADO:\\s*([A-Z0-9-]+)", Pattern.CASE_INSENSITIVE);
@@ -34,7 +34,7 @@ final class OfficialCalendarPdfParser {
     private static final Pattern LEGEND_CODE_PATTERN = Pattern.compile("^([A-Z]-[A-Z0-9]+(?:-\\d+)?|TUTOR[IÍ]A)\\s+(.+)$");
     private static final Pattern TEACHER_START_PATTERN = Pattern.compile("\\s+(Ing\\.|MC\\.|M\\.C\\.|Lcda\\.|Lic\\.|Dr\\.|Dra\\.|Gustavo\\b|[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+\\s+[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+)\\s+");
 
-    ParsedCalendar parse(byte[] bytes, String selectedGroupLabel) {
+    public ParsedCalendar parse(byte[] bytes, String selectedGroupLabel) {
         try (PDDocument document = Loader.loadPDF(bytes)) {
             if (document.isEncrypted()) {
                 throw ApiException.badRequest("El PDF no debe estar encriptado.");
@@ -232,7 +232,7 @@ final class OfficialCalendarPdfParser {
         return "cell-" + row + "-" + day;
     }
 
-    record ParsedCalendar(
+    public record ParsedCalendar(
             int sourcePage,
             int sourcePageCount,
             String program,
