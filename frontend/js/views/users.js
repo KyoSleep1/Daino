@@ -2,7 +2,7 @@
 function renderUsers(){
   return `
     <div class="view-header">
-      <div><h1>Gestión de usuarios</h1><p>Administra a los usuarios del sistema DAINO.</p></div>
+      <div><h1>Gestión de usuarios</h1><p>Administra a los usuarios del sistema Daino.</p></div>
       <button class="btn btn-primary" data-action="create-user">+ Crear usuario</button>
     </div>
     <div class="card">
@@ -92,13 +92,17 @@ function deleteUser(id){
 function editUserModal(id){
   const u = DB.users.find(x=>x.id===id);
   const assignedGroup = u.role === 'student' ? assignedStudentGroup(u.id) : null;
+  const roleOptions = [{value:'student',label:'Alumno'},{value:'teacher',label:'Profesor'},{value:'admin',label:'Administrador'}];
   openModal(`
     <div class="modal-header"><h3>Editar usuario</h3><button class="modal-close" data-close>✕</button></div>
     <div class="modal-body">
       <form id="form-editar-usuario" novalidate>
         <div class="field"><label for="eu-nombre">Nombre</label><input id="eu-nombre" value="${u.name}"><span class="field-error" data-error-for="eu-nombre"></span></div>
         <div class="field"><label for="eu-correo">Correo</label><input id="eu-correo" value="${u.email}"><span class="field-error" data-error-for="eu-correo"></span></div>
-        ${u.role==='student' ? `<div class="field"><label>Grupo</label>${dselHTML('eu-grupo', academicGroupOptions(), assignedGroup?.id || academicGroupOptions()[0]?.value || '', 'Grupo')}<span class="field-error" data-error-for="eu-grupo"></span></div>` : ''}
+        <div class="field"><label>Rol</label>${u.id === SESSION.user.id
+          ? `<input value="${roleLabelOf(u.role)}" disabled><span class="field-hint">No puedes cambiar tu propio rol.</span>`
+          : dselHTML('eu-rol', roleOptions, u.role)}</div>
+        <div class="field" id="eu-grupo-field" ${u.role === 'student' ? '' : 'hidden'}><label>Grupo del alumno</label>${dselHTML('eu-grupo', academicGroupOptions(), assignedGroup?.id || academicGroupOptions()[0]?.value || '', 'Grupo')}<span class="field-error" data-error-for="eu-grupo"></span></div>
         <div class="field">
           <label>Cuenta activa</label>
           <label class="toggle"><input type="checkbox" id="eu-activo" ${u.active?'checked':''}><span class="toggle-slider"></span></label>
@@ -111,6 +115,7 @@ function editUserModal(id){
     </div>
   `);
   wireNameAutoClean('eu-nombre');
+  if(u.id !== SESSION.user.id) registerDsel('eu-rol', role=>{ $('#eu-grupo-field').hidden = role !== 'student'; });
 }
 
 async function saveUserEdit(id){
@@ -121,17 +126,19 @@ async function saveUserEdit(id){
   if(!nameCheck.valid){ setError('eu-nombre', nameCheck.message); ok=false; } else setError('eu-nombre','');
   if(!emailCheck.valid){ setError('eu-correo', emailCheck.message); ok=false; } else setError('eu-correo','');
   const u = DB.users.find(x=>x.id===id);
+  const role = $('#eu-rol')?.dataset.value || u.role;
   const groupId = Number($('#eu-grupo')?.dataset.value || 0);
-  if(u?.role === 'student' && !DB.groups.some(g=>g.id===groupId)){ setError('eu-grupo','Selecciona un grupo válido.'); ok=false; } else setError('eu-grupo','');
+  if(role === 'student' && !DB.groups.some(g=>g.id===groupId)){ setError('eu-grupo','Selecciona un grupo válido.'); ok=false; } else setError('eu-grupo','');
   if(!ok){ toast('error','No se pudo guardar','Revisa los campos marcados.'); return; }
 
   try{
     await DainoApi.updateUser(id, {
       name: nameCheck.normalized,
       email,
+      role,
       active: $('#eu-activo').checked,
     });
-    if(u.role === 'student') await DainoApi.updateStudentGroup(u.id, groupId);
+    if(role === 'student') await DainoApi.updateStudentGroup(u.id, groupId);
     closeModal();
     toast('success','Usuario actualizado','Los cambios se guardaron correctamente.');
     render();

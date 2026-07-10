@@ -3,7 +3,7 @@
    ============================================================ */
 function login(user, role, accessToken=null, options={}){
   SESSION = { loggedIn:true, role, user, accessToken };
-  if(accessToken) persistDainoSession(accessToken);
+  persistDainoSession(accessToken, user.id);
   $('#auth-root').style.display = 'none';
   $('#app-root').hidden = false;
 
@@ -29,12 +29,22 @@ function logout(){
   $('#form-login').reset();
   setError('login-email',''); setError('login-pass','');
   showAuthScreen('login');
-  toast('info','Sesión cerrada','Vuelve pronto a DAINO.');
+  toast('info','Sesión cerrada','Vuelve pronto a Daino.');
 }
 
 async function restorePersistedSession(){
-  if(DAINO_CONFIG.useMockData) return false;
   const saved = storedDainoSession();
+  if(DAINO_CONFIG.useMockData){
+    const user = saved?.mode === 'mock' && Number.isFinite(Number(saved.userId))
+      ? DB.users.find(item=>Number(item.id) === Number(saved.userId))
+      : null;
+    if(!user || !user.active){
+      clearDainoSession();
+      return false;
+    }
+    login(user, user.role, null, { silent:true });
+    return true;
+  }
   if(!saved?.accessToken) return false;
   SESSION.accessToken = saved.accessToken;
   try{

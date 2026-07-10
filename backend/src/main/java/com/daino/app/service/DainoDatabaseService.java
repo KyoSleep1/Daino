@@ -225,14 +225,16 @@ public class DainoDatabaseService {
     }
 
     @Transactional
-    public User updateUser(long id, String rawName, String rawEmail, Boolean active) {
+    public User updateUser(long id, String rawName, String rawEmail, Role requestedRole, Boolean active) {
         User current = requireUser(id);
         validateFullName(rawName);
         String name = normalizeName(rawName);
         String email = validateInstitutionalEmail(rawEmail);
         ensureEmailAvailable(email, id);
-        jdbc.update("UPDATE app_user SET full_name = ?, email = ?, active = ? WHERE id_user = ?", name, email,
-                active == null ? current.active() : active, id);
+        Role targetRole = requestedRole == null ? current.role() : requestedRole;
+        migrateUserRole(current, targetRole, name, email);
+        jdbc.update("UPDATE app_user SET full_name = ?, email = ?, role = ?, active = ? WHERE id_user = ?", name, email,
+                targetRole.name(), active == null ? current.active() : active, id);
         jdbc.update("UPDATE student SET full_name = ?, email = ? WHERE id_user = ?", name, email, id);
         jdbc.update("UPDATE teacher SET full_name = ?, email = ? WHERE id_user = ?", name, email, id);
         return requireUser(id);
@@ -245,7 +247,7 @@ public class DainoDatabaseService {
     }
 
     public User updateProfile(long userId, String rawName, String rawEmail) {
-        return updateUser(userId, rawName, rawEmail, null);
+        return updateUser(userId, rawName, rawEmail, null, null);
     }
 
     @Transactional
@@ -318,7 +320,7 @@ public class DainoDatabaseService {
         if (user.role() != Role.teacher) {
             throw ApiException.badRequest("El usuario no es profesor.");
         }
-        updateUser(id, rawName, rawEmail, user.active());
+        updateUser(id, rawName, rawEmail, Role.teacher, user.active());
         jdbc.update("UPDATE teacher SET academic_area = ?, biography = ?, contact = ? WHERE id_user = ?",
                 requireText(academy, "La academia es obligatoria."), bio == null ? "" : bio.trim(), phone == null ? "" : phone.trim(), id);
         return teacherProfileFor(requireUser(id));
@@ -509,6 +511,30 @@ public class DainoDatabaseService {
     private UserNote mapNote(java.sql.ResultSet rs) throws java.sql.SQLException {
         return new UserNote(rs.getLong("id"), rs.getLong("id_user"), rs.getString("title"), rs.getObject("note_date", LocalDate.class),
                 rs.getObject("note_time", LocalTime.class), rs.getString("info"));
+    }
+
+    private void migrateUserRole(User current, Role targetRole, String name, String email) {
+        if (current.role() == targetRole) return;
+
+        if (current.role() == Role.teacher) {
+            Long assignments = jdbc.queryForObject(
+                    "SELECT COUNT(*) FROM taught_subjects ts JOIN teacher t ON t.id_teacher = ts.id_teacher WHERE t.id_user = ?",
+                    Long.class, current.id());
+            if (assignments != null && assignments > 0) {
+                throw ApiException.badRequest("No se puede cambiar el rol de un profesor con materias asignadas.");
+            }
+            jdbc.update("DELETE FROM teacher WHERE id_user = ?", current.id());
+        } else if (current.role() == Role.student) {
+            jdbc.update("DELETE FROM student WHERE id_user = ?", current.id());
+        }
+
+        if (targetRole == Role.student) {
+            jdbc.update("INSERT INTO student(enrollment, full_name, email, group_name, career, semester, id_user) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                    nextEnrollment(), name, email, "", "", null, current.id());
+        } else if (targetRole == Role.teacher) {
+            jdbc.update("INSERT INTO teacher(full_name, email, academic_area, biography, contact, profile_picture, id_user) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                    name, email, "Sin academia", "", "", "", current.id());
+        }
     }
 
     private User requireUser(long id) {

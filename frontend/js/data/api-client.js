@@ -91,8 +91,11 @@ function storedDainoSession(){
   }
 }
 
-function persistDainoSession(accessToken){
-  try{ window.localStorage.setItem(DAINO_SESSION_STORAGE_KEY, JSON.stringify({ accessToken })); }
+function persistDainoSession(accessToken, mockUserId=null){
+  const session = accessToken
+    ? { mode:'api', accessToken }
+    : { mode:'mock', userId:Number(mockUserId) };
+  try{ window.localStorage.setItem(DAINO_SESSION_STORAGE_KEY, JSON.stringify(session)); }
   catch(_error){}
 }
 
@@ -125,7 +128,9 @@ async function dainoRequest(path, options={}){
   if(!response.ok){
     if(response.status === 401) clearDainoSession();
     const details = Array.isArray(payload?.details) && payload.details.length ? ` ${payload.details.join(' ')}` : '';
-    throw new Error(`${payload?.message || payload || response.statusText}${details}`.trim());
+    const error = new Error(`${payload?.message || payload || response.statusText}${details}`.trim());
+    error.status = response.status;
+    throw error;
   }
 
   return payload;
@@ -229,6 +234,40 @@ function mockDeleteUser(id){
     });
   }
   DB.users = removeById(DB.users, id);
+}
+
+function mockUpdateUser(id, payload){
+  const user = DB.users.find(item=>Number(item.id) === Number(id));
+  if(!user) throw new Error('El usuario no existe.');
+  const previousRole = user.role;
+  const nextRole = payload.role || previousRole;
+
+  if(previousRole === 'teacher' && nextRole !== 'teacher' && DB.groups.some(group=>Number(group.teacherId) === Number(user.id))){
+    throw new Error('No se puede cambiar el rol de un profesor con materias asignadas.');
+  }
+  if(previousRole === 'student' && nextRole !== 'student'){
+    const enrollment = studentGroupEnrollment(user.id);
+    if(enrollment?.groupId) adjustAcademicGroupStudentCount(enrollment.groupId, -1);
+    DB.enrollments = DB.enrollments.filter(item=>Number(item.studentId) !== Number(user.id));
+  }
+  if(previousRole === 'teacher' && nextRole !== 'teacher') DB.teachers = removeById(DB.teachers, user.id);
+
+  Object.assign(user, payload, { role:nextRole });
+  if(previousRole !== nextRole && nextRole === 'student'){
+    user.studentNumber = String(Date.now()).slice(-10);
+    user.career = '';
+    user.term = null;
+    user.academy = null;
+  }
+  if(previousRole !== nextRole && nextRole === 'teacher'){
+    user.studentNumber = null;
+    user.career = '';
+    user.term = null;
+    user.academy = 'Sin academia';
+  }
+  syncMockTeacherFromUser(user);
+  recomputeMockTeacherMetadata();
+  return user;
 }
 
 function mockDeleteSubject(id){
@@ -342,10 +381,7 @@ const DainoApi = {
 
   async updateUser(id, payload){
     if(this.useMockData){
-      const user = DB.users.find(item=>Number(item.id) === Number(id));
-      Object.assign(user, payload);
-      syncMockTeacherFromUser(user);
-      return user;
+      return mockUpdateUser(id, payload);
     }
     const user = normalizeUser(await dainoRequest(`/users/${id}`, { method:'PUT', json:payload }));
     await refreshBootstrap();
@@ -549,6 +585,11 @@ const DainoApi = {
 
 async function initializeDainoData(){
   if(DAINO_CONFIG.useMockData) return DB;
-  applyBootstrapData(await dainoRequest('/bootstrap/catalog'));
+  try{
+    applyBootstrapData(await dainoRequest('/bootstrap/catalog'));
+  }catch(error){
+    // A missing or expired session must leave the public login page usable.
+    if(error.status !== 401 && error.status !== 403) throw error;
+  }
   return DB;
 }

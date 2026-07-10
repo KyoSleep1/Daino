@@ -52,8 +52,11 @@ public class UserController {
 
     @PutMapping("/{id}")
     public UserDto updateUser(@PathVariable long id, @Valid @RequestBody UpdateUserRequest request) {
-        currentUser.requireAdmin();
-        return UserDto.from(store.updateUser(id, request.name(), request.email(), request.active()));
+        var actor = currentUser.requireAdmin();
+        if (actor.id() == id && request.role() != null && actor.role() != request.role()) {
+            throw com.daino.app.common.ApiException.badRequest("No puedes cambiar tu propio rol.");
+        }
+        return UserDto.from(store.updateUser(id, request.name(), request.email(), request.role(), request.active()));
     }
 
     @DeleteMapping("/{id}")
@@ -91,6 +94,7 @@ public class UserController {
     public record UpdateUserRequest(
             @NotBlank String name,
             @NotBlank @Email String email,
+            Role role,
             Boolean active) {
     }
 
