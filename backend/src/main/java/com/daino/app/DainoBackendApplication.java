@@ -1,5 +1,6 @@
 package com.daino.app;
 
+import com.daino.app.model.Enrollment;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 

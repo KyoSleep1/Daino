@@ -17,8 +17,8 @@ import org.springframework.http.MediaType;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
 
-import com.daino.app.domain.Role;
-import com.daino.app.domain.User;
+import com.daino.app.model.Role;
+import com.daino.app.model.User;
 import com.daino.app.security.JwtService;
 
 @SpringBootTest @AutoConfigureMockMvc @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)

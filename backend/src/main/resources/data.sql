@@ -1,15 +1,15 @@
 INSERT INTO faculty (id, name, acronym, active) VALUES
-    (1, 'Ingenieria en Tecnologias de la Informacion e Innovacion Digital', 'TIID', TRUE),
-    (2, 'Ingenieria en Biotecnologia', 'BT', TRUE),
-    (3, 'Ingenieria Mecatronica', 'MEC', TRUE),
-    (4, 'Ingenieria Biomedica', 'BIOM', TRUE),
-    (5, 'Ingenieria en Logistica', 'LOG', TRUE),
-    (6, 'Ingenieria en Animacion y Efectos Visuales', 'AEV', TRUE),
-    (7, 'Ingenieria en Nanotecnologia', 'NANO', TRUE),
-    (8, 'Ingenieria en Energia y Desarrollo Sostenible', 'EDS', TRUE),
-    (9, 'Ingenieria Ambiental y Sustentabilidad', 'AS', TRUE),
-    (10, 'Licenciatura en Terapia Fisica', 'TF', TRUE),
-    (11, 'Licenciatura en Administracion', 'A', TRUE);
+    (1, 'Ingeniería en Tecnologías de la Información e Innovación Digital', 'TIID', TRUE),
+    (2, 'Ingeniería en Biotecnología', 'BT', TRUE),
+    (3, 'Ingeniería Mecatrónica', 'MEC', TRUE),
+    (4, 'Ingeniería Biomédica', 'BIOM', TRUE),
+    (5, 'Ingeniería en Logística', 'LOG', TRUE),
+    (6, 'Ingeniería en Animación y Efectos Visuales', 'AEV', TRUE),
+    (7, 'Ingeniería en Nanotecnología', 'NANO', TRUE),
+    (8, 'Ingeniería en Energía y Desarrollo Sostenible', 'EDS', TRUE),
+    (9, 'Ingeniería Ambiental y Sustentabilidad', 'AS', TRUE),
+    (10, 'Licenciatura en Terapia Física', 'TF', TRUE),
+    (11, 'Licenciatura en Administración', 'A', TRUE);
 
 INSERT INTO student_group (faculty_id, section_number, term_number, label)
 SELECT f.id, sections.section_number, terms.term_number,
@@ -27,33 +27,33 @@ INSERT INTO academic_period (id, year_value, code, name, start_date, end_date) V
     (6, 2027, 'SEP_DEC', 'September - December 2027', '2027-09-02', '2027-12-19');
 
 INSERT INTO app_user (id, full_name, email, password_hash, role) VALUES
-    (1, 'Eduardo Adan Sarabia Herrera', 'eduardo.sarabia@upsin.edu.mx', '$2y$10$5nxIzJ6H/YvVF1QpScl.S./0gBoe9tVwa8ME9LR3G5lwYJCTYFIkG', 'admin'),
-    (2, 'Joshua Contreras Lopez', 'joshua.contreras@upsin.edu.mx', '$2y$10$5nxIzJ6H/YvVF1QpScl.S./0gBoe9tVwa8ME9LR3G5lwYJCTYFIkG', 'admin'),
-    (3, 'Luis Mario Rochin Angulo', 'luis.rochin@upsin.edu.mx', '$2y$10$5nxIzJ6H/YvVF1QpScl.S./0gBoe9tVwa8ME9LR3G5lwYJCTYFIkG', 'admin'),
+    (1, 'Eduardo Adán Sarabia Herrera', 'eduardo.sarabia@upsin.edu.mx', '$2y$10$5nxIzJ6H/YvVF1QpScl.S./0gBoe9tVwa8ME9LR3G5lwYJCTYFIkG', 'admin'),
+    (2, 'Joshua Contreras López', 'joshua.contreras@upsin.edu.mx', '$2y$10$5nxIzJ6H/YvVF1QpScl.S./0gBoe9tVwa8ME9LR3G5lwYJCTYFIkG', 'admin'),
+    (3, 'Luis Mario Rochín Angulo', 'luis.rochin@upsin.edu.mx', '$2y$10$5nxIzJ6H/YvVF1QpScl.S./0gBoe9tVwa8ME9LR3G5lwYJCTYFIkG', 'admin'),
     (4, 'Carlos David Vera Arellano', 'carlos.vera@upsin.edu.mx', '$2y$10$5nxIzJ6H/YvVF1QpScl.S./0gBoe9tVwa8ME9LR3G5lwYJCTYFIkG', 'admin'),
-    (5, 'Gustavo Alonso Rendon Castillo', 'grendon@upsin.edu.mx', '$2y$10$5nxIzJ6H/YvVF1QpScl.S./0gBoe9tVwa8ME9LR3G5lwYJCTYFIkG', 'teacher'),
-    (6, 'Daniel Omar Cuellar Alvarez', 'dcuellar@upsin.edu.mx', '$2y$10$5nxIzJ6H/YvVF1QpScl.S./0gBoe9tVwa8ME9LR3G5lwYJCTYFIkG', 'teacher'),
-    (7, 'Rosa Elena Mejia Castro', 'rmejia@upsin.edu.mx', '$2y$10$5nxIzJ6H/YvVF1QpScl.S./0gBoe9tVwa8ME9LR3G5lwYJCTYFIkG', 'teacher'),
-    (8, 'Gloria Irene Tellez Rodriguez', 'gtellez@upsin.edu.mx', '$2y$10$5nxIzJ6H/YvVF1QpScl.S./0gBoe9tVwa8ME9LR3G5lwYJCTYFIkG', 'teacher'),
+    (5, 'Gustavo Alonso Rendón Castillo', 'grendon@upsin.edu.mx', '$2y$10$5nxIzJ6H/YvVF1QpScl.S./0gBoe9tVwa8ME9LR3G5lwYJCTYFIkG', 'teacher'),
+    (6, 'Daniel Omar Cuéllar Álvarez', 'dcuellar@upsin.edu.mx', '$2y$10$5nxIzJ6H/YvVF1QpScl.S./0gBoe9tVwa8ME9LR3G5lwYJCTYFIkG', 'teacher'),
+    (7, 'Rosa Elena Mejía Castro', 'rmejia@upsin.edu.mx', '$2y$10$5nxIzJ6H/YvVF1QpScl.S./0gBoe9tVwa8ME9LR3G5lwYJCTYFIkG', 'teacher'),
+    (8, 'Gloria Irene Téllez Rodríguez', 'gtellez@upsin.edu.mx', '$2y$10$5nxIzJ6H/YvVF1QpScl.S./0gBoe9tVwa8ME9LR3G5lwYJCTYFIkG', 'teacher'),
     (9, 'Lizette Peralta Partida', 'lperalta@upsin.edu.mx', '$2y$10$5nxIzJ6H/YvVF1QpScl.S./0gBoe9tVwa8ME9LR3G5lwYJCTYFIkG', 'teacher'),
-    (10, 'Melissa Osuna Cardenas', 'mosuna@upsin.edu.mx', '$2y$10$5nxIzJ6H/YvVF1QpScl.S./0gBoe9tVwa8ME9LR3G5lwYJCTYFIkG', 'teacher'),
-    (11, 'Patricia Guadalupe Torrero Martinez', 'ptorrero@upsin.edu.mx', '$2y$10$5nxIzJ6H/YvVF1QpScl.S./0gBoe9tVwa8ME9LR3G5lwYJCTYFIkG', 'teacher');
+    (10, 'Melissa Osuna Cárdenas', 'mosuna@upsin.edu.mx', '$2y$10$5nxIzJ6H/YvVF1QpScl.S./0gBoe9tVwa8ME9LR3G5lwYJCTYFIkG', 'teacher'),
+    (11, 'Patricia Guadalupe Torrero Martínez', 'ptorrero@upsin.edu.mx', '$2y$10$5nxIzJ6H/YvVF1QpScl.S./0gBoe9tVwa8ME9LR3G5lwYJCTYFIkG', 'teacher');
 
 INSERT INTO admin_profile (user_id) VALUES (1), (2), (3), (4);
 INSERT INTO teacher_profile (user_id, academic_area, biography, contact) VALUES
-    (5, 'Matematicas', 'Profesor con experiencia en matematicas.', ''), (6, 'Informatica', 'Especialista en programacion.', ''),
-    (7, 'Lenguas', 'Profesora de ingles.', ''), (8, 'Ambientes digitales', 'Especialista en diseno digital.', ''),
-    (9, 'Ciencias Sociales', 'Profesora de formacion humanista.', ''), (10, 'Programacion', 'Especialista en desarrollo de software.', ''),
-    (11, 'Ingenieria', 'Profesora de ingenieria.', '');
+    (5, 'Matemáticas', 'Profesor con experiencia en matemáticas.', ''), (6, 'Informática', 'Especialista en programación.', ''),
+    (7, 'Lenguas', 'Profesora de inglés.', ''), (8, 'Ambientes digitales', 'Especialista en diseño digital.', ''),
+    (9, 'Ciencias Sociales', 'Profesora de formación humanista.', ''), (10, 'Programación', 'Especialista en desarrollo de software.', ''),
+    (11, 'Ingeniería', 'Profesora de ingeniería.', '');
 
 INSERT INTO subject (id, name, credits, description) VALUES
-    (1, 'Ingles I', 6, 'Desarrollo de habilidades del idioma ingles nivel I'), (2, 'Desarrollo Humano Y Valores', 6, 'Formacion en valores y desarrollo personal'), (3, 'Fundamentos Matematicos', 8, 'Bases matematicas para ingenieria'), (4, 'Fundamentos De Redes', 8, 'Introduccion a redes de computadoras'), (5, 'Fisica', 8, 'Principios fundamentales de la fisica'), (6, 'Fundamentos De Programacion', 8, 'Introduccion a la logica y programacion'), (7, 'Comunicacion Y Habilidades Digitales', 6, 'Comunicacion efectiva y competencias digitales'),
-    (8, 'Ingles II', 6, 'Desarrollo de habilidades del idioma ingles nivel II'), (9, 'Habilidades Socioemocionales Y Manejo De Conflictos', 6, 'Gestion emocional y resolucion de conflictos'), (10, 'Calculo Diferencial', 8, 'Fundamentos del calculo diferencial'), (11, 'Conmutacion Y Enrutamiento De Redes', 8, 'Configuracion de switches y routers'), (12, 'Probabilidad Y Estadistica', 8, 'Fundamentos de probabilidad y estadistica'), (13, 'Programacion Estructurada', 8, 'Programacion estructurada'), (14, 'Sistemas Operativos', 8, 'Fundamentos y administracion de sistemas operativos'),
-    (15, 'Ingles III', 6, 'Desarrollo de habilidades del idioma ingles nivel III'), (16, 'Desarrollo Del Pensamiento Y Toma De Decisiones', 6, 'Pensamiento critico y toma de decisiones'), (17, 'Calculo Integral', 8, 'Calculo integral y aplicaciones'), (18, 'Topicos De Calidad Para El Diseno De Software', 8, 'Estandares y metricas de calidad'), (19, 'Bases De Datos', 8, 'Fundamentos de bases de datos relacionales'), (20, 'Programacion Orientada A Objetos', 8, 'Paradigma orientado a objetos'), (21, 'Proyecto Integrador I', 6, 'Proyecto integrador primera etapa'),
-    (22, 'Ingles IV', 6, 'Desarrollo de habilidades del idioma ingles nivel IV'), (23, 'Etica Profesional', 6, 'Principios eticos profesionales'), (24, 'Calculo De Varias Variables', 8, 'Calculo de varias variables'), (25, 'Aplicaciones Web', 8, 'Desarrollo de aplicaciones web'), (26, 'Estructura De Datos', 8, 'Organizacion y manejo de estructuras de datos'), (27, 'Desarrollo De Aplicaciones Moviles', 8, 'Diseno y desarrollo de apps moviles'), (28, 'Analisis Y Diseno De Software', 8, 'Metodologias para analisis y diseno'),
-    (29, 'Ingles V', 6, 'Desarrollo de habilidades del idioma ingles nivel V'), (30, 'Liderazgo De Equipos De Alto Desempeno', 6, 'Gestion de equipos'), (31, 'Ecuaciones Diferenciales', 8, 'Resolucion de ecuaciones diferenciales'), (32, 'Aplicaciones Web Orientadas A Servicios', 8, 'Desarrollo de servicios web y APIs'), (33, 'Bases De Datos Avanzadas', 8, 'Tecnicas avanzadas de bases de datos'), (34, 'Estandares Y Metricas Para El Desarrollo De Software', 8, 'Metricas del ciclo de vida'), (35, 'Proyecto Integrador II', 6, 'Proyecto integrador segunda etapa'),
-    (36, 'Ingles VI', 6, 'Desarrollo de habilidades del idioma ingles nivel VI'), (37, 'Habilidades Gerenciales', 6, 'Competencias para gestion empresarial'), (38, 'Formulacion De Proyectos De Tecnologia', 8, 'Formulacion de proyectos'), (39, 'Fundamentos De Inteligencia Artificial', 8, 'Introduccion a inteligencia artificial'), (40, 'Etica Y Legislacion En Tecnologias De La Informacion', 6, 'Marco legal y etico de TI'), (41, 'Optativa I', 6, 'Materia optativa primer bloque'), (42, 'Seguridad Informatica', 8, 'Fundamentos de ciberseguridad'),
-    (43, 'Ingles VII', 6, 'Desarrollo de habilidades del idioma ingles nivel VII'), (44, 'Electronica Digital', 8, 'Electronica digital aplicada'), (45, 'Gestion De Proyectos De Tecnologia', 8, 'Administracion de proyectos'), (46, 'Programacion Para Inteligencia Artificial', 8, 'Soluciones con IA'), (47, 'Administracion De Servidores', 8, 'Gestion de servidores'), (48, 'Optativa II', 6, 'Materia optativa segundo bloque'), (49, 'Informatica Forense', 8, 'Analisis forense digital'),
-    (50, 'Ingles VIII', 6, 'Desarrollo de habilidades del idioma ingles nivel VIII'), (51, 'Internet De Las Cosas', 8, 'Fundamentos y aplicaciones de IoT'), (52, 'Evaluacion De Proyectos De Tecnologia', 8, 'Evaluacion de proyectos'), (53, 'Ciencia De Datos', 8, 'Analisis y procesamiento de datos'), (54, 'Tecnologias Disruptivas', 8, 'Tecnologias emergentes'), (55, 'Optativa III', 6, 'Materia optativa tercer bloque'), (56, 'Proyecto Integrador III', 6, 'Proyecto integrador tercera etapa');
+    (1, 'Inglés I', 6, 'Desarrollo de habilidades del idioma inglés nivel I'), (2, 'Desarrollo Humano y Valores', 6, 'Formación en valores y desarrollo personal'), (3, 'Fundamentos Matemáticos', 8, 'Bases matemáticas para ingeniería'), (4, 'Fundamentos de Redes', 8, 'Introducción a redes de computadoras'), (5, 'Física', 8, 'Principios fundamentales de la física'), (6, 'Fundamentos de Programación', 8, 'Introducción a la lógica y programación'), (7, 'Comunicación y Habilidades Digitales', 6, 'Comunicación efectiva y competencias digitales'),
+    (8, 'Inglés II', 6, 'Desarrollo de habilidades del idioma inglés nivel II'), (9, 'Habilidades Socioemocionales y Manejo de Conflictos', 6, 'Gestión emocional y resolución de conflictos'), (10, 'Cálculo Diferencial', 8, 'Fundamentos del cálculo diferencial'), (11, 'Conmutación y Enrutamiento de Redes', 8, 'Configuración de switches y routers'), (12, 'Probabilidad y Estadística', 8, 'Fundamentos de probabilidad y estadística'), (13, 'Programación Estructurada', 8, 'Programación estructurada'), (14, 'Sistemas Operativos', 8, 'Fundamentos y administración de sistemas operativos'),
+    (15, 'Inglés III', 6, 'Desarrollo de habilidades del idioma inglés nivel III'), (16, 'Desarrollo del Pensamiento y Toma de Decisiones', 6, 'Pensamiento crítico y toma de decisiones'), (17, 'Cálculo Integral', 8, 'Cálculo integral y aplicaciones'), (18, 'Tópicos de Calidad para el Diseño de Software', 8, 'Estándares y métricas de calidad'), (19, 'Bases de Datos', 8, 'Fundamentos de bases de datos relacionales'), (20, 'Programación Orientada a Objetos', 8, 'Paradigma orientado a objetos'), (21, 'Proyecto Integrador I', 6, 'Proyecto integrador primera etapa'),
+    (22, 'Inglés IV', 6, 'Desarrollo de habilidades del idioma inglés nivel IV'), (23, 'Ética Profesional', 6, 'Principios éticos profesionales'), (24, 'Cálculo de Varias Variables', 8, 'Cálculo de varias variables'), (25, 'Aplicaciones Web', 8, 'Desarrollo de aplicaciones web'), (26, 'Estructura de Datos', 8, 'Organización y manejo de estructuras de datos'), (27, 'Desarrollo de Aplicaciones Móviles', 8, 'Diseño y desarrollo de apps móviles'), (28, 'Análisis y Diseño de Software', 8, 'Metodologías para análisis y diseño'),
+    (29, 'Inglés V', 6, 'Desarrollo de habilidades del idioma inglés nivel V'), (30, 'Liderazgo de Equipos de Alto Desempeño', 6, 'Gestión de equipos'), (31, 'Ecuaciones Diferenciales', 8, 'Resolución de ecuaciones diferenciales'), (32, 'Aplicaciones Web Orientadas a Servicios', 8, 'Desarrollo de servicios web y APIs'), (33, 'Bases de Datos Avanzadas', 8, 'Técnicas avanzadas de bases de datos'), (34, 'Estándares y Métricas para el Desarrollo de Software', 8, 'Métricas del ciclo de vida'), (35, 'Proyecto Integrador II', 6, 'Proyecto integrador segunda etapa'),
+    (36, 'Inglés VI', 6, 'Desarrollo de habilidades del idioma inglés nivel VI'), (37, 'Habilidades Gerenciales', 6, 'Competencias para gestión empresarial'), (38, 'Formulación de Proyectos de Tecnología', 8, 'Formulación de proyectos'), (39, 'Fundamentos de Inteligencia Artificial', 8, 'Introducción a inteligencia artificial'), (40, 'Ética y Legislación en Tecnologías de la Información', 6, 'Marco legal y ético de TI'), (41, 'Optativa I', 6, 'Materia optativa primer bloque'), (42, 'Seguridad Informática', 8, 'Fundamentos de ciberseguridad'),
+    (43, 'Inglés VII', 6, 'Desarrollo de habilidades del idioma inglés nivel VII'), (44, 'Electrónica Digital', 8, 'Electrónica digital aplicada'), (45, 'Gestión de Proyectos de Tecnología', 8, 'Administración de proyectos'), (46, 'Programación para Inteligencia Artificial', 8, 'Soluciones con IA'), (47, 'Administración de Servidores', 8, 'Gestión de servidores'), (48, 'Optativa II', 6, 'Materia optativa segundo bloque'), (49, 'Informática Forense', 8, 'Análisis forense digital'),
+    (50, 'Inglés VIII', 6, 'Desarrollo de habilidades del idioma inglés nivel VIII'), (51, 'Internet de las Cosas', 8, 'Fundamentos y aplicaciones de IoT'), (52, 'Evaluación de Proyectos de Tecnología', 8, 'Evaluación de proyectos'), (53, 'Ciencia de Datos', 8, 'Análisis y procesamiento de datos'), (54, 'Tecnologías Disruptivas', 8, 'Tecnologías emergentes'), (55, 'Optativa III', 6, 'Materia optativa tercer bloque'), (56, 'Proyecto Integrador III', 6, 'Proyecto integrador tercera etapa');
 
 INSERT INTO app_setting (setting_key, setting_value) VALUES ('student_self_registration_enabled', 'true');

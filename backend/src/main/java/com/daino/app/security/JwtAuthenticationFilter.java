@@ -15,16 +15,16 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
-import com.daino.app.domain.User;
-import com.daino.app.service.DainoDatabaseService;
+import com.daino.app.model.User;
+import com.daino.app.service.UserService;
 
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtService jwt;
-    private final DainoDatabaseService users;
+    private final UserService users;
 
-    public JwtAuthenticationFilter(JwtService jwt, DainoDatabaseService users) {
+    public JwtAuthenticationFilter(JwtService jwt, UserService users) {
         this.jwt = jwt;
         this.users = users;
     }
@@ -37,12 +37,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             try {
                 AuthenticatedUser claim = jwt.verify(header.substring(7));
                 User user = users.authenticatedUser(claim.id());
-                if (!user.active() || user.role() != claim.role()) {
+                if (!user.isActive() || user.getRole() != claim.role()) {
                     throw new IllegalArgumentException("Sesión inválida.");
                 }
-                AuthenticatedUser principal = new AuthenticatedUser(user.id(), user.role());
+                AuthenticatedUser principal = new AuthenticatedUser(user.getId(), user.getRole());
                 SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(principal, null,
-                        List.of(new SimpleGrantedAuthority("ROLE_" + user.role().name().toUpperCase()))));
+                        List.of(new SimpleGrantedAuthority("ROLE_" + user.getRole().name().toUpperCase()))));
             } catch (RuntimeException exception) {
                 SecurityContextHolder.clearContext();
             }

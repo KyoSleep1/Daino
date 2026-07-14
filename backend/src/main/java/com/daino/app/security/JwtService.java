@@ -14,9 +14,9 @@ import javax.crypto.spec.SecretKeySpec;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-import com.daino.app.common.ApiException;
-import com.daino.app.domain.Role;
-import com.daino.app.domain.User;
+import com.daino.app.controller.exception.ApiException;
+import com.daino.app.model.Role;
+import com.daino.app.model.User;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -48,8 +48,8 @@ public class JwtService {
     public String issue(User user) {
         Instant now = clock.instant();
         return signed(Map.of(
-                "sub", user.id(),
-                "role", user.role().name(),
+                "sub", user.getId(),
+                "role", user.getRole().name(),
                 "iat", now.getEpochSecond(),
                 "exp", now.plus(expiration).getEpochSecond()));
     }

@@ -1,6 +1,6 @@
 package com.daino.app.security;
 
-import com.daino.app.domain.Role;
+import com.daino.app.model.Role;
 
 public record AuthenticatedUser(long id, Role role) {
 
