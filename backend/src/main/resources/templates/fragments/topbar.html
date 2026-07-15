@@ -1,0 +1,17 @@
+<header class="topbar" th:fragment="topbar">
+  <button class="menu-btn" id="menu-btn" type="button" aria-label="Abrir menu">
+    <svg class="app-icon"><use href="#icon-menu"></use></svg>
+  </button>
+  <form class="topbar-search" action="#" method="get" role="search">
+    <input type="search" name="q" placeholder="Buscar profesores, materias, notificaciones..." autocomplete="off">
+  </form>
+  <div class="topbar-actions">
+    <a class="icon-btn" href="#" aria-label="Notificaciones">
+      <svg class="app-icon"><use href="#icon-bell"></use></svg>
+      <span class="dot" th:hidden="${(unreadNotifications ?: 0) == 0}"></span>
+    </a>
+    <a class="avatar-btn" href="#" aria-label="Ir a mi cuenta">
+      <span class="avatar small" th:text="${currentUserInitials ?: 'DA'}">DA</span>
+    </a>
+  </div>
+</header>

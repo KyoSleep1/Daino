@@ -29,7 +29,7 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(requests -> requests
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                        .requestMatchers("/", "/index.html", "/css/**", "/js/**", "/partials/**", "/assets/**").permitAll()
+                        .requestMatchers("/", "/index.html", "/css/**", "/js/**", "/assets/**", "/favicon.ico").permitAll()
                         .requestMatchers("/auth/login", "/auth/register", "/auth/verify", "/bootstrap/catalog", "/system/health").permitAll()
                         .requestMatchers("/system/database").hasRole("ADMIN")
                         .anyRequest().authenticated())

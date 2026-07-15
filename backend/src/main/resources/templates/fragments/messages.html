@@ -1,0 +1,14 @@
+<div th:fragment="messages" class="flash-stack" aria-live="polite">
+  <div class="toast success" th:if="${successMessage}">
+    <strong>Operacion completada</strong>
+    <span th:text="${successMessage}">Los cambios se guardaron correctamente.</span>
+  </div>
+  <div class="toast error" th:if="${errorMessage}">
+    <strong>No se pudo completar</strong>
+    <span th:text="${errorMessage}">Revisa la informacion e intenta de nuevo.</span>
+  </div>
+  <div class="toast" th:if="${infoMessage}">
+    <strong>Informacion</strong>
+    <span th:text="${infoMessage}">Mensaje informativo.</span>
+  </div>
+</div>

@@ -445,21 +445,36 @@ Piezas que quedan descartadas como base funcional:
 
 ### Tareas
 
-- [ ] Agregar `spring-boot-starter-thymeleaf`.
-- [ ] Crear `templates/` y `static/`.
-- [ ] Migrar CSS, logo, fuentes e iconos.
-- [ ] Crear el layout principal.
-- [ ] Convertir el sidebar en fragment Thymeleaf.
-- [ ] Convertir la topbar en fragment Thymeleaf.
-- [ ] Crear fragments para mensajes, errores y paginación.
-- [ ] Crear páginas 403, 404 y 500.
-- [ ] Configurar mensajes flash para operaciones exitosas o fallidas.
-- [ ] Verificar que los recursos estáticos funcionen desde el JAR.
+- [x] Agregar `spring-boot-starter-thymeleaf`.
+- [x] Crear `templates/` y `static/`.
+- [x] Migrar CSS, logo, fuentes e iconos.
+- [x] Crear el layout principal.
+- [x] Convertir el sidebar en fragment Thymeleaf.
+- [x] Convertir la topbar en fragment Thymeleaf.
+- [x] Crear fragments para mensajes, errores y paginación.
+- [x] Crear páginas 403, 404 y 500.
+- [x] Configurar mensajes flash para operaciones exitosas o fallidas.
+- [x] Verificar que los recursos estáticos funcionen desde el JAR.
 
 ### Criterio de finalización
 
-- Spring devuelve una página HTML de prueba con el layout y los estilos actuales.
-- La página se visualiza correctamente sin cargar `page-loader.js`.
+- [x] Spring devuelve una página HTML de prueba con el layout y los estilos actuales.
+- [x] La página se visualiza correctamente sin cargar `page-loader.js`.
+
+### Resultado ejecutado
+
+Fecha de ejecución: **2026-07-15**.
+
+| Elemento | Resultado |
+|---|---|
+| Dependencia MVC | Se agregó `spring-boot-starter-thymeleaf` |
+| Página de prueba | `GET /` renderiza `templates/home/preview.html` desde Spring MVC |
+| Layout | `templates/fragments/layout.html` compone sidebar, topbar, mensajes y contenido |
+| Fragments | Sidebar, topbar, mensajes flash, paginación e iconos SVG quedaron como fragments Thymeleaf |
+| Recursos estáticos | CSS y assets del legado se copiaron a `backend/src/main/resources/static/` |
+| Páginas de error | Se agregaron plantillas `403`, `404` y `500` |
+| JavaScript legado | La página de prueba no carga `page-loader.js`; sólo usa `static/js/app-shell.js` para abrir/cerrar el sidebar móvil |
+| Verificación JAR | `./gradlew bootJar` generó el JAR con `BOOT-INF/classes/static/css/styles.css`, `BOOT-INF/classes/static/assets/logo.png` y las plantillas Thymeleaf |
 
 ## Fase 3 — Autenticación web
 

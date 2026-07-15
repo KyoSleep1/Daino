@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="es" th:fragment="shell(title, activePage, content)" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title th:text="${title} + ' | Daino'">Daino</title>
+  <link rel="icon" type="image/png" th:href="@{/assets/logo.png}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Benne&family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" th:href="@{/css/styles.css}">
+  <script defer th:src="@{/js/app-shell.js}"></script>
+</head>
+<body>
+  <th:block th:replace="~{fragments/icons :: icons}"></th:block>
+  <div id="app-root" class="app-shell">
+    <th:block th:replace="~{fragments/sidebar :: sidebar(${activePage})}"></th:block>
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+    <div class="main-col">
+      <th:block th:replace="~{fragments/topbar :: topbar}"></th:block>
+      <main class="view-area" id="view-area">
+        <th:block th:replace="~{fragments/messages :: messages}"></th:block>
+        <th:block th:replace="${content}"></th:block>
+      </main>
+    </div>
+  </div>
+</body>
+</html>

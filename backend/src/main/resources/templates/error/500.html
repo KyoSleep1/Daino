@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html lang="es" th:replace="~{fragments/layout :: shell('Error interno', 'status', ~{::section})}" xmlns:th="http://www.thymeleaf.org">
+<body>
+<section class="empty-state">
+  <strong>Ocurrio un error inesperado</strong>
+  <p>Intenta nuevamente en unos minutos.</p>
+  <a class="btn btn-primary" th:href="@{/}">Volver al inicio</a>
+</section>
+</body>
+</html>

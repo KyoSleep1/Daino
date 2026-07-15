@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es" th:replace="~{fragments/layout :: shell(${pageTitle}, 'home', ~{::section})}" xmlns:th="http://www.thymeleaf.org">
+<body>
+<section class="view-fade">
+  <div class="view-header">
+    <div>
+      <h1>Base Spring MVC</h1>
+      <p>Layout, recursos estaticos y fragments Thymeleaf cargados desde Spring.</p>
+    </div>
+    <a class="btn btn-primary" href="#">Accion primaria</a>
+  </div>
+
+  <div class="grid grid-4">
+    <article class="card stat-card">
+      <span class="stat-label">Plantillas</span>
+      <strong class="stat-value">MVC</strong>
+      <span class="badge badge-blue">Thymeleaf activo</span>
+    </article>
+    <article class="card stat-card">
+      <span class="stat-label">Recursos</span>
+      <strong class="stat-value">CSS</strong>
+      <span class="badge badge-green">Desde static</span>
+    </article>
+    <article class="card stat-card">
+      <span class="stat-label">Legado</span>
+      <strong class="stat-value">0 JS</strong>
+      <span class="badge badge-amber">Sin page-loader</span>
+    </article>
+    <article class="card stat-card">
+      <span class="stat-label">Shell</span>
+      <strong class="stat-value">OK</strong>
+      <span class="badge badge-blue">Sidebar y topbar</span>
+    </article>
+  </div>
+
+  <div class="widget-grid" style="margin-top:18px">
+    <article class="widget-card">
+      <h3>Mensajes flash</h3>
+      <div class="list-row">
+        <span class="avatar small">OK</span>
+        <span class="list-row-main">
+          <strong>Fragment listo para RedirectAttributes</strong>
+          <span>Soporta mensajes de exito, error e informacion.</span>
+        </span>
+      </div>
+    </article>
+    <article class="widget-card">
+      <h3>Paginacion</h3>
+      <div th:replace="~{fragments/pagination :: pagination(1, 3, '/')}"></div>
+    </article>
+  </div>
+</section>
+</body>
+</html>
