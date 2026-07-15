@@ -2,7 +2,7 @@
 
 ## 1. Objetivo
 
-Reconstruir Daino como una aplicación web monolítica con Spring MVC y Thymeleaf, conservando en lo posible la apariencia, los estilos y la experiencia de las vistas actuales.
+Reconstruir Daino como una aplicación web monolítica con Spring MVC y Thymeleaf, descartando la implementación actual como base funcional, pero conservando en lo posible la apariencia, los estilos y la experiencia de las vistas actuales.
 
 Al finalizar:
 
@@ -12,6 +12,7 @@ Al finalizar:
 - El navegador dejará de mantener una base de datos global y de construir páginas completas con strings.
 - La autenticación web utilizará sesión y cookies seguras, no JWT almacenado en `localStorage`.
 - El dominio tendrá objetos con comportamiento, casos de uso y repositorios claramente separados.
+- El código actual quedará aislado bajo `legacy/` y se usará sólo como referencia cuando sea necesario.
 
 ## 2. Principios de la reconstrucción
 
@@ -22,6 +23,8 @@ Al finalizar:
 5. **La migración se realizará por módulos verticales.** Cada módulo debe quedar funcional antes de continuar con el siguiente.
 6. **Se conservará JDBC inicialmente.** No se mezclará la reconstrucción web con una migración completa a JPA.
 7. **El diseño actual es la referencia visual.** Se reutilizarán las clases CSS y el marcado siempre que sea viable.
+8. **El código existente no condiciona la nueva arquitectura.** Se consulta, pero no se arrastra su estructura ni su lógica.
+9. **Todo legado debe estar aislado.** Si una pieza anterior permanece en el repositorio, vivirá dentro de `legacy/`.
 
 ## 3. Estado actual
 
@@ -216,25 +219,31 @@ OfficialScheduleRepository
 
 Contienen exclusivamente los datos necesarios para una página. No se enviará un objeto equivalente a todo `/bootstrap`.
 
-## 6. Estrategia de compatibilidad durante la migración
+## 6. Estrategia de reconstrucción y manejo del legado
 
-Para migrar un módulo a la vez:
+La decisión actual ya no es coexistir por largo tiempo con la aplicación anterior, sino reconstruir desde la arquitectura objetivo y dejar lo previo únicamente como material de referencia.
 
-- Los endpoints JSON existentes se moverán temporalmente bajo `/api/**`.
-- El frontend antiguo podrá mantenerse temporalmente bajo `/legacy/`.
-- El cliente antiguo se actualizará para consultar `/api/**`.
-- La web nueva utilizará rutas MVC con nombres en español.
-- La API temporal conservará JWT mientras la web nueva utilizará sesión.
+Lineamientos:
 
-Configuraciones de seguridad temporales:
+- Todo lo que hoy existe podrá descartarse como base funcional.
+- Sólo se preservará activamente el diseño visual, assets y referencias de flujo.
+- El código anterior se moverá a `legacy/` cuando siga siendo útil consultarlo.
+- La nueva implementación vivirá fuera de `legacy/` y será la única considerada productiva.
+- No se trasladará la lógica de negocio del cliente viejo; se rediseñará en Java.
+
+Estructura conceptual durante la transición:
 
 ```text
-/api/**     -> JWT, stateless, respuestas JSON
-/legacy/**  -> frontend anterior durante la transición
-/**         -> sesión, CSRF, formularios y HTML
+/legacy/**  -> implementación anterior congelada para consulta
+/backend/** -> nueva aplicación Spring Boot MVC
 ```
 
-Cuando termine la migración se decidirá si la API sigue siendo necesaria. Si no tiene consumidores externos, se eliminará.
+Reglas de uso para `legacy/`:
+
+1. `legacy/` no recibe nuevas funcionalidades.
+2. `legacy/` no define contratos ni arquitectura de la nueva aplicación.
+3. `legacy/` sólo sirve para extraer diseño, copy, comportamiento observable o reglas a reinterpretar correctamente.
+4. Si un fragmento se reutiliza, se adapta al modelo nuevo; no se copia su lógica cliente.
 
 ## 7. Fases de implementación
 
@@ -242,22 +251,197 @@ Cuando termine la migración se decidirá si la API sigue siendo necesaria. Si n
 
 ### Tareas
 
-- [ ] Preservar la refactorización actualmente pendiente en Git.
-- [ ] Crear una rama exclusiva para la reconstrucción.
-- [ ] Confirmar que `./gradlew test` pasa antes de modificar arquitectura.
-- [ ] Inventariar todas las pantallas actuales.
-- [ ] Inventariar las acciones disponibles por rol.
-- [ ] Registrar rutas JSON actuales y sus consumidores.
-- [ ] Identificar reglas duplicadas entre Java y JavaScript.
-- [ ] Conservar capturas o referencias visuales de las pantallas principales.
+- [x] Preservar la refactorización actualmente pendiente en Git.
+- [x] Usar la rama exclusiva `refactor` indicada por el propietario del proyecto.
+- [x] Confirmar que `./gradlew test` pasa antes de modificar arquitectura.
+- [x] Inventariar todas las pantallas actuales.
+- [x] Inventariar las acciones disponibles por rol.
+- [x] Registrar rutas JSON actuales y sus consumidores.
+- [x] Identificar reglas duplicadas entre Java y JavaScript.
+- [x] Conservar capturas o referencias visuales de las pantallas principales.
 
 ### Criterio de finalización
 
-- Existe una referencia verificable del comportamiento y apariencia actuales.
-- La suite inicial pasa.
-- El trabajo pendiente anterior no se pierde ni se mezcla accidentalmente.
+- [x] Existe una referencia verificable del comportamiento y apariencia actuales.
+- [x] La suite inicial pasa.
+- [x] El trabajo pendiente anterior no se pierde ni se mezcla accidentalmente.
 
-## Fase 1 — Base de Spring MVC y Thymeleaf
+### Resultado ejecutado
+
+Fecha de la línea base: **2026-07-14**.
+
+| Elemento | Resultado |
+|---|---|
+| Rama de trabajo | `refactor`, seleccionada expresamente como rama de la reconstrucción |
+| Commit de línea base | `76c424b` — `refactor: move to mvc` |
+| Estado inicial | Árbol de trabajo limpio antes de crear los artefactos de esta fase |
+| Comando de prueba | `cd backend && ./gradlew test` |
+| Resultado | `BUILD SUCCESSFUL`; cinco tareas verificadas |
+| Frontend de referencia | `http://127.0.0.1:5173/?mockData=true` |
+| Fuente visual | Datos mock locales; no representa información de producción |
+
+### Inventario de pantallas
+
+#### Autenticación pública
+
+El partial `legacy/frontend/partials/auth.html` contiene ocho estados visuales:
+
+| Estado actual | Propósito | Destino MVC propuesto |
+|---|---|---|
+| `loading` | Pantalla transitoria de carga | Se elimina o se conserva sólo como mejora visual |
+| `login` | Inicio de sesión | `GET /login` |
+| `register` | Registro de alumno | `GET /registro` |
+| `recover` | Solicitud de recuperación | `GET /recuperar-contrasena` |
+| `recover-code` | Captura de código | Parte del flujo de recuperación |
+| `recover-newpass` | Nueva contraseña | `GET /restablecer-contrasena` |
+| `verify` | Verificación de registro | `GET /verificacion` |
+| `verified` | Confirmación de cuenta | Página o mensaje flash posterior a la verificación |
+
+#### Aplicación autenticada
+
+| Vista actual | Alumno | Profesor | Administrador | Archivo renderizador actual |
+|---|:---:|:---:|:---:|---|
+| Inicio | Sí | Sí | Sí | `legacy/frontend/js/views/home.js` |
+| Profesores | Sí | Sí | Sí | `legacy/frontend/js/views/teachers.js` |
+| Materias | Sí | Sí | Sí | `legacy/frontend/js/views/subjects.js` |
+| Calendario | Sí | Sí | Sí | `legacy/frontend/js/views/calendar.js` |
+| Notificaciones | Sí | Sí | Sí | `legacy/frontend/js/views/notifications.js` |
+| Usuarios | No | No | Sí | `legacy/frontend/js/views/users.js` |
+| Facultades | No | No | Sí | `legacy/frontend/js/views/settings.js` |
+| Configuración | No | No | Sí | `legacy/frontend/js/views/settings.js` |
+| Mi cuenta | Sí | Sí | Sí | `legacy/frontend/js/views/profile.js` |
+| Acceso denegado | Según intento | Según intento | Según intento | `legacy/frontend/js/views/status.js` |
+
+### Inventario de acciones por rol
+
+| Área | Alumno | Profesor | Administrador |
+|---|---|---|---|
+| Inicio | Consultar horario, profesores, materias y avisos propios | Consultar grupos, horarios y avisos propios | Consultar estadísticas, horarios y avisos; abrir carga de PDF |
+| Profesores | Listar, filtrar, activar “Mis profesores” y ver detalle | Listar, filtrar, ver detalle y la UI intenta permitir editar el perfil propio | Listar, crear, editar, asignar ofertas y eliminar profesores |
+| Materias | Listar, filtrar, activar “Mis materias” y ver detalle | Listar, filtrar, ver detalle y la UI intenta permitir editar materias asignadas | CRUD de materias y administración de ofertas académicas |
+| Calendario | Navegar por mes, consultar horario publicado y CRUD de notas propias | Navegar por mes, consultar horarios visibles y CRUD de notas propias | Todo lo anterior, carga de PDF, revisión, resolución, publicación y archivado |
+| Notificaciones | Listar, cambiar carpeta, abrir y marcar como leídas | Igual que alumno | Igual que alumno, además crear notificaciones y elegir destinatarios |
+| Usuarios | Sin acceso | Sin acceso | Listar, crear, editar, cambiar grupo, activar/desactivar y eliminar |
+| Facultades | Sin acceso | Sin acceso | Listar, crear, editar y eliminar |
+| Configuración | Sin acceso | Sin acceso | Habilitar o deshabilitar el autoregistro |
+| Mi cuenta | Editar nombre, cambiar contraseña, cambiar tema y cerrar sesión | Igual que alumno | Igual que alumno |
+| Funciones compartidas | Búsqueda, paginación, sidebar, modales, tema y logout | Búsqueda, paginación, sidebar, modales, tema y logout | Búsqueda, paginación, sidebar, modales, tema y logout |
+
+El router de acciones actual está centralizado en `legacy/frontend/js/core/actions.js`. La autorización visual se distribuye entre `legacy/frontend/js/core/shell.js` y condiciones `SESSION.role` dentro de cada vista.
+
+### Inventario de rutas JSON y consumidores
+
+| Grupo de rutas actual | Operaciones | Consumidor actual | Observación para la migración |
+|---|---|---|---|
+| `/auth/*` | Login, registro, verificación, sesión actual y recuperación | `legacy/frontend/js/auth/auth.js` mediante `DainoApi` | Se reemplaza por formularios MVC y sesión |
+| `/bootstrap/catalog` | Catálogo público inicial | `initializeDainoData()` | Se reemplaza por modelos específicos de login/registro |
+| `/bootstrap` | Usuarios, profesores, materias, ofertas, grupos, horarios, notas, facultades, períodos, configuración y notificaciones | Login, restauración de sesión y `refreshBootstrap()` | Es la principal dependencia global que debe desaparecer |
+| `/users/*` | CRUD, perfil, contraseña y grupo | `legacy/frontend/js/views/users.js` y `profile.js` mediante `DainoApi` | Se reemplaza por páginas y formularios MVC |
+| `/teachers/*` | Lista, filtros, creación, edición y eliminación | `legacy/frontend/js/views/teachers.js` mediante `DainoApi` | El listado normal se obtiene principalmente desde `/bootstrap` |
+| `/subjects/*` | Lista y CRUD de materias | `legacy/frontend/js/views/subjects.js` mediante `DainoApi` | El listado normal se obtiene principalmente desde `/bootstrap` |
+| `/course-offerings/*` | Consulta y CRUD de ofertas | `legacy/frontend/js/views/subjects.js` y `teachers.js` | Se convierte en casos de uso académicos |
+| `/faculties/*` | Lista, grupos y CRUD | Registro y `legacy/frontend/js/views/settings.js` | Catálogo necesario para formularios y administración |
+| `/academic-periods/*` | Lista, período actual y generación | Sin llamada directa desde `api-client.js`; llega por `/bootstrap` | Se reemplaza por consultas específicas y administración MVC |
+| `/settings` | Consultar y modificar autoregistro | `legacy/frontend/js/views/settings.js`; lectura por `/bootstrap` | Página restringida al administrador |
+| `/notifications/*` | Lista, creación, contador y lectura | `legacy/frontend/js/views/notifications.js`; listado por `/bootstrap` | Se reemplaza por página y fragments HTML |
+| `/calendar` | Agregado de notas y horarios | Sin llamada directa desde `api-client.js`; llega por `/bootstrap` | Se reemplaza por ViewModel mensual |
+| `/schedules/*` | Consulta, carga, revisión, publicación y archivo | `legacy/frontend/js/views/calendar.js` mediante `DainoApi` | Se migra al final por su complejidad |
+| `/notes/*` | CRUD de notas personales | `legacy/frontend/js/views/calendar.js` mediante `DainoApi` | El backend ya obtiene el propietario desde la sesión JWT |
+| `/system/health` y `/system/database` | Estado de servicio y base de datos | Sin consumidor activo en `api-client.js` | Se conservan como endpoints técnicos; database permanece restringido |
+
+El punto único de acceso del cliente es `legacy/frontend/js/data/api-client.js`. Sus escrituras llaman rutas específicas y después reconstruyen o refrescan partes del objeto global `DB`.
+
+### Reglas duplicadas detectadas
+
+| Regla | Implementación en cliente | Implementación en servidor | Destino propuesto |
+|---|---|---|---|
+| Correo `@upsin.edu.mx` | `validateEmailUpsin()` y formularios | `ValidationUtils.validateInstitutionalEmail()` | Objeto de valor `InstitutionalEmail` |
+| Matrícula numérica para alumno | Registro y formularios de usuarios | `AuthService` y `UserService` | `StudentNumber` o política de registro |
+| Nombre completo y normalización | `validateName()` en varios formularios | `validateFullName()` y `normalizeName()` | Objeto de valor `FullName` |
+| Contraseña fuerte | Regex repetida en registro y usuarios | `validateStrongPassword()` | Política de contraseña en Java; cliente sólo como ayuda visual |
+| Confirmación de contraseña | Registro, recuperación, usuarios y perfil | `AuthService` y `UserService` | Form DTO y caso de uso |
+| Facultad y grupo compatibles | Registro y usuarios | `AuthService`, `UserService` y `AcademicService` | Regla de dominio académica |
+| Créditos no negativos | Inputs numéricos del cliente | `AcademicService.positiveOrZero()` | Invariante de `Subject` |
+| Archivo PDF válido | Extensión/MIME en calendario | `ScheduleService.validatePdfUpload()` | Servidor como autoridad; cliente conserva feedback inmediato |
+| Visibilidad de horarios | Helpers basados en `SESSION.role` | `ScheduleService.visibleSchedules()` | Consulta autorizada del servidor |
+| Publicación sin pendientes | Botones y estado visual | `ScheduleService.publishSchedule()` | Invariante/transición de `OfficialSchedule` |
+| Propiedad de notas | Filtros por `SESSION.user.id` | `UserNoteService` | Autorización y caso de uso en servidor |
+| Acceso administrativo | Ocultamiento de navegación y botones | `CurrentUser.requireAdmin()` | Spring Security más autorización de aplicación |
+
+### Inconsistencias que la reconstrucción debe resolver
+
+1. `AuthService.startRegistration()` guarda el código `12345`, pero `verifyRegistration()` no compara el código recibido con `verification_code`. La prueba actual acepta `98765` y documenta accidentalmente el error.
+2. La recuperación se presenta como pública, pero `/auth/recover-password` no está permitido públicamente y además exige `CurrentUser`.
+3. La UI permite que un profesor intente editar su perfil propio, pero `TeacherController.update()` exige administrador.
+4. La UI permite que un profesor intente editar una materia asignada, pero `SubjectController.updateSubject()` exige administrador.
+5. `ValidationUtils.CAREERS` duplica un catálogo que también existe en la base de datos mediante facultades.
+6. La validación está acoplada a HTTP porque `ValidationUtils` lanza directamente `ApiException`; el dominio nuevo debe usar excepciones propias.
+7. La construcción de HTML con datos interpolados en JavaScript no escapa consistentemente contenido; Thymeleaf deberá utilizar `th:text` por defecto.
+
+### Referencias visuales
+
+Las capturas están documentadas en `docs/baseline/screenshots/README.md` y fueron generadas desde la aplicación actual con datos mock.
+
+| Referencia | Archivo |
+|---|---|
+| Login | `docs/baseline/screenshots/auth-login.png` |
+| Inicio de alumno | `docs/baseline/screenshots/student-home.png` |
+| Inicio de profesor | `docs/baseline/screenshots/teacher-home.png` |
+| Inicio de administrador | `docs/baseline/screenshots/admin-home.png` |
+| Profesores | `docs/baseline/screenshots/admin-teachers.png` |
+| Materias | `docs/baseline/screenshots/admin-subjects.png` |
+| Calendario | `docs/baseline/screenshots/admin-calendar.png` |
+| Notificaciones | `docs/baseline/screenshots/admin-notifications.png` |
+| Usuarios | `docs/baseline/screenshots/admin-users.png` |
+| Facultades | `docs/baseline/screenshots/admin-faculties.png` |
+| Configuración | `docs/baseline/screenshots/admin-settings.png` |
+| Mi cuenta | `docs/baseline/screenshots/admin-profile.png` |
+
+## Fase 1 — Aislar el legado y fijar la frontera
+
+### Tareas
+
+- [x] Crear la carpeta `legacy/` como contenedor oficial del sistema anterior.
+- [x] Mover a `legacy/` el frontend cliente actual y cualquier artefacto previo que quede sólo como referencia.
+- [x] Dejar documentado en este plan qué piezas se conservan por diseño y qué piezas se descartan como base funcional.
+- [x] Identificar explícitamente los assets, estilos y fragmentos visuales que sí se reutilizarán.
+- [x] Confirmar que el código productivo nuevo queda fuera de `legacy/`.
+
+### Criterio de finalización
+
+- [x] El sistema anterior quedó claramente separado bajo `legacy/`.
+- [x] Ya no existe ambigüedad entre legado de consulta y código nuevo.
+- [x] La nueva implementación puede avanzar sin depender estructuralmente del proyecto anterior.
+
+### Resultado ejecutado
+
+Fecha de ejecución: **2026-07-15**.
+
+| Elemento | Resultado |
+|---|---|
+| Carpeta de legado | Se creó `legacy/` como frontera oficial del sistema anterior |
+| Frontend legado | `frontend/` se movió completo a `legacy/frontend/` |
+| Documentación local del legado | Se agregó `legacy/README.md` con reglas de uso |
+| Frontera de build | `backend/build.gradle` dejó de copiar `../frontend` hacia `static/` |
+| Código productivo activo | La única base activa para la reconstrucción permanece fuera de `legacy/`, dentro de `backend/` |
+
+### Referencias visuales y estructurales a reutilizar
+
+Piezas que sí se conservarán como referencia para la nueva web:
+
+- Assets: `legacy/frontend/assets/logo.png` y `legacy/frontend/assets/daino-form-header.png`.
+- Estilos base: `legacy/frontend/css/styles.css`, `base/`, `layout/`, `components/`, `utilities/` y `views/`.
+- Fragmentos de marcado: `legacy/frontend/partials/app-shell.html`, `auth.html` y `overlays.html`.
+
+Piezas que quedan descartadas como base funcional:
+
+- Todo `legacy/frontend/js/**`.
+- La carga dinámica de partials.
+- `legacy/frontend/js/data/api-client.js`.
+- `legacy/frontend/js/core/render.js`.
+- El objeto global `DB`.
+
+## Fase 2 — Base de Spring MVC y Thymeleaf
 
 ### Tareas
 
@@ -276,22 +460,6 @@ Cuando termine la migración se decidirá si la API sigue siendo necesaria. Si n
 
 - Spring devuelve una página HTML de prueba con el layout y los estilos actuales.
 - La página se visualiza correctamente sin cargar `page-loader.js`.
-
-## Fase 2 — Separación temporal de API y web
-
-### Tareas
-
-- [ ] Colocar los controladores JSON bajo `/api/**`.
-- [ ] Actualizar las pruebas de integración de la API.
-- [ ] Actualizar temporalmente `api-client.js`.
-- [ ] Servir el frontend antiguo bajo `/legacy/`.
-- [ ] Crear una cadena de seguridad específica para `/api/**`.
-- [ ] Crear una cadena de seguridad específica para la web MVC.
-- [ ] Confirmar que la aplicación antigua continúa disponible durante la transición.
-
-### Criterio de finalización
-
-- La API JSON y la web MVC pueden coexistir sin colisión de rutas o autenticación.
 
 ## Fase 3 — Autenticación web
 
@@ -553,7 +721,7 @@ POST /admin/horarios/{id}/archivar
 - Calendario y horarios funcionan sin depender del estado global del cliente.
 - Las reglas de publicación están protegidas por el dominio.
 
-## Fase 10 — Retirar la aplicación cliente anterior
+## Fase 10 — Limpieza final del legado
 
 ### Tareas
 
@@ -566,7 +734,8 @@ POST /admin/horarios/{id}/archivar
 - [ ] Eliminar carga dinámica de partials y scripts.
 - [ ] Eliminar JWT si la API externa ya no es necesaria.
 - [ ] Eliminar CORS si todo se sirve desde el mismo origen.
-- [ ] Eliminar el frontend `/legacy/`.
+- [ ] Decidir si `legacy/` se conserva sólo en Git histórico o si permanece en el repositorio.
+- [ ] Si ya no aporta valor, eliminar `legacy/` del árbol activo.
 - [ ] Simplificar el proceso de Gradle para usar directamente `templates/` y `static/`.
 
 ### JavaScript que puede permanecer
@@ -680,7 +849,7 @@ mockMvc.perform(get("/materias")
 
 ### Entregable 6 — Retiro del legado
 
-- Eliminación del frontend cliente anterior.
+- Aislamiento definitivo o eliminación de `legacy/`.
 - Eliminación de `/bootstrap`.
 - Revisión completa de seguridad.
 - Preparación de despliegue.
@@ -703,13 +872,14 @@ La reconstrucción estará terminada cuando:
 - [ ] Todos los módulos tengan pruebas automatizadas.
 - [ ] `./gradlew test` pase completamente.
 - [ ] El proyecto pueda desplegarse como una sola aplicación Spring Boot.
+- [ ] El código anterior esté claramente aislado o eliminado del árbol activo.
 
 ## 11. Próximo paso
 
-Comenzar con la **Fase 0** y la **Fase 1**:
+Las **Fases 0 y 1 están completadas**. El próximo paso es comenzar la **Fase 2**:
 
-1. Preservar el estado actual del repositorio.
+1. Agregar Thymeleaf a `backend`.
 2. Crear la base de `templates/` y `static/`.
-3. Agregar Thymeleaf.
-4. Migrar el layout visual sin modificar todavía los módulos de negocio.
-5. Crear una primera página HTML servida por Spring para validar la arquitectura.
+3. Empezar a trasladar el layout visual desde `legacy/frontend/` sin recuperar su lógica cliente.
+4. Servir una primera página HTML desde Spring.
+5. Verificar el resultado contra las referencias de `docs/baseline/screenshots/`.
