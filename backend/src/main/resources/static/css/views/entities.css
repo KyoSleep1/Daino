@@ -34,3 +34,12 @@
 .toggle-row small{font-size:11px;color:var(--muted-gray);}
 .toggle-row input{width:20px;height:20px;accent-color:var(--secondary-blue);}
 @media(max-width:720px){.subject-summary,.form-grid{grid-template-columns:1fr;}.form-full{grid-column:auto;}.header-actions{width:100%;}.header-actions .btn,.header-actions form{flex:1;}.header-actions form .btn{width:100%;}}
+.teacher-detail-grid{align-items:start;}
+.teacher-profile-card{text-align:center;}
+.teacher-avatar{width:76px;height:76px;font-size:25px;margin:0 auto 18px;}
+.detail-list{margin:0;text-align:left;}
+.detail-list div{padding:11px 0;border-bottom:1px solid var(--border-subtle-2);}
+.detail-list dt{font-size:10.5px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted-gray);font-weight:700;}
+.detail-list dd{margin:4px 0 0;font-size:13px;color:var(--text-heading);font-weight:600;overflow-wrap:anywhere;}
+.teacher-bio{text-align:left;margin-top:16px;}
+.teacher-bio p{margin:6px 0 0;color:var(--text-body);font-size:13px;line-height:1.6;}

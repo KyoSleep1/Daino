@@ -20,7 +20,7 @@ import com.daino.app.model.TeacherProfile;
 import com.daino.app.security.CurrentUser;
 import com.daino.app.service.UserService;
 
-@RestController @RequestMapping("/teachers")
+@RestController @RequestMapping("/api/teachers")
 public class TeacherController {
     private final UserService userService; private final CurrentUser currentUser;
     public TeacherController(UserService userService,CurrentUser currentUser){this.userService=userService;this.currentUser=currentUser;}

@@ -11,6 +11,7 @@ import com.daino.app.domain.academic.SubjectCode;
 import com.daino.app.domain.user.FullName;
 import com.daino.app.domain.user.InstitutionalEmail;
 import com.daino.app.domain.user.StudentNumber;
+import com.daino.app.domain.user.Teacher;
 import com.daino.app.domain.user.UserAccount;
 import com.daino.app.domain.user.UserRole;
 
@@ -66,5 +67,19 @@ class DomainInvariantTests {
         assertThat(account.deactivate().active()).isFalse();
         assertThat(account.deactivate().activate().active()).isTrue();
         assertThat(account.active()).isTrue();
+    }
+
+    @Test
+    void teacherProfileProtectsLengthsAndUpdatesIntentionally() {
+        Teacher teacher = new Teacher(2, FullName.of("Profesor de Prueba Uno"),
+                InstitutionalEmail.of("profesor@upsin.edu.mx"), "Tecnología", "Biografía", "Ext. 1", true);
+
+        Teacher updated = teacher.updateProfile(FullName.of("Profesor de Prueba Dos"),
+                "Software", "Perfil actualizado", "Ext. 2");
+
+        assertThat(updated.academicArea()).isEqualTo("Software");
+        assertThat(teacher.academicArea()).isEqualTo("Tecnología");
+        assertThatThrownBy(() -> new Teacher(2, teacher.name(), teacher.email(), "", "", "", true))
+                .isInstanceOf(DomainValidationException.class);
     }
 }

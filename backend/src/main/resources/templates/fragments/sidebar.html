@@ -15,7 +15,7 @@
         <span class="nav-ico"><svg class="app-icon"><use href="#icon-house"></use></svg></span>
         Inicio
       </a>
-      <a class="nav-item" th:classappend="${activePage == 'teachers'} ? ' active'" href="#">
+      <a class="nav-item" th:classappend="${activePage == 'teachers'} ? ' active'" th:href="@{/teachers}">
         <span class="nav-ico"><svg class="app-icon"><use href="#icon-users"></use></svg></span>
         Profesores
       </a>

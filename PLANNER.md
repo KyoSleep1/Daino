@@ -645,20 +645,36 @@ Execution date: **2026-07-16**.
 
 ### Tasks
 
-- [ ] Create a teacher entity or aggregate.
-- [ ] Separate the user, teacher profile, and academic assignments.
-- [ ] Create a JDBC repository.
-- [ ] Create server-side lists and filters.
-- [ ] Create teacher details.
-- [ ] Create profile editing.
-- [ ] Create course-offering assignment.
-- [ ] Enforce teacher-owner and administrator permissions.
-- [ ] Migrate existing modals to fragments or MVC pages.
-- [ ] Add role-specific tests.
+- [x] Create a teacher entity or aggregate.
+- [x] Separate the user, teacher profile, and academic assignments.
+- [x] Create a JDBC repository.
+- [x] Create server-side lists and filters.
+- [x] Create teacher details.
+- [x] Create profile editing.
+- [x] Create course-offering assignment.
+- [x] Enforce teacher-owner and administrator permissions.
+- [x] Migrate existing modals to fragments or MVC pages.
+- [x] Add role-specific tests.
 
 ### Completion Criteria
 
-- Teachers can be viewed and managed without academic state in JavaScript.
+- [x] Teachers can be viewed and managed without academic state in JavaScript.
+
+### Recorded Result
+
+Execution date: **2026-07-16**.
+
+| Item | Result |
+|---|---|
+| Domain | Added an immutable teacher aggregate that owns profile validation and intentional profile updates |
+| Boundaries | User identity, teacher profile data, and academic assignment projections are separate objects |
+| Persistence | Added a focused JDBC repository for profiles, assignments, list queries, details, and filter options |
+| Lists | Added server-side search, faculty and subject filters, student “Mis profesores,” and pagination |
+| Pages | Added Thymeleaf teacher cards, full profile/details, assigned groups, and an edit-page fallback for the previous modal |
+| Assignments | Administrators can reassign a course offering from the teacher detail page using a CSRF-protected POST |
+| Authorization | Teachers can edit only their own profile; administrators can edit any profile and assign offerings; students remain read-only |
+| Legacy JSON boundary | Moved temporary teacher JSON routes under `/api/teachers` so `/teachers` is exclusively MVC |
+| Verification | Added role-specific MVC and domain tests for rendered pages, filters, ownership, profile edits, assignments, and validation |
 
 ## Phase 7 — Users, Faculties, Settings, and Profile
 

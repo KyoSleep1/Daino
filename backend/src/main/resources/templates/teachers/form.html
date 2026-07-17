@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es" th:replace="~{fragments/layout :: shell(${pageTitle}, 'teachers', ~{::section})}" xmlns:th="http://www.thymeleaf.org">
+<body>
+<section class="view-fade form-page">
+  <div class="view-header">
+    <div>
+      <a class="back-link" th:href="@{/teachers/{id}(id=${teacherId})}">← Cancelar</a>
+      <h1>Editar perfil del profesor</h1>
+      <p>Actualiza la información profesional visible en Daino.</p>
+    </div>
+  </div>
+
+  <form class="card entity-form" method="post" th:object="${teacherForm}"
+        th:action="@{/teachers/{id}(id=${teacherId})}">
+    <div class="auth-message error" th:if="${#fields.hasGlobalErrors()}">
+      <p th:each="error : ${#fields.globalErrors()}" th:text="${error}">Error</p>
+    </div>
+    <div class="form-grid">
+      <div class="field">
+        <label for="name">Nombre completo</label>
+        <input id="name" type="text" th:field="*{name}" maxlength="75">
+        <span class="field-error" th:errors="*{name}"></span>
+      </div>
+      <div class="field">
+        <label for="academicArea">Área académica</label>
+        <input id="academicArea" type="text" th:field="*{academicArea}" maxlength="80">
+        <span class="field-error" th:errors="*{academicArea}"></span>
+      </div>
+      <div class="field form-full">
+        <label for="contact">Contacto</label>
+        <input id="contact" type="text" th:field="*{contact}" maxlength="80" placeholder="Teléfono o extensión">
+        <span class="field-error" th:errors="*{contact}"></span>
+      </div>
+      <div class="field form-full">
+        <label for="biography">Biografía / perfil</label>
+        <textarea id="biography" th:field="*{biography}" rows="6" maxlength="500"></textarea>
+        <span class="field-error" th:errors="*{biography}"></span>
+      </div>
+    </div>
+    <div class="form-actions">
+      <a class="btn btn-ghost" th:href="@{/teachers/{id}(id=${teacherId})}">Cancelar</a>
+      <button class="btn btn-primary" type="submit">Guardar cambios</button>
+    </div>
+  </form>
+</section>
+</body>
+</html>
