@@ -1,12 +1,12 @@
 package com.daino.app.notification.service;
 
-import com.daino.app.notification.db.NotificationRepository;
+import com.daino.app.notification.domain.NotificationRepository;
 import com.daino.app.shared.domain.DomainAccessDeniedException;
 import com.daino.app.shared.domain.DomainNotFoundException;
 import com.daino.app.shared.domain.DomainValidationException;
 import com.daino.app.notification.domain.NotificationContent;
-import com.daino.app.user.domain.UserAccount;
-import com.daino.app.user.domain.UserRole;
+import com.daino.app.user.domain.account.UserAccount;
+import com.daino.app.user.domain.account.UserRole;
 import java.util.List;
 import java.util.Set;
 import org.springframework.stereotype.Service;

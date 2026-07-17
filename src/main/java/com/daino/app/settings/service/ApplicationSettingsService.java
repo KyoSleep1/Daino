@@ -3,8 +3,8 @@ package com.daino.app.settings.service;
 import com.daino.app.shared.domain.DomainAccessDeniedException;
 import com.daino.app.settings.domain.ApplicationSettings;
 import com.daino.app.settings.domain.ApplicationSettingsRepository;
-import com.daino.app.user.domain.UserAccount;
-import com.daino.app.user.domain.UserRole;
+import com.daino.app.user.domain.account.UserAccount;
+import com.daino.app.user.domain.account.UserRole;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

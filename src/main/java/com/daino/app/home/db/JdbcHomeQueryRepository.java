@@ -1,7 +1,7 @@
 package com.daino.app.home.db;
 
-import com.daino.app.home.db.HomeQueryRepository;
-import com.daino.app.user.domain.UserAccount;
+import com.daino.app.home.domain.HomeQueryRepository;
+import com.daino.app.user.domain.account.UserAccount;
 import java.time.LocalTime;
 import java.util.List;
 import org.springframework.jdbc.core.JdbcTemplate;

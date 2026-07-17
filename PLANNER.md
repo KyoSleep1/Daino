@@ -94,40 +94,45 @@ The **POST -> Redirect -> GET** pattern will prevent duplicate submissions.
 ```text
 src/main/java/com/daino/app
 ├── academic
-│   ├── db
-│   ├── domain
-│   ├── model
-│   ├── service
-│   └── web
+│   ├── db/{catalog,subject}
+│   ├── domain/{catalog,repository,subject}
+│   ├── service/{catalog,subject}
+│   └── web/{catalog,subject}
 ├── auth
 │   ├── db
+│   ├── domain
 │   ├── service
 │   └── web
 ├── calendar
 │   ├── db
-│   ├── model
+│   ├── domain
 │   ├── service
 │   └── web
 ├── notification
 │   ├── db
 │   ├── domain
-│   ├── model
 │   ├── service
 │   └── web
 ├── schedule
-│   ├── db
-│   ├── domain
-│   ├── model
-│   ├── service
-│   └── web
+│   ├── db/{importing,schedule}
+│   ├── domain/{aggregate,repository}
+│   ├── service/{importing,management}
+│   └── web/management
 ├── user
+│   ├── db/{account,teacher}
+│   ├── domain/{account,identity,repository}
+│   ├── service/{account,teacher}
+│   └── web/{account,teacher}
+├── home
 │   ├── db
 │   ├── domain
-│   ├── model
 │   ├── service
 │   └── web
-├── home
 ├── settings
+│   ├── db
+│   ├── domain
+│   ├── service
+│   └── web
 ├── shared
 ├── config
 └── security
@@ -540,7 +545,7 @@ POST /reset-password
 
 ### Recorded Result
 
-Execution date: **2026-07-16**.
+Execution date: **2026-07-17**.
 
 | Item | Result |
 |---|---|
@@ -579,16 +584,17 @@ This phase establishes the initial pattern, which is then repeated within each m
 
 ### Recorded Result
 
-Execution date: **2026-07-16**.
+Execution date: **2026-07-17**.
 
 | Item | Result |
 |---|---|
-| Domain | Added framework-independent exceptions, `FullName`, `InstitutionalEmail`, `StudentNumber`, `UserAccount`, `SubjectCode`, and behavioral `Subject` objects |
-| Repository ports | Added `UserRepository`, `SubjectRepository`, and the authentication persistence port outside the web and JDBC layers |
-| JDBC adapters | Added focused JDBC implementations for users, authentication requests, and subjects; authentication and subject SQL no longer lives in their application flow |
+| Domain | Uses one canonical class per entity; identity-bearing objects such as `Subject`, `ScheduleSlot`, and `ScheduleWarning` expose behavior through final classes |
+| Inheritance | `UserAccount` is abstract; `Student`, `Teacher`, and `Administrator` inherit shared identity while owning only their respective profile state. `DomainException` remains the only other inheritance family. |
+| Repository ports | Persistence contracts are separated from application services and implemented by module-owned JDBC adapters |
+| JDBC adapters | All SQL lives under module `db` packages; no service imports `JdbcTemplate` or embeds SQL |
 | Catalog authority | Removed the hard-coded career list and retained faculty/group validation against database-backed catalogs |
-| Model boundaries | Web forms remain under `web/form`, legacy response models remain under `model`, and the new domain has no Spring, JDBC, or HTTP dependencies |
-| Mutability | Removed unnecessary setters from the user and subject compatibility models; new domain objects expose intentional transitions |
+| Model boundaries | Removed compatibility `model` packages and duplicate class names; web forms remain under `web`, query projections have distinct names, and business objects live under `domain` |
+| Mutability | Domain entities expose intentional transitions instead of public setters; records are limited to value objects and projections |
 | Persistence dependency | Replaced the unused JPA starter with the JDBC starter |
 | Verification | Domain invariant tests and the complete Gradle test/JAR build pass |
 

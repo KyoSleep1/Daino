@@ -2,12 +2,12 @@ package com.daino.app;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.daino.app.calendar.db.CalendarRepository;
-import com.daino.app.academic.db.SubjectQueryRepository;
-import com.daino.app.schedule.domain.OfficialScheduleRepository;
-import com.daino.app.schedule.domain.ScheduleStatus;
-import com.daino.app.user.domain.InstitutionalEmail;
-import com.daino.app.user.domain.UserRepository;
+import com.daino.app.calendar.domain.CalendarRepository;
+import com.daino.app.academic.domain.repository.SubjectQueryRepository;
+import com.daino.app.schedule.domain.repository.OfficialScheduleRepository;
+import com.daino.app.schedule.domain.aggregate.ScheduleStatus;
+import com.daino.app.user.domain.identity.InstitutionalEmail;
+import com.daino.app.user.domain.repository.UserRepository;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import org.junit.jupiter.api.Test;

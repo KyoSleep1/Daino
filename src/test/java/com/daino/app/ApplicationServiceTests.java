@@ -3,8 +3,8 @@ package com.daino.app;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.daino.app.calendar.service.CalendarApplicationService;
-import com.daino.app.user.domain.InstitutionalEmail;
-import com.daino.app.user.domain.UserRepository;
+import com.daino.app.user.domain.identity.InstitutionalEmail;
+import com.daino.app.user.domain.repository.UserRepository;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import org.junit.jupiter.api.Test;

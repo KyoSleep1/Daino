@@ -1,9 +1,9 @@
 package com.daino.app.shared.web;
 
 import com.daino.app.shared.domain.DomainNotFoundException;
-import com.daino.app.user.domain.InstitutionalEmail;
-import com.daino.app.user.domain.UserAccount;
-import com.daino.app.user.domain.UserRepository;
+import com.daino.app.user.domain.identity.InstitutionalEmail;
+import com.daino.app.user.domain.account.UserAccount;
+import com.daino.app.user.domain.repository.UserRepository;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Component;
 

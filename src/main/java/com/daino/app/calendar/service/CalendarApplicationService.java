@@ -1,9 +1,9 @@
 package com.daino.app.calendar.service;
 
-import com.daino.app.calendar.db.CalendarRepository;
+import com.daino.app.calendar.domain.CalendarRepository;
 import com.daino.app.shared.domain.DomainNotFoundException;
 import com.daino.app.shared.domain.DomainValidationException;
-import com.daino.app.user.domain.UserAccount;
+import com.daino.app.user.domain.account.UserAccount;
 import java.time.Clock;
 import java.time.DayOfWeek;
 import java.time.LocalDate;

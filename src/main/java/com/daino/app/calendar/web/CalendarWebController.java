@@ -2,7 +2,7 @@ package com.daino.app.calendar.web;
 
 import com.daino.app.calendar.service.CalendarApplicationService;
 import com.daino.app.shared.domain.DomainValidationException;
-import com.daino.app.user.domain.UserAccount;
+import com.daino.app.user.domain.account.UserAccount;
 import com.daino.app.shared.web.CurrentWebUser;
 import com.daino.app.calendar.web.NoteForm;
 import jakarta.validation.Valid;

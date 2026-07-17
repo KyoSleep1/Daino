@@ -1,8 +1,8 @@
 package com.daino.app.home.service;
 
-import com.daino.app.home.db.HomeQueryRepository;
-import com.daino.app.home.db.HomeQueryRepository.HomeSnapshot;
-import com.daino.app.user.domain.UserAccount;
+import com.daino.app.home.domain.HomeQueryRepository;
+import com.daino.app.home.domain.HomeQueryRepository.HomeSnapshot;
+import com.daino.app.user.domain.account.UserAccount;
 import org.springframework.stereotype.Service;
 
 @Service

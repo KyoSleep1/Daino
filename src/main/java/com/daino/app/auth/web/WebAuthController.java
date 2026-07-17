@@ -1,12 +1,8 @@
 package com.daino.app.auth.web;
 
-import com.daino.app.shared.web.ApiException;
-import com.daino.app.academic.service.AcademicService;
 import com.daino.app.auth.service.AuthService;
-import com.daino.app.auth.web.RecoveryRequestForm;
-import com.daino.app.auth.web.RegistrationForm;
-import com.daino.app.auth.web.ResetPasswordForm;
-import com.daino.app.auth.web.VerificationForm;
+import com.daino.app.auth.service.RegistrationCatalogService;
+import com.daino.app.shared.domain.DomainException;
 import jakarta.validation.Valid;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
@@ -22,11 +18,11 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class WebAuthController {
 
   private final AuthService auth;
-  private final AcademicService academic;
+  private final RegistrationCatalogService registrationCatalog;
 
-  public WebAuthController(AuthService auth, AcademicService academic) {
+  public WebAuthController(AuthService auth, RegistrationCatalogService registrationCatalog) {
     this.auth = auth;
-    this.academic = academic;
+    this.registrationCatalog = registrationCatalog;
   }
 
   @GetMapping("/login")
@@ -53,7 +49,7 @@ public class WebAuthController {
         auth.startRegistration(registrationForm.getName(), registrationForm.getEmail(),
             registrationForm.getPassword(), registrationForm.getConfirmPassword(),
             registrationForm.getFacultyId(), registrationForm.getGroupId());
-      } catch (ApiException ex) {
+      } catch (DomainException ex) {
         errors.reject("registration", ex.getMessage());
       }
     }
@@ -81,7 +77,7 @@ public class WebAuthController {
     if (!errors.hasErrors()) {
       try {
         auth.verifyRegistration(verificationForm.getEmail(), verificationForm.getCode());
-      } catch (ApiException ex) {
+      } catch (DomainException ex) {
         errors.reject("verification", ex.getMessage());
       }
     }
@@ -108,7 +104,7 @@ public class WebAuthController {
     }
     try {
       auth.startPasswordRecovery(recoveryRequestForm.getEmail());
-    } catch (ApiException ex) {
+    } catch (DomainException ex) {
       errors.reject("recovery", ex.getMessage());
       return "auth/recover-password";
     }
@@ -135,7 +131,7 @@ public class WebAuthController {
       try {
         auth.resetPassword(resetPasswordForm.getEmail(), resetPasswordForm.getCode(),
             resetPasswordForm.getPassword(), resetPasswordForm.getConfirmPassword());
-      } catch (ApiException ex) {
+      } catch (DomainException ex) {
         errors.reject("reset", ex.getMessage());
       }
     }
@@ -148,9 +144,7 @@ public class WebAuthController {
   }
 
   private void addRegistrationCatalogs(Model model) {
-    model.addAttribute("faculties",
-        academic.faculties().stream().filter(item -> item.isActive()).toList());
-    model.addAttribute("groups",
-        academic.studentGroups().stream().filter(item -> item.isActive()).toList());
+    model.addAttribute("faculties", registrationCatalog.activeFaculties());
+    model.addAttribute("groups", registrationCatalog.activeGroups());
   }
 }

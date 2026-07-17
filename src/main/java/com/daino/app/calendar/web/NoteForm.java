@@ -1,6 +1,6 @@
 package com.daino.app.calendar.web;
 
-import com.daino.app.calendar.db.CalendarRepository;
+import com.daino.app.calendar.domain.CalendarRepository;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;

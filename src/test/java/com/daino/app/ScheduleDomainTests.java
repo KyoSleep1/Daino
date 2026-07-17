@@ -4,10 +4,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.daino.app.shared.domain.DomainValidationException;
-import com.daino.app.schedule.domain.OfficialSchedule;
-import com.daino.app.schedule.domain.ScheduleSlot;
-import com.daino.app.schedule.domain.ScheduleStatus;
-import com.daino.app.schedule.domain.ScheduleWarning;
+import com.daino.app.schedule.domain.aggregate.OfficialSchedule;
+import com.daino.app.schedule.domain.aggregate.ScheduleSlot;
+import com.daino.app.schedule.domain.aggregate.ScheduleStatus;
+import com.daino.app.schedule.domain.aggregate.ScheduleWarning;
 import java.time.DayOfWeek;
 import java.time.LocalDateTime;
 import java.time.LocalTime;

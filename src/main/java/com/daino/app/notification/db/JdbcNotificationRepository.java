@@ -1,6 +1,6 @@
 package com.daino.app.notification.db;
 
-import com.daino.app.notification.db.NotificationRepository;
+import com.daino.app.notification.domain.NotificationRepository;
 import com.daino.app.shared.domain.DomainValidationException;
 import com.daino.app.notification.domain.NotificationContent;
 import java.sql.PreparedStatement;

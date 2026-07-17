@@ -1,9 +1,9 @@
 package com.daino.app.auth.db;
 
-import com.daino.app.auth.db.AuthenticationRepository;
-import com.daino.app.user.domain.FullName;
-import com.daino.app.user.domain.InstitutionalEmail;
-import com.daino.app.user.domain.StudentNumber;
+import com.daino.app.auth.domain.AuthenticationRepository;
+import com.daino.app.user.domain.identity.FullName;
+import com.daino.app.user.domain.identity.InstitutionalEmail;
+import com.daino.app.user.domain.identity.StudentNumber;
 import java.time.LocalDateTime;
 import java.util.Optional;
 import org.springframework.jdbc.core.JdbcTemplate;

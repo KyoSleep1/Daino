@@ -1,7 +1,7 @@
 package com.daino.app.shared.web;
 
 import com.daino.app.notification.service.NotificationApplicationService;
-import com.daino.app.user.domain.UserAccount;
+import com.daino.app.user.domain.account.UserAccount;
 import com.daino.app.shared.web.CurrentWebUser;
 import org.springframework.security.core.Authentication;
 import org.springframework.ui.Model;

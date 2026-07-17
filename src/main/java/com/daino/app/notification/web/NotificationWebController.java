@@ -96,7 +96,7 @@ public class NotificationWebController {
     return value == null ? null : value.toString();
   }
 
-  private void addFormModel(Model model, com.daino.app.user.domain.UserAccount actor,
+  private void addFormModel(Model model, com.daino.app.user.domain.account.UserAccount actor,
       NotificationForm form) {
     model.addAttribute("pageTitle", "Nueva notificación");
     model.addAttribute("notificationForm", form);

@@ -4,15 +4,17 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.daino.app.shared.domain.DomainValidationException;
-import com.daino.app.academic.domain.GroupGenerationPolicy;
-import com.daino.app.academic.domain.Subject;
-import com.daino.app.academic.domain.SubjectCode;
-import com.daino.app.user.domain.FullName;
-import com.daino.app.user.domain.InstitutionalEmail;
-import com.daino.app.user.domain.StudentNumber;
-import com.daino.app.user.domain.Teacher;
-import com.daino.app.user.domain.UserAccount;
-import com.daino.app.user.domain.UserRole;
+import com.daino.app.academic.domain.catalog.GroupGenerationPolicy;
+import com.daino.app.academic.domain.subject.Subject;
+import com.daino.app.academic.domain.subject.SubjectCode;
+import com.daino.app.user.domain.identity.FullName;
+import com.daino.app.user.domain.identity.InstitutionalEmail;
+import com.daino.app.user.domain.account.Student;
+import com.daino.app.user.domain.identity.StudentNumber;
+import com.daino.app.user.domain.account.Teacher;
+import com.daino.app.user.domain.account.Administrator;
+import com.daino.app.user.domain.account.UserAccount;
+import com.daino.app.user.domain.account.UserRole;
 import org.junit.jupiter.api.Test;
 
 class DomainInvariantTests {
@@ -60,13 +62,26 @@ class DomainInvariantTests {
 
   @Test
   void userActivationProducesAValidNewStateWithoutPublicSetters() {
-    UserAccount account = new UserAccount(1, FullName.of("Usuario de Prueba Uno"),
-        InstitutionalEmail.of("usuario@upsin.edu.mx"), "hash", UserRole.ADMIN,
-        null, null, null, null, true);
+    UserAccount account = new Administrator(1, FullName.of("Usuario de Prueba Uno"),
+        InstitutionalEmail.of("usuario@upsin.edu.mx"), "hash", true);
 
     assertThat(account.deactivate().active()).isFalse();
     assertThat(account.deactivate().activate().active()).isTrue();
     assertThat(account.active()).isTrue();
+  }
+
+  @Test
+  void userRolesShareIdentityButKeepOnlyTheirOwnProfileState() {
+    UserAccount student = new Student(1, FullName.of("Alumno de Prueba Uno"),
+        InstitutionalEmail.of("2026123456@upsin.edu.mx"), "hash",
+        StudentNumber.of("2026123456"), "Tecnologías de la Información", 3, true);
+    UserAccount teacher = new Teacher(2, FullName.of("Profesor de Prueba Uno"),
+        InstitutionalEmail.of("profesor@upsin.edu.mx"), "hash", "Tecnología", "", "", true);
+
+    assertThat(student.role()).isEqualTo(UserRole.STUDENT);
+    assertThat(teacher.role()).isEqualTo(UserRole.TEACHER);
+    assertThat(student).isInstanceOf(Student.class);
+    assertThat(teacher).isInstanceOf(Teacher.class);
   }
 
   @Test
