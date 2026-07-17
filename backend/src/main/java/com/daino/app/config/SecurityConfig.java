@@ -36,7 +36,7 @@ public class SecurityConfig {
                 .securityMatcher(
                         "/auth/**", "/api/**", "/bootstrap/**",
                         "/course-offerings/**", "/academic-periods/**",
-                        "/notifications/**", "/calendar/**", "/schedules/**", "/notes/**", "/system/**")
+                        "/calendar/**", "/schedules/**", "/notes/**", "/system/**")
                 .csrf(csrf -> csrf.disable())
                 .cors(Customizer.withDefaults())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))

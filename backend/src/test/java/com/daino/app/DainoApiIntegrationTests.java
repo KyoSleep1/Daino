@@ -71,10 +71,10 @@ class DainoApiIntegrationTests {
     }
 
     @Test void notificationsExpandGroupTargetAndNotesRemainPersonal() throws Exception {
-        mockMvc.perform(post("/notifications").header(HttpHeaders.AUTHORIZATION, token(1, Role.admin)).contentType(MediaType.APPLICATION_JSON).content("""
+        mockMvc.perform(post("/api/notifications").header(HttpHeaders.AUTHORIZATION, token(1, Role.admin)).contentType(MediaType.APPLICATION_JSON).content("""
                 {"title":"Horario publicado","message":"Ya esta disponible.","type":"system","targets":[{"type":"group","value":"2"}]}
                 """)).andExpect(status().isCreated());
-        mockMvc.perform(get("/notifications").header(HttpHeaders.AUTHORIZATION, token(3, Role.student)))
+        mockMvc.perform(get("/api/notifications").header(HttpHeaders.AUTHORIZATION, token(3, Role.student)))
                 .andExpect(status().isOk()).andExpect(jsonPath("$[0].subject").value("Horario publicado"));
         mockMvc.perform(post("/notes").header(HttpHeaders.AUTHORIZATION, token(3, Role.student)).contentType(MediaType.APPLICATION_JSON).content("""
                 {"title":"Preparar exposicion","date":"2026-07-12","time":"14:37","info":"Revisar rubrica"}

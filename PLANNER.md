@@ -742,19 +742,34 @@ POST /admin/notifications
 
 ### Tasks
 
-- [ ] Create a paginated query for the authenticated user's notifications.
-- [ ] Calculate the unread count in Java.
-- [ ] Create notification details and mark-as-read behavior.
-- [ ] Implement “mark all” through POST.
-- [ ] Create notifications for individual users, groups, or roles.
-- [ ] Validate recipients in the backend.
-- [ ] Update the badge through a full page or HTML fragment.
-- [ ] Add cross-user privacy tests.
+- [x] Create a paginated query for the authenticated user's notifications.
+- [x] Calculate the unread count in Java.
+- [x] Create notification details and mark-as-read behavior.
+- [x] Implement “mark all” through POST.
+- [x] Create notifications for individual users, groups, or roles.
+- [x] Validate recipients in the backend.
+- [x] Update the badge through a full page or HTML fragment.
+- [x] Add cross-user privacy tests.
 
 ### Completion Criteria
 
-- Users receive only notifications addressed to them.
-- The browser does not calculate recipients or permissions.
+- [x] Users receive only notifications addressed to them.
+- [x] The browser does not calculate recipients or permissions.
+
+### Recorded Result
+
+Execution date: **2026-07-16**.
+
+| Item | Result |
+|---|---|
+| Inbox | Added a user-scoped, paginated JDBC query and server-rendered notification list and details pages |
+| Privacy | Every detail and read query joins through `notification_recipient` and the authenticated user identifier |
+| Read state | Individual and mark-all operations use CSRF-protected POST routes; GET details never mutates state |
+| Badge | The shared MVC model obtains the unread count from Java for every authenticated page |
+| Creation | Administrators can target all users, a role, faculty, group, or individual user through an HTML form |
+| Recipients | Target types, values, active users, and non-empty recipient sets are resolved and validated in the backend |
+| Legacy JSON boundary | Moved temporary notification JSON routes under `/api/notifications` |
+| Verification | Added cross-user privacy, non-mutating GET, read-state, badge, role/group expansion, and administrator-permission tests |
 
 ## Phase 9 — Calendar, Notes, and Official Schedules
 

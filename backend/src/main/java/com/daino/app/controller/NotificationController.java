@@ -16,7 +16,7 @@ import com.daino.app.model.NotificationItem;
 import com.daino.app.security.CurrentUser;
 import com.daino.app.service.NotificationService;
 
-@RestController @RequestMapping("/notifications")
+@RestController @RequestMapping("/api/notifications")
 public class NotificationController {
     private final NotificationService notificationService; private final CurrentUser currentUser;
     public NotificationController(NotificationService notificationService,CurrentUser currentUser){this.notificationService=notificationService;this.currentUser=currentUser;}

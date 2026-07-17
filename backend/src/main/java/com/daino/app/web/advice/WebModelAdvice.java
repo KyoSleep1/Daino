@@ -6,14 +6,17 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.ui.Model;
 
 import com.daino.app.domain.user.UserAccount;
+import com.daino.app.application.notification.NotificationApplicationService;
 import com.daino.app.web.CurrentWebUser;
 
 @ControllerAdvice(basePackages = "com.daino.app.web.controller")
 public class WebModelAdvice {
     private final CurrentWebUser currentUser;
+    private final NotificationApplicationService notifications;
 
-    public WebModelAdvice(CurrentWebUser currentUser) {
+    public WebModelAdvice(CurrentWebUser currentUser, NotificationApplicationService notifications) {
         this.currentUser = currentUser;
+        this.notifications = notifications;
     }
 
     @ModelAttribute
@@ -29,6 +32,7 @@ public class WebModelAdvice {
         model.addAttribute("isAdmin", user.role().name().equals("ADMIN"));
         model.addAttribute("isTeacher", user.role().name().equals("TEACHER"));
         model.addAttribute("isStudent", user.role().name().equals("STUDENT"));
+        model.addAttribute("unreadNotifications", notifications.unreadCount(user.id()));
     }
 
     private String initials(String name) {
