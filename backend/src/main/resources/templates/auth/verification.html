@@ -1,29 +1,30 @@
 <!DOCTYPE html>
-<html lang="es" th:replace="~{fragments/auth-layout :: shell('Verificar cuenta', ~{::main})}" xmlns:th="http://www.thymeleaf.org">
+<html lang="es" th:replace="~{fragments/auth-layout :: shell('Verificar cuenta', ~{::main})}"
+      xmlns:th="http://www.thymeleaf.org">
 <body>
 <main class="auth-screen">
   <section class="auth-card small">
-    <div class="verify-icon" aria-hidden="true">✉️</div>
+    <div aria-hidden="true" class="verify-icon">✉️</div>
     <h1 class="auth-title">Verifica tu correo</h1>
     <p class="auth-desc">Escribe el código de 5 dígitos que enviamos a tu correo institucional.</p>
-    <form th:action="@{/verification}" th:object="${verificationForm}" method="post" novalidate>
+    <form method="post" novalidate th:action="@{/verification}" th:object="${verificationForm}">
       <div class="auth-message error" th:if="${#fields.hasGlobalErrors()}">
         <p th:each="error : ${#fields.globalErrors()}" th:text="${error}">Código inválido.</p>
       </div>
       <div class="field">
         <label for="email">Correo institucional</label>
-        <input type="email" id="email" th:field="*{email}" autocomplete="email"
-               th:classappend="${#fields.hasErrors('email')} ? 'invalid'">
+        <input autocomplete="email" id="email" th:classappend="${#fields.hasErrors('email')} ? 'invalid'" th:field="*{email}"
+               type="email">
         <span class="field-error" th:errors="*{email}"></span>
       </div>
       <div class="field">
         <label for="code">Código de verificación</label>
-        <input class="single-code" type="text" id="code" th:field="*{code}" maxlength="5"
-               inputmode="numeric" autocomplete="one-time-code"
-               th:classappend="${#fields.hasErrors('code')} ? 'invalid'">
+        <input autocomplete="one-time-code" class="single-code" id="code" inputmode="numeric" maxlength="5"
+               th:classappend="${#fields.hasErrors('code')} ? 'invalid'" th:field="*{code}"
+               type="text">
         <span class="field-error" th:errors="*{code}"></span>
       </div>
-      <button type="submit" class="btn btn-primary btn-block">Verificar</button>
+      <button class="btn btn-primary btn-block" type="submit">Verificar</button>
       <div class="auth-links center"><a th:href="@{/login}">Volver al inicio de sesión</a></div>
     </form>
   </section>

@@ -1,3 +1,62 @@
-<!DOCTYPE html><html lang="es" th:replace="~{fragments/layout :: shell(${pageTitle}, 'profile', ~{::section})}" xmlns:th="http://www.thymeleaf.org"><body><section class="view-fade"><div class="view-header"><div><h1>Mi cuenta</h1><p>Consulta y actualiza tu información personal.</p></div></div><div class="grid grid-2 profile-grid"><article class="card teacher-profile-card"><span class="avatar-lg teacher-avatar" th:text="${#strings.substring(profile.name,0,1)}">U</span><h2 th:text="${profile.name}">Nombre</h2><p th:text="${profile.role}">Rol</p><dl class="detail-list"><div><dt>Correo</dt><dd th:text="${profile.email}">correo</dd></div><div th:if="${profile.studentNumber}"><dt>Matrícula</dt><dd th:text="${profile.studentNumber}">mat</dd></div><div th:if="${profile.faculty}"><dt>Facultad</dt><dd th:text="${profile.faculty}">fac</dd></div><div th:if="${profile.academicArea}"><dt>Área académica</dt><dd th:text="${profile.academicArea}">area</dd></div></dl></article>
-<article class="card"><h2 class="section-title">Editar información</h2><form method="post" th:action="@{/profile}" th:object="${profileNameForm}"><div class="auth-message error" th:if="${#fields.hasGlobalErrors()}"><p th:each="e:${#fields.globalErrors()}" th:text="${e}">Error</p></div><div class="field"><label>Nombre completo</label><input th:field="*{name}"><span class="field-error" th:errors="*{name}"></span></div><button class="btn btn-primary">Guardar perfil</button></form></article>
-<article class="card"><h2 class="section-title">Seguridad</h2><form method="post" th:action="@{/profile/password}" th:object="${passwordChangeForm}"><div class="auth-message error" th:if="${#fields.hasGlobalErrors()}"><p th:each="e:${#fields.globalErrors()}" th:text="${e}">Error</p></div><div class="field"><label>Contraseña actual</label><input type="password" th:field="*{currentPassword}"><span class="field-error" th:errors="*{currentPassword}"></span></div><div class="field"><label>Nueva contraseña</label><input type="password" th:field="*{password}"><span class="field-error" th:errors="*{password}"></span></div><div class="field"><label>Confirmar contraseña</label><input type="password" th:field="*{confirmation}"><span class="field-error" th:errors="*{confirmation}"></span></div><button class="btn btn-dark">Cambiar contraseña</button></form></article></div></section></body></html>
+<!DOCTYPE html>
+<html lang="es" th:replace="~{fragments/layout :: shell(${pageTitle}, 'profile', ~{::section})}"
+      xmlns:th="http://www.thymeleaf.org">
+<body>
+<section class="view-fade">
+  <div class="view-header">
+    <div><h1>Mi cuenta</h1>
+      <p>Consulta y actualiza tu información personal.</p></div>
+  </div>
+  <div class="grid grid-2 profile-grid">
+    <article class="card teacher-profile-card"><span class="avatar-lg teacher-avatar"
+                                                     th:text="${#strings.substring(profile.name,0,1)}">U</span>
+      <h2 th:text="${profile.name}">Nombre</h2>
+      <p th:text="${profile.role}">Rol</p>
+      <dl class="detail-list">
+        <div>
+          <dt>Correo</dt>
+          <dd th:text="${profile.email}">correo</dd>
+        </div>
+        <div th:if="${profile.studentNumber}">
+          <dt>Matrícula</dt>
+          <dd th:text="${profile.studentNumber}">mat</dd>
+        </div>
+        <div th:if="${profile.faculty}">
+          <dt>Facultad</dt>
+          <dd th:text="${profile.faculty}">fac</dd>
+        </div>
+        <div th:if="${profile.academicArea}">
+          <dt>Área académica</dt>
+          <dd th:text="${profile.academicArea}">area</dd>
+        </div>
+      </dl>
+    </article>
+    <article class="card"><h2 class="section-title">Editar información</h2>
+      <form method="post" th:action="@{/profile}" th:object="${profileNameForm}">
+        <div class="auth-message error" th:if="${#fields.hasGlobalErrors()}"><p
+            th:each="e:${#fields.globalErrors()}" th:text="${e}">Error</p></div>
+        <div class="field"><label>Nombre completo</label><input th:field="*{name}"><span
+            class="field-error" th:errors="*{name}"></span></div>
+        <button class="btn btn-primary">Guardar perfil</button>
+      </form>
+    </article>
+    <article class="card"><h2 class="section-title">Seguridad</h2>
+      <form method="post" th:action="@{/profile/password}" th:object="${passwordChangeForm}">
+        <div class="auth-message error" th:if="${#fields.hasGlobalErrors()}"><p
+            th:each="e:${#fields.globalErrors()}" th:text="${e}">Error</p></div>
+        <div class="field"><label>Contraseña actual</label><input th:field="*{currentPassword}"
+                                                                  type="password"><span
+            class="field-error" th:errors="*{currentPassword}"></span></div>
+        <div class="field"><label>Nueva contraseña</label><input th:field="*{password}"
+                                                                 type="password"><span
+            class="field-error" th:errors="*{password}"></span></div>
+        <div class="field"><label>Confirmar contraseña</label><input th:field="*{confirmation}"
+                                                                     type="password"><span
+            class="field-error" th:errors="*{confirmation}"></span></div>
+        <button class="btn btn-dark">Cambiar contraseña</button>
+      </form>
+    </article>
+  </div>
+</section>
+</body>
+</html>

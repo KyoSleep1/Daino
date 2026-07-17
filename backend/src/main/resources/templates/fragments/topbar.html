@@ -1,19 +1,25 @@
 <header class="topbar" th:fragment="topbar">
-  <button class="menu-btn" id="menu-btn" type="button" aria-label="Abrir menu">
-    <svg class="app-icon"><use href="#icon-menu"></use></svg>
+  <button aria-label="Abrir menu" class="menu-btn" id="menu-btn" type="button">
+    <svg class="app-icon">
+      <use href="#icon-menu"></use>
+    </svg>
   </button>
-  <form class="topbar-search" action="#" method="get" role="search">
-    <input type="search" name="q" placeholder="Buscar profesores, materias, notificaciones..." autocomplete="off">
+  <form action="#" class="topbar-search" method="get" role="search">
+    <input autocomplete="off" name="q" placeholder="Buscar profesores, materias, notificaciones..."
+           type="search">
   </form>
   <div class="topbar-actions">
-    <button class="icon-btn" id="theme-toggle" type="button" aria-label="Cambiar tema" aria-pressed="false">
+    <button aria-label="Cambiar tema" aria-pressed="false" class="icon-btn" id="theme-toggle"
+            type="button">
       <span aria-hidden="true">◐</span>
     </button>
-    <a class="icon-btn" th:href="@{/notifications}" aria-label="Notificaciones">
-      <svg class="app-icon"><use href="#icon-bell"></use></svg>
+    <a aria-label="Notificaciones" class="icon-btn" th:href="@{/notifications}">
+      <svg class="app-icon">
+        <use href="#icon-bell"></use>
+      </svg>
       <span class="dot" th:hidden="${(unreadNotifications ?: 0) == 0}"></span>
     </a>
-    <a class="avatar-btn" th:href="@{/profile}" aria-label="Ir a mi cuenta">
+    <a aria-label="Ir a mi cuenta" class="avatar-btn" th:href="@{/profile}">
       <span class="avatar small" th:text="${currentUserInitials ?: 'DA'}">DA</span>
     </a>
   </div>

@@ -1,152 +1,155 @@
 package com.daino.app.model;
 
 public class CourseOffering {
-    private long id;
-    private long facultyId;
-    private String faculty;
-    private long groupId;
-    private String group;
-    private long periodId;
-    private String period;
-    private long subjectId;
-    private String subject;
-    private String subjectCode;
-    private long teacherId;
-    private String teacher;
-    private boolean active;
-    private int students;
 
-    public CourseOffering() {
-    }
+  private long id;
+  private long facultyId;
+  private String faculty;
+  private long groupId;
+  private String group;
+  private long periodId;
+  private String period;
+  private long subjectId;
+  private String subject;
+  private String subjectCode;
+  private long teacherId;
+  private String teacher;
+  private boolean active;
+  private int students;
 
-    public CourseOffering(long id, long facultyId, String faculty, long groupId, String group, long periodId,
-            String period, long subjectId, String subject, String subjectCode, long teacherId, String teacher,
-            boolean active, int students) {
-        this.id = id;
-        this.facultyId = facultyId;
-        this.faculty = faculty;
-        this.groupId = groupId;
-        this.group = group;
-        this.periodId = periodId;
-        this.period = period;
-        this.subjectId = subjectId;
-        this.subject = subject;
-        this.subjectCode = subjectCode;
-        this.teacherId = teacherId;
-        this.teacher = teacher;
-        this.active = active;
-        this.students = students;
-    }
+  public CourseOffering() {
+  }
 
-    public long getId() {
-        return id;
-    }
+  public CourseOffering(long id, long facultyId, String faculty, long groupId, String group,
+      long periodId,
+      String period, long subjectId, String subject, String subjectCode, long teacherId,
+      String teacher,
+      boolean active, int students) {
+    this.id = id;
+    this.facultyId = facultyId;
+    this.faculty = faculty;
+    this.groupId = groupId;
+    this.group = group;
+    this.periodId = periodId;
+    this.period = period;
+    this.subjectId = subjectId;
+    this.subject = subject;
+    this.subjectCode = subjectCode;
+    this.teacherId = teacherId;
+    this.teacher = teacher;
+    this.active = active;
+    this.students = students;
+  }
 
-    public void setId(long id) {
-        this.id = id;
-    }
+  public long getId() {
+    return id;
+  }
 
-    public long getFacultyId() {
-        return facultyId;
-    }
+  public void setId(long id) {
+    this.id = id;
+  }
 
-    public void setFacultyId(long facultyId) {
-        this.facultyId = facultyId;
-    }
+  public long getFacultyId() {
+    return facultyId;
+  }
 
-    public String getFaculty() {
-        return faculty;
-    }
+  public void setFacultyId(long facultyId) {
+    this.facultyId = facultyId;
+  }
 
-    public void setFaculty(String faculty) {
-        this.faculty = faculty;
-    }
+  public String getFaculty() {
+    return faculty;
+  }
 
-    public long getGroupId() {
-        return groupId;
-    }
+  public void setFaculty(String faculty) {
+    this.faculty = faculty;
+  }
 
-    public void setGroupId(long groupId) {
-        this.groupId = groupId;
-    }
+  public long getGroupId() {
+    return groupId;
+  }
 
-    public String getGroup() {
-        return group;
-    }
+  public void setGroupId(long groupId) {
+    this.groupId = groupId;
+  }
 
-    public void setGroup(String group) {
-        this.group = group;
-    }
+  public String getGroup() {
+    return group;
+  }
 
-    public long getPeriodId() {
-        return periodId;
-    }
+  public void setGroup(String group) {
+    this.group = group;
+  }
 
-    public void setPeriodId(long periodId) {
-        this.periodId = periodId;
-    }
+  public long getPeriodId() {
+    return periodId;
+  }
 
-    public String getPeriod() {
-        return period;
-    }
+  public void setPeriodId(long periodId) {
+    this.periodId = periodId;
+  }
 
-    public void setPeriod(String period) {
-        this.period = period;
-    }
+  public String getPeriod() {
+    return period;
+  }
 
-    public long getSubjectId() {
-        return subjectId;
-    }
+  public void setPeriod(String period) {
+    this.period = period;
+  }
 
-    public void setSubjectId(long subjectId) {
-        this.subjectId = subjectId;
-    }
+  public long getSubjectId() {
+    return subjectId;
+  }
 
-    public String getSubject() {
-        return subject;
-    }
+  public void setSubjectId(long subjectId) {
+    this.subjectId = subjectId;
+  }
 
-    public void setSubject(String subject) {
-        this.subject = subject;
-    }
+  public String getSubject() {
+    return subject;
+  }
 
-    public String getSubjectCode() {
-        return subjectCode;
-    }
+  public void setSubject(String subject) {
+    this.subject = subject;
+  }
 
-    public void setSubjectCode(String subjectCode) {
-        this.subjectCode = subjectCode;
-    }
+  public String getSubjectCode() {
+    return subjectCode;
+  }
 
-    public long getTeacherId() {
-        return teacherId;
-    }
+  public void setSubjectCode(String subjectCode) {
+    this.subjectCode = subjectCode;
+  }
 
-    public void setTeacherId(long teacherId) {
-        this.teacherId = teacherId;
-    }
+  public long getTeacherId() {
+    return teacherId;
+  }
 
-    public String getTeacher() {
-        return teacher;
-    }
+  public void setTeacherId(long teacherId) {
+    this.teacherId = teacherId;
+  }
 
-    public void setTeacher(String teacher) {
-        this.teacher = teacher;
-    }
+  public String getTeacher() {
+    return teacher;
+  }
 
-    public boolean isActive() {
-        return active;
-    }
+  public void setTeacher(String teacher) {
+    this.teacher = teacher;
+  }
 
-    public void setActive(boolean active) {
-        this.active = active;
-    }
+  public boolean isActive() {
+    return active;
+  }
 
-    public int getStudents() {
-        return students;
-    }
+  public void setActive(boolean active) {
+    this.active = active;
+  }
 
-    public void setStudents(int students) {
-        this.students = students;
-    }
+  public int getStudents() {
+    return students;
+  }
+
+  public void setStudents(int students) {
+    this.students = students;
+  }
 }

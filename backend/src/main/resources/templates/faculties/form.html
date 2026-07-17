@@ -1,1 +1,33 @@
-<!DOCTYPE html><html lang="es" th:replace="~{fragments/layout :: shell(${pageTitle}, 'faculties', ~{::section})}" xmlns:th="http://www.thymeleaf.org"><body><section class="view-fade"><div class="view-header"><div><a class="back-link" th:href="@{/admin/faculties}">← Volver</a><h1 th:text="${editing?'Editar facultad':'Nueva facultad'}">Facultad</h1><p th:if="${!editing}">Al crearla se generarán 45 grupos (nueve cuatrimestres por cinco secciones).</p></div></div><form class="card entity-form" method="post" th:object="${facultyForm}" th:action="${editing}?@{/admin/faculties/{id}(id=${facultyId})}:@{/admin/faculties}"><div class="auth-message error" th:if="${#fields.hasGlobalErrors()}"><p th:each="e:${#fields.globalErrors()}" th:text="${e}">Error</p></div><div class="form-grid"><div class="field"><label>Nombre</label><input th:field="*{name}"><span class="field-error" th:errors="*{name}"></span></div><div class="field"><label>Siglas</label><input th:field="*{acronym}"><span class="field-error" th:errors="*{acronym}"></span></div><label class="toggle-row" th:if="${editing}"><span><strong>Facultad activa</strong></span><input type="checkbox" th:field="*{active}"></label></div><div class="form-actions"><a class="btn btn-ghost" th:href="@{/admin/faculties}">Cancelar</a><button class="btn btn-primary">Guardar</button></div></form></section></body></html>
+<!DOCTYPE html>
+<html lang="es" th:replace="~{fragments/layout :: shell(${pageTitle}, 'faculties', ~{::section})}"
+      xmlns:th="http://www.thymeleaf.org">
+<body>
+<section class="view-fade">
+  <div class="view-header">
+    <div><a class="back-link" th:href="@{/admin/faculties}">← Volver</a>
+      <h1 th:text="${editing?'Editar facultad':'Nueva facultad'}">Facultad</h1>
+      <p th:if="${!editing}">Al crearla se generarán 45 grupos (nueve cuatrimestres por cinco
+        secciones).</p></div>
+  </div>
+  <form class="card entity-form" method="post" th:action="${editing}?@{/admin/faculties/{id}(id=${facultyId})}:@{/admin/faculties}"
+        th:object="${facultyForm}">
+    <div class="auth-message error" th:if="${#fields.hasGlobalErrors()}"><p
+        th:each="e:${#fields.globalErrors()}" th:text="${e}">Error</p></div>
+    <div class="form-grid">
+      <div class="field"><label>Nombre</label><input th:field="*{name}"><span class="field-error"
+                                                                              th:errors="*{name}"></span>
+      </div>
+      <div class="field"><label>Siglas</label><input th:field="*{acronym}"><span class="field-error"
+                                                                                 th:errors="*{acronym}"></span>
+      </div>
+      <label class="toggle-row"
+             th:if="${editing}"><span><strong>Facultad activa</strong></span><input th:field="*{active}"
+                                                                                    type="checkbox"></label>
+    </div>
+    <div class="form-actions"><a class="btn btn-ghost" th:href="@{/admin/faculties}">Cancelar</a>
+      <button class="btn btn-primary">Guardar</button>
+    </div>
+  </form>
+</section>
+</body>
+</html>

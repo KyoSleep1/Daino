@@ -1,20 +1,23 @@
 package com.daino.app.application.home;
 
+import com.daino.app.domain.user.UserAccount;
 import java.util.List;
 
-import com.daino.app.domain.user.UserAccount;
-
 public interface HomeQueryRepository {
-    HomeSnapshot load(UserAccount user);
 
-    record Metric(String label, long value, String tone) {
-    }
+  HomeSnapshot load(UserAccount user);
 
-    record HomeItem(String title, String subtitle, String meta) {
-    }
+  record Metric(String label, long value, String tone) {
 
-    record HomeSnapshot(String heading, String description, List<Metric> metrics,
-            String primaryTitle, List<HomeItem> primaryItems, String secondaryTitle,
-            List<HomeItem> secondaryItems) {
-    }
+  }
+
+  record HomeItem(String title, String subtitle, String meta) {
+
+  }
+
+  record HomeSnapshot(String heading, String description, List<Metric> metrics,
+                      String primaryTitle, List<HomeItem> primaryItems, String secondaryTitle,
+                      List<HomeItem> secondaryItems) {
+
+  }
 }

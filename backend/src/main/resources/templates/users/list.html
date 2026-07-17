@@ -1,6 +1,65 @@
-<!DOCTYPE html><html lang="es" th:replace="~{fragments/layout :: shell(${pageTitle}, 'users', ~{::section})}" xmlns:th="http://www.thymeleaf.org"><body><section class="view-fade">
-<div class="view-header"><div><h1>Usuarios</h1><p>Administra cuentas, roles y estado de acceso.</p></div><a class="btn btn-primary" th:href="@{/admin/users/new}">Nuevo usuario</a></div>
-<form class="filter-bar" method="get" th:action="@{/admin/users}"><input name="q" th:value="${filter.query}" placeholder="Buscar nombre o correo"><select name="role"><option value="">Todos los roles</option><option value="STUDENT" th:selected="${filter.role?.name() == 'STUDENT'}">Alumnos</option><option value="TEACHER" th:selected="${filter.role?.name() == 'TEACHER'}">Profesores</option><option value="ADMIN" th:selected="${filter.role?.name() == 'ADMIN'}">Administradores</option></select><select name="active"><option value="">Todos los estados</option><option value="true" th:selected="${filter.active == true}">Activos</option><option value="false" th:selected="${filter.active == false}">Inactivos</option></select><button class="btn btn-outline">Filtrar</button></form>
-<div class="card table-wrap"><table><thead><tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Detalle</th><th>Estado</th><th>Acciones</th></tr></thead><tbody><tr th:each="user : ${users.items}"><td th:text="${user.name}">Nombre</td><td th:text="${user.email}">Correo</td><td th:text="${user.role}">Rol</td><td th:text="${user.detail}">Detalle</td><td><span th:class="${user.active ? 'badge badge-green':'badge badge-red'}" th:text="${user.active?'Activo':'Inactivo'}">Estado</span></td><td class="row-actions"><a class="btn btn-outline btn-sm" th:href="@{/admin/users/{id}/edit(id=${user.id})}">Editar</a><form method="post" th:action="@{/admin/users/{id}/delete(id=${user.id})}"><button class="btn btn-danger btn-sm">Eliminar</button></form></td></tr></tbody></table><div class="empty-state" th:if="${#lists.isEmpty(users.items)}"><strong>Sin usuarios</strong></div></div>
-<nav class="pagination" th:if="${users.totalPages>1}"><a class="btn btn-outline btn-sm" th:href="@{/admin/users(q=${filter.query},role=${filter.role},active=${filter.active},page=${users.page-1})}">Anterior</a><span>Página <strong th:text="${users.page}">1</strong> de <strong th:text="${users.totalPages}">1</strong></span><a class="btn btn-outline btn-sm" th:href="@{/admin/users(q=${filter.query},role=${filter.role},active=${filter.active},page=${users.page+1})}">Siguiente</a></nav>
-</section></body></html>
+<!DOCTYPE html>
+<html lang="es" th:replace="~{fragments/layout :: shell(${pageTitle}, 'users', ~{::section})}"
+      xmlns:th="http://www.thymeleaf.org">
+<body>
+<section class="view-fade">
+  <div class="view-header">
+    <div><h1>Usuarios</h1>
+      <p>Administra cuentas, roles y estado de acceso.</p></div>
+    <a class="btn btn-primary" th:href="@{/admin/users/new}">Nuevo usuario</a></div>
+  <form class="filter-bar" method="get" th:action="@{/admin/users}"><input name="q"
+                                                                           placeholder="Buscar nombre o correo"
+                                                                           th:value="${filter.query}"><select
+      name="role">
+    <option value="">Todos los roles</option>
+    <option th:selected="${filter.role?.name() == 'STUDENT'}" value="STUDENT">Alumnos</option>
+    <option th:selected="${filter.role?.name() == 'TEACHER'}" value="TEACHER">Profesores</option>
+    <option th:selected="${filter.role?.name() == 'ADMIN'}" value="ADMIN">Administradores</option>
+  </select><select name="active">
+    <option value="">Todos los estados</option>
+    <option th:selected="${filter.active == true}" value="true">Activos</option>
+    <option th:selected="${filter.active == false}" value="false">Inactivos</option>
+  </select>
+    <button class="btn btn-outline">Filtrar</button>
+  </form>
+  <div class="card table-wrap">
+    <table>
+      <thead>
+      <tr>
+        <th>Nombre</th>
+        <th>Correo</th>
+        <th>Rol</th>
+        <th>Detalle</th>
+        <th>Estado</th>
+        <th>Acciones</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr th:each="user : ${users.items}">
+        <td th:text="${user.name}">Nombre</td>
+        <td th:text="${user.email}">Correo</td>
+        <td th:text="${user.role}">Rol</td>
+        <td th:text="${user.detail}">Detalle</td>
+        <td><span th:class="${user.active ? 'badge badge-green':'badge badge-red'}"
+                  th:text="${user.active?'Activo':'Inactivo'}">Estado</span></td>
+        <td class="row-actions"><a class="btn btn-outline btn-sm"
+                                   th:href="@{/admin/users/{id}/edit(id=${user.id})}">Editar</a>
+          <form method="post" th:action="@{/admin/users/{id}/delete(id=${user.id})}">
+            <button class="btn btn-danger btn-sm">Eliminar</button>
+          </form>
+        </td>
+      </tr>
+      </tbody>
+    </table>
+    <div class="empty-state" th:if="${#lists.isEmpty(users.items)}"><strong>Sin usuarios</strong>
+    </div>
+  </div>
+  <nav class="pagination" th:if="${users.totalPages>1}"><a class="btn btn-outline btn-sm"
+                                                           th:href="@{/admin/users(q=${filter.query},role=${filter.role},active=${filter.active},page=${users.page-1})}">Anterior</a><span>Página <strong
+      th:text="${users.page}">1</strong> de <strong
+      th:text="${users.totalPages}">1</strong></span><a class="btn btn-outline btn-sm"
+                                                        th:href="@{/admin/users(q=${filter.query},role=${filter.role},active=${filter.active},page=${users.page+1})}">Siguiente</a>
+  </nav>
+</section>
+</body>
+</html>

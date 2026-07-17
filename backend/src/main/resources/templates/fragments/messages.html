@@ -1,4 +1,4 @@
-<div th:fragment="messages" class="flash-stack" aria-live="polite">
+<div aria-live="polite" class="flash-stack" th:fragment="messages">
   <div class="toast success" th:if="${successMessage}">
     <strong>Operacion completada</strong>
     <span th:text="${successMessage}">Los cambios se guardaron correctamente.</span>

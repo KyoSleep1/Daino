@@ -22,55 +22,81 @@ import org.springframework.test.web.servlet.MockMvc;
 @AutoConfigureMockMvc
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 class NotificationsMvcTests {
-    @Autowired MockMvc mockMvc;
-    @Autowired JdbcTemplate jdbc;
 
-    @Test
-    void individualNotificationIsPrivateAndReadOnlyChangesThroughPost() throws Exception {
-        create("Aviso privado del alumno", "user", "userId", "3");
-        Long id = jdbc.queryForObject("SELECT id FROM notification WHERE title='Aviso privado del alumno'", Long.class);
+  @Autowired
+  MockMvc mockMvc;
+  @Autowired
+  JdbcTemplate jdbc;
 
-        mockMvc.perform(get("/notifications").with(user("2023500378@upsin.edu.mx").roles("STUDENT")))
-                .andExpect(status().isOk()).andExpect(content().string(containsString("Aviso privado del alumno")));
-        mockMvc.perform(get("/notifications").with(user("luis.garcia@upsin.edu.mx").roles("TEACHER")))
-                .andExpect(status().isOk()).andExpect(content().string(not(containsString("Aviso privado del alumno"))));
-        mockMvc.perform(get("/notifications/{id}", id).with(user("luis.garcia@upsin.edu.mx").roles("TEACHER")))
-                .andExpect(status().isNotFound());
+  @Test
+  void individualNotificationIsPrivateAndReadOnlyChangesThroughPost() throws Exception {
+    create("Aviso privado del alumno", "user", "userId", "3");
+    Long id = jdbc.queryForObject(
+        "SELECT id FROM notification WHERE title='Aviso privado del alumno'", Long.class);
 
-        mockMvc.perform(get("/notifications/{id}", id).with(user("2023500378@upsin.edu.mx").roles("STUDENT")))
-                .andExpect(status().isOk()).andExpect(content().string(containsString("Marcar como leída")));
-        org.assertj.core.api.Assertions.assertThat(jdbc.queryForObject("SELECT read_at FROM notification_recipient WHERE notification_id=? AND user_id=3", java.time.LocalDateTime.class, id)).isNull();
-        mockMvc.perform(post("/notifications/{id}/read", id).with(csrf()).with(user("2023500378@upsin.edu.mx").roles("STUDENT")))
-                .andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/notifications/"+id));
-        org.assertj.core.api.Assertions.assertThat(jdbc.queryForObject("SELECT read_at FROM notification_recipient WHERE notification_id=? AND user_id=3", java.time.LocalDateTime.class, id)).isNotNull();
-    }
+    mockMvc.perform(get("/notifications").with(user("2023500378@upsin.edu.mx").roles("STUDENT")))
+        .andExpect(status().isOk())
+        .andExpect(content().string(containsString("Aviso privado del alumno")));
+    mockMvc.perform(get("/notifications").with(user("luis.garcia@upsin.edu.mx").roles("TEACHER")))
+        .andExpect(status().isOk())
+        .andExpect(content().string(not(containsString("Aviso privado del alumno"))));
+    mockMvc.perform(
+            get("/notifications/{id}", id).with(user("luis.garcia@upsin.edu.mx").roles("TEACHER")))
+        .andExpect(status().isNotFound());
 
-    @Test
-    void roleAndGroupRecipientsAreExpandedByTheBackend() throws Exception {
-        create("Aviso para profesores", "role", "roleValue", "teacher");
-        Long roleId=jdbc.queryForObject("SELECT id FROM notification WHERE title='Aviso para profesores'",Long.class);
-        org.assertj.core.api.Assertions.assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM notification_recipient WHERE notification_id=?",Long.class,roleId)).isEqualTo(1L);
-        create("Aviso para grupo", "group", "groupId", "2");
-        Long groupId=jdbc.queryForObject("SELECT id FROM notification WHERE title='Aviso para grupo'",Long.class);
-        org.assertj.core.api.Assertions.assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM notification_recipient WHERE notification_id=?",Long.class,groupId)).isEqualTo(1L);
-    }
+    mockMvc.perform(
+            get("/notifications/{id}", id).with(user("2023500378@upsin.edu.mx").roles("STUDENT")))
+        .andExpect(status().isOk())
+        .andExpect(content().string(containsString("Marcar como leída")));
+    org.assertj.core.api.Assertions.assertThat(jdbc.queryForObject(
+        "SELECT read_at FROM notification_recipient WHERE notification_id=? AND user_id=3",
+        java.time.LocalDateTime.class, id)).isNull();
+    mockMvc.perform(post("/notifications/{id}/read", id).with(csrf())
+            .with(user("2023500378@upsin.edu.mx").roles("STUDENT")))
+        .andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/notifications/" + id));
+    org.assertj.core.api.Assertions.assertThat(jdbc.queryForObject(
+        "SELECT read_at FROM notification_recipient WHERE notification_id=? AND user_id=3",
+        java.time.LocalDateTime.class, id)).isNotNull();
+  }
 
-    @Test
-    void badgeAndMarkAllUseServerUnreadCountAndAdminFormIsRestricted() throws Exception {
-        create("Aviso para contador", "user", "userId", "3");
-        mockMvc.perform(get("/home").with(user("2023500378@upsin.edu.mx").roles("STUDENT")))
-                .andExpect(status().isOk()).andExpect(content().string(containsString("class=\"dot\"")));
-        mockMvc.perform(post("/notifications/read-all").with(csrf()).with(user("2023500378@upsin.edu.mx").roles("STUDENT")))
-                .andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/notifications"));
-        org.assertj.core.api.Assertions.assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM notification_recipient WHERE user_id=3 AND read_at IS NULL",Long.class)).isZero();
-        mockMvc.perform(get("/admin/notifications/new").with(user("2023500378@upsin.edu.mx").roles("STUDENT")))
-                .andExpect(status().isForbidden());
-    }
+  @Test
+  void roleAndGroupRecipientsAreExpandedByTheBackend() throws Exception {
+    create("Aviso para profesores", "role", "roleValue", "teacher");
+    Long roleId = jdbc.queryForObject(
+        "SELECT id FROM notification WHERE title='Aviso para profesores'", Long.class);
+    org.assertj.core.api.Assertions.assertThat(
+        jdbc.queryForObject("SELECT COUNT(*) FROM notification_recipient WHERE notification_id=?",
+            Long.class, roleId)).isEqualTo(1L);
+    create("Aviso para grupo", "group", "groupId", "2");
+    Long groupId = jdbc.queryForObject("SELECT id FROM notification WHERE title='Aviso para grupo'",
+        Long.class);
+    org.assertj.core.api.Assertions.assertThat(
+        jdbc.queryForObject("SELECT COUNT(*) FROM notification_recipient WHERE notification_id=?",
+            Long.class, groupId)).isEqualTo(1L);
+  }
 
-    private void create(String title,String targetType,String field,String value) throws Exception {
-        mockMvc.perform(post("/admin/notifications").with(csrf()).with(user("admin@upsin.edu.mx").roles("ADMIN"))
-                        .param("title",title).param("message","Mensaje de prueba seguro")
-                        .param("type","academic").param("targetType",targetType).param(field,value))
-                .andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/notifications"));
-    }
+  @Test
+  void badgeAndMarkAllUseServerUnreadCountAndAdminFormIsRestricted() throws Exception {
+    create("Aviso para contador", "user", "userId", "3");
+    mockMvc.perform(get("/home").with(user("2023500378@upsin.edu.mx").roles("STUDENT")))
+        .andExpect(status().isOk()).andExpect(content().string(containsString("class=\"dot\"")));
+    mockMvc.perform(post("/notifications/read-all").with(csrf())
+            .with(user("2023500378@upsin.edu.mx").roles("STUDENT")))
+        .andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/notifications"));
+    org.assertj.core.api.Assertions.assertThat(jdbc.queryForObject(
+        "SELECT COUNT(*) FROM notification_recipient WHERE user_id=3 AND read_at IS NULL",
+        Long.class)).isZero();
+    mockMvc.perform(
+            get("/admin/notifications/new").with(user("2023500378@upsin.edu.mx").roles("STUDENT")))
+        .andExpect(status().isForbidden());
+  }
+
+  private void create(String title, String targetType, String field, String value)
+      throws Exception {
+    mockMvc.perform(
+            post("/admin/notifications").with(csrf()).with(user("admin@upsin.edu.mx").roles("ADMIN"))
+                .param("title", title).param("message", "Mensaje de prueba seguro")
+                .param("type", "academic").param("targetType", targetType).param(field, value))
+        .andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/notifications"));
+  }
 }

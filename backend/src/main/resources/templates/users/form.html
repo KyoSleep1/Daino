@@ -1,8 +1,52 @@
-<!DOCTYPE html><html lang="es" th:replace="~{fragments/layout :: shell(${pageTitle}, 'users', ~{::section})}" xmlns:th="http://www.thymeleaf.org"><body><section class="view-fade"><div class="view-header"><div><a class="back-link" th:href="@{/admin/users}">← Volver</a><h1 th:text="${editing?'Editar usuario':'Nuevo usuario'}">Usuario</h1><p>El rol no puede cambiar después de crear la cuenta.</p></div></div>
-<form class="card entity-form" method="post" th:object="${userForm}" th:action="${editing}?@{/admin/users/{id}(id=${userId})}:@{/admin/users}"><div class="auth-message error" th:if="${#fields.hasGlobalErrors()}"><p th:each="e:${#fields.globalErrors()}" th:text="${e}">Error</p></div><div class="form-grid">
-<div class="field"><label>Nombre</label><input th:field="*{name}"><span class="field-error" th:errors="*{name}"></span></div><div class="field"><label>Correo</label><input type="email" th:field="*{email}"><span class="field-error" th:errors="*{email}"></span></div>
-<div class="field"><label>Rol</label><select th:field="*{role}" th:disabled="${editing}"><option value="">Selecciona</option><option value="STUDENT">Alumno</option><option value="TEACHER">Profesor</option><option value="ADMIN">Administrador</option></select><input th:if="${editing}" type="hidden" th:field="*{role}"></div>
-<div class="field"><label th:text="${editing?'Nueva contraseña opcional':'Contraseña'}">Contraseña</label><input type="password" th:field="*{password}"></div>
-<div class="field"><label>Facultad (alumnos)</label><select th:field="*{facultyId}"><option value="">Selecciona</option><option th:each="f:${faculties}" th:value="${f.id}" th:text="${f.label}">F</option></select></div><div class="field"><label>Grupo (alumnos)</label><select th:field="*{groupId}"><option value="">Selecciona</option><option th:each="g:${groups}" th:value="${g.id}" th:text="${'Facultad '+g.facultyId+' · Grupo '+g.label}">G</option></select></div>
-<div class="field"><label>Área académica (profesores)</label><input th:field="*{academicArea}"></div><label class="toggle-row" th:if="${editing}"><span><strong>Cuenta activa</strong><small>Permite iniciar sesión.</small></span><input type="checkbox" th:field="*{active}"></label>
-</div><div class="form-actions"><a class="btn btn-ghost" th:href="@{/admin/users}">Cancelar</a><button class="btn btn-primary" th:text="${editing?'Guardar cambios':'Crear usuario'}">Guardar</button></div></form></section></body></html>
+<!DOCTYPE html>
+<html lang="es" th:replace="~{fragments/layout :: shell(${pageTitle}, 'users', ~{::section})}"
+      xmlns:th="http://www.thymeleaf.org">
+<body>
+<section class="view-fade">
+  <div class="view-header">
+    <div><a class="back-link" th:href="@{/admin/users}">← Volver</a>
+      <h1 th:text="${editing?'Editar usuario':'Nuevo usuario'}">Usuario</h1>
+      <p>El rol no puede cambiar después de crear la cuenta.</p></div>
+  </div>
+  <form class="card entity-form" method="post" th:action="${editing}?@{/admin/users/{id}(id=${userId})}:@{/admin/users}"
+        th:object="${userForm}">
+    <div class="auth-message error" th:if="${#fields.hasGlobalErrors()}"><p
+        th:each="e:${#fields.globalErrors()}" th:text="${e}">Error</p></div>
+    <div class="form-grid">
+      <div class="field"><label>Nombre</label><input th:field="*{name}"><span class="field-error"
+                                                                              th:errors="*{name}"></span>
+      </div>
+      <div class="field"><label>Correo</label><input th:field="*{email}" type="email"><span
+          class="field-error" th:errors="*{email}"></span></div>
+      <div class="field"><label>Rol</label><select th:disabled="${editing}" th:field="*{role}">
+        <option value="">Selecciona</option>
+        <option value="STUDENT">Alumno</option>
+        <option value="TEACHER">Profesor</option>
+        <option value="ADMIN">Administrador</option>
+      </select><input th:field="*{role}" th:if="${editing}" type="hidden"></div>
+      <div class="field"><label th:text="${editing?'Nueva contraseña opcional':'Contraseña'}">Contraseña</label><input
+          th:field="*{password}" type="password"></div>
+      <div class="field"><label>Facultad (alumnos)</label><select th:field="*{facultyId}">
+        <option value="">Selecciona</option>
+        <option th:each="f:${faculties}" th:text="${f.label}" th:value="${f.id}">F</option>
+      </select></div>
+      <div class="field"><label>Grupo (alumnos)</label><select th:field="*{groupId}">
+        <option value="">Selecciona</option>
+        <option th:each="g:${groups}" th:text="${'Facultad '+g.facultyId+' · Grupo '+g.label}"
+                th:value="${g.id}">G
+        </option>
+      </select></div>
+      <div class="field"><label>Área académica (profesores)</label><input
+          th:field="*{academicArea}"></div>
+      <label class="toggle-row" th:if="${editing}"><span><strong>Cuenta activa</strong><small>Permite iniciar sesión.</small></span><input
+          th:field="*{active}" type="checkbox"></label>
+    </div>
+    <div class="form-actions"><a class="btn btn-ghost" th:href="@{/admin/users}">Cancelar</a>
+      <button class="btn btn-primary" th:text="${editing?'Guardar cambios':'Crear usuario'}">
+        Guardar
+      </button>
+    </div>
+  </form>
+</section>
+</body>
+</html>

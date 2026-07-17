@@ -3,81 +3,82 @@ package com.daino.app.model;
 import java.time.LocalDateTime;
 
 public class ScheduleWarning {
-    private long id;
-    private String type;
-    private String message;
-    private String rawValue;
-    private boolean resolved;
-    private Long resolvedBy;
-    private LocalDateTime resolvedAt;
 
-    public ScheduleWarning() {
-    }
+  private long id;
+  private String type;
+  private String message;
+  private String rawValue;
+  private boolean resolved;
+  private Long resolvedBy;
+  private LocalDateTime resolvedAt;
 
-    public ScheduleWarning(long id, String type, String message, String rawValue, boolean resolved,
-            Long resolvedBy, LocalDateTime resolvedAt) {
-        this.id = id;
-        this.type = type;
-        this.message = message;
-        this.rawValue = rawValue;
-        this.resolved = resolved;
-        this.resolvedBy = resolvedBy;
-        this.resolvedAt = resolvedAt;
-    }
+  public ScheduleWarning() {
+  }
 
-    public long getId() {
-        return id;
-    }
+  public ScheduleWarning(long id, String type, String message, String rawValue, boolean resolved,
+      Long resolvedBy, LocalDateTime resolvedAt) {
+    this.id = id;
+    this.type = type;
+    this.message = message;
+    this.rawValue = rawValue;
+    this.resolved = resolved;
+    this.resolvedBy = resolvedBy;
+    this.resolvedAt = resolvedAt;
+  }
 
-    public void setId(long id) {
-        this.id = id;
-    }
+  public long getId() {
+    return id;
+  }
 
-    public String getType() {
-        return type;
-    }
+  public void setId(long id) {
+    this.id = id;
+  }
 
-    public void setType(String type) {
-        this.type = type;
-    }
+  public String getType() {
+    return type;
+  }
 
-    public String getMessage() {
-        return message;
-    }
+  public void setType(String type) {
+    this.type = type;
+  }
 
-    public void setMessage(String message) {
-        this.message = message;
-    }
+  public String getMessage() {
+    return message;
+  }
 
-    public String getRawValue() {
-        return rawValue;
-    }
+  public void setMessage(String message) {
+    this.message = message;
+  }
 
-    public void setRawValue(String rawValue) {
-        this.rawValue = rawValue;
-    }
+  public String getRawValue() {
+    return rawValue;
+  }
 
-    public boolean isResolved() {
-        return resolved;
-    }
+  public void setRawValue(String rawValue) {
+    this.rawValue = rawValue;
+  }
 
-    public void setResolved(boolean resolved) {
-        this.resolved = resolved;
-    }
+  public boolean isResolved() {
+    return resolved;
+  }
 
-    public Long getResolvedBy() {
-        return resolvedBy;
-    }
+  public void setResolved(boolean resolved) {
+    this.resolved = resolved;
+  }
 
-    public void setResolvedBy(Long resolvedBy) {
-        this.resolvedBy = resolvedBy;
-    }
+  public Long getResolvedBy() {
+    return resolvedBy;
+  }
 
-    public LocalDateTime getResolvedAt() {
-        return resolvedAt;
-    }
+  public void setResolvedBy(Long resolvedBy) {
+    this.resolvedBy = resolvedBy;
+  }
 
-    public void setResolvedAt(LocalDateTime resolvedAt) {
-        this.resolvedAt = resolvedAt;
-    }
+  public LocalDateTime getResolvedAt() {
+    return resolvedAt;
+  }
+
+  public void setResolvedAt(LocalDateTime resolvedAt) {
+    this.resolvedAt = resolvedAt;
+  }
 }

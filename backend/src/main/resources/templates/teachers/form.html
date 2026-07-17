@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="es" th:replace="~{fragments/layout :: shell(${pageTitle}, 'teachers', ~{::section})}" xmlns:th="http://www.thymeleaf.org">
+<html lang="es" th:replace="~{fragments/layout :: shell(${pageTitle}, 'teachers', ~{::section})}"
+      xmlns:th="http://www.thymeleaf.org">
 <body>
 <section class="view-fade form-page">
   <div class="view-header">
@@ -10,30 +11,31 @@
     </div>
   </div>
 
-  <form class="card entity-form" method="post" th:object="${teacherForm}"
-        th:action="@{/teachers/{id}(id=${teacherId})}">
+  <form class="card entity-form" method="post" th:action="@{/teachers/{id}(id=${teacherId})}"
+        th:object="${teacherForm}">
     <div class="auth-message error" th:if="${#fields.hasGlobalErrors()}">
       <p th:each="error : ${#fields.globalErrors()}" th:text="${error}">Error</p>
     </div>
     <div class="form-grid">
       <div class="field">
         <label for="name">Nombre completo</label>
-        <input id="name" type="text" th:field="*{name}" maxlength="75">
+        <input id="name" maxlength="75" th:field="*{name}" type="text">
         <span class="field-error" th:errors="*{name}"></span>
       </div>
       <div class="field">
         <label for="academicArea">Área académica</label>
-        <input id="academicArea" type="text" th:field="*{academicArea}" maxlength="80">
+        <input id="academicArea" maxlength="80" th:field="*{academicArea}" type="text">
         <span class="field-error" th:errors="*{academicArea}"></span>
       </div>
       <div class="field form-full">
         <label for="contact">Contacto</label>
-        <input id="contact" type="text" th:field="*{contact}" maxlength="80" placeholder="Teléfono o extensión">
+        <input id="contact" maxlength="80" placeholder="Teléfono o extensión" th:field="*{contact}"
+               type="text">
         <span class="field-error" th:errors="*{contact}"></span>
       </div>
       <div class="field form-full">
         <label for="biography">Biografía / perfil</label>
-        <textarea id="biography" th:field="*{biography}" rows="6" maxlength="500"></textarea>
+        <textarea id="biography" maxlength="500" rows="6" th:field="*{biography}"></textarea>
         <span class="field-error" th:errors="*{biography}"></span>
       </div>
     </div>

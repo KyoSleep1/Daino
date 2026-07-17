@@ -1,1 +1,34 @@
-<!DOCTYPE html><html lang="es" th:replace="~{fragments/layout :: shell(${pageTitle}, 'faculties', ~{::section})}" xmlns:th="http://www.thymeleaf.org"><body><section class="view-fade"><div class="view-header"><div><h1>Facultades</h1><p>Administra carreras y su estructura inicial de grupos.</p></div><a class="btn btn-primary" th:href="@{/admin/faculties/new}">Nueva facultad</a></div><div class="card table-wrap"><table><thead><tr><th>Siglas</th><th>Nombre</th><th>Estado</th><th>Acciones</th></tr></thead><tbody><tr th:each="f:${faculties}"><td><strong th:text="${f.acronym}">SIG</strong></td><td th:text="${f.name}">Nombre</td><td><span th:class="${f.active?'badge badge-green':'badge badge-red'}" th:text="${f.active?'Activa':'Inactiva'}">Estado</span></td><td><a class="btn btn-outline btn-sm" th:href="@{/admin/faculties/{id}/edit(id=${f.id})}">Editar</a></td></tr></tbody></table></div></section></body></html>
+<!DOCTYPE html>
+<html lang="es" th:replace="~{fragments/layout :: shell(${pageTitle}, 'faculties', ~{::section})}"
+      xmlns:th="http://www.thymeleaf.org">
+<body>
+<section class="view-fade">
+  <div class="view-header">
+    <div><h1>Facultades</h1>
+      <p>Administra carreras y su estructura inicial de grupos.</p></div>
+    <a class="btn btn-primary" th:href="@{/admin/faculties/new}">Nueva facultad</a></div>
+  <div class="card table-wrap">
+    <table>
+      <thead>
+      <tr>
+        <th>Siglas</th>
+        <th>Nombre</th>
+        <th>Estado</th>
+        <th>Acciones</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr th:each="f:${faculties}">
+        <td><strong th:text="${f.acronym}">SIG</strong></td>
+        <td th:text="${f.name}">Nombre</td>
+        <td><span th:class="${f.active?'badge badge-green':'badge badge-red'}"
+                  th:text="${f.active?'Activa':'Inactiva'}">Estado</span></td>
+        <td><a class="btn btn-outline btn-sm" th:href="@{/admin/faculties/{id}/edit(id=${f.id})}">Editar</a>
+        </td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+</body>
+</html>

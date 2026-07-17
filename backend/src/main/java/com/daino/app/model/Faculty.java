@@ -1,50 +1,51 @@
 package com.daino.app.model;
 
 public class Faculty {
-    private long id;
-    private String name;
-    private String acronym;
-    private boolean active;
 
-    public Faculty() {
-    }
+  private long id;
+  private String name;
+  private String acronym;
+  private boolean active;
 
-    public Faculty(long id, String name, String acronym, boolean active) {
-        this.id = id;
-        this.name = name;
-        this.acronym = acronym;
-        this.active = active;
-    }
+  public Faculty() {
+  }
 
-    public long getId() {
-        return id;
-    }
+  public Faculty(long id, String name, String acronym, boolean active) {
+    this.id = id;
+    this.name = name;
+    this.acronym = acronym;
+    this.active = active;
+  }
 
-    public void setId(long id) {
-        this.id = id;
-    }
+  public long getId() {
+    return id;
+  }
 
-    public String getName() {
-        return name;
-    }
+  public void setId(long id) {
+    this.id = id;
+  }
 
-    public void setName(String name) {
-        this.name = name;
-    }
+  public String getName() {
+    return name;
+  }
 
-    public String getAcronym() {
-        return acronym;
-    }
+  public void setName(String name) {
+    this.name = name;
+  }
 
-    public void setAcronym(String acronym) {
-        this.acronym = acronym;
-    }
+  public String getAcronym() {
+    return acronym;
+  }
 
-    public boolean isActive() {
-        return active;
-    }
+  public void setAcronym(String acronym) {
+    this.acronym = acronym;
+  }
 
-    public void setActive(boolean active) {
-        this.active = active;
-    }
+  public boolean isActive() {
+    return active;
+  }
+
+  public void setActive(boolean active) {
+    this.active = active;
+  }
 }

@@ -1,15 +1,15 @@
 package com.daino.app.domain.user;
 
 public enum UserRole {
-    STUDENT,
-    TEACHER,
-    ADMIN;
+  STUDENT,
+  TEACHER,
+  ADMIN;
 
-    public static UserRole fromPersistence(String value) {
-        return valueOf(value.toUpperCase());
-    }
+  public static UserRole fromPersistence(String value) {
+    return valueOf(value.toUpperCase());
+  }
 
-    public String persistenceValue() {
-        return name().toLowerCase();
-    }
+  public String persistenceValue() {
+    return name().toLowerCase();
+  }
 }

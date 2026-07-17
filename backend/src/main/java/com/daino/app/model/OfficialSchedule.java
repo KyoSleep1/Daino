@@ -4,154 +4,157 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 public class OfficialSchedule {
-    private long id;
-    private long groupId;
-    private String group;
-    private long periodId;
-    private String period;
-    private String status;
-    private String sourceFilename;
-    private int sourcePage;
-    private int sourcePageCount;
-    private LocalDateTime uploadedAt;
-    private Long uploadedBy;
-    private LocalDateTime publishedAt;
-    private List<ScheduleSlot> slots;
-    private List<ScheduleWarning> warnings;
 
-    public OfficialSchedule() {
-        this.slots = List.of();
-        this.warnings = List.of();
-    }
+  private long id;
+  private long groupId;
+  private String group;
+  private long periodId;
+  private String period;
+  private String status;
+  private String sourceFilename;
+  private int sourcePage;
+  private int sourcePageCount;
+  private LocalDateTime uploadedAt;
+  private Long uploadedBy;
+  private LocalDateTime publishedAt;
+  private List<ScheduleSlot> slots;
+  private List<ScheduleWarning> warnings;
 
-    public OfficialSchedule(long id, long groupId, String group, long periodId, String period, String status,
-            String sourceFilename, int sourcePage, int sourcePageCount, LocalDateTime uploadedAt, Long uploadedBy,
-            LocalDateTime publishedAt, List<ScheduleSlot> slots, List<ScheduleWarning> warnings) {
-        this.id = id;
-        this.groupId = groupId;
-        this.group = group;
-        this.periodId = periodId;
-        this.period = period;
-        this.status = status;
-        this.sourceFilename = sourceFilename;
-        this.sourcePage = sourcePage;
-        this.sourcePageCount = sourcePageCount;
-        this.uploadedAt = uploadedAt;
-        this.uploadedBy = uploadedBy;
-        this.publishedAt = publishedAt;
-        setSlots(slots);
-        setWarnings(warnings);
-    }
+  public OfficialSchedule() {
+    this.slots = List.of();
+    this.warnings = List.of();
+  }
 
-    public long getId() {
-        return id;
-    }
+  public OfficialSchedule(long id, long groupId, String group, long periodId, String period,
+      String status,
+      String sourceFilename, int sourcePage, int sourcePageCount, LocalDateTime uploadedAt,
+      Long uploadedBy,
+      LocalDateTime publishedAt, List<ScheduleSlot> slots, List<ScheduleWarning> warnings) {
+    this.id = id;
+    this.groupId = groupId;
+    this.group = group;
+    this.periodId = periodId;
+    this.period = period;
+    this.status = status;
+    this.sourceFilename = sourceFilename;
+    this.sourcePage = sourcePage;
+    this.sourcePageCount = sourcePageCount;
+    this.uploadedAt = uploadedAt;
+    this.uploadedBy = uploadedBy;
+    this.publishedAt = publishedAt;
+    setSlots(slots);
+    setWarnings(warnings);
+  }
 
-    public void setId(long id) {
-        this.id = id;
-    }
+  public long getId() {
+    return id;
+  }
 
-    public long getGroupId() {
-        return groupId;
-    }
+  public void setId(long id) {
+    this.id = id;
+  }
 
-    public void setGroupId(long groupId) {
-        this.groupId = groupId;
-    }
+  public long getGroupId() {
+    return groupId;
+  }
 
-    public String getGroup() {
-        return group;
-    }
+  public void setGroupId(long groupId) {
+    this.groupId = groupId;
+  }
 
-    public void setGroup(String group) {
-        this.group = group;
-    }
+  public String getGroup() {
+    return group;
+  }
 
-    public long getPeriodId() {
-        return periodId;
-    }
+  public void setGroup(String group) {
+    this.group = group;
+  }
 
-    public void setPeriodId(long periodId) {
-        this.periodId = periodId;
-    }
+  public long getPeriodId() {
+    return periodId;
+  }
 
-    public String getPeriod() {
-        return period;
-    }
+  public void setPeriodId(long periodId) {
+    this.periodId = periodId;
+  }
 
-    public void setPeriod(String period) {
-        this.period = period;
-    }
+  public String getPeriod() {
+    return period;
+  }
 
-    public String getStatus() {
-        return status;
-    }
+  public void setPeriod(String period) {
+    this.period = period;
+  }
 
-    public void setStatus(String status) {
-        this.status = status;
-    }
+  public String getStatus() {
+    return status;
+  }
 
-    public String getSourceFilename() {
-        return sourceFilename;
-    }
+  public void setStatus(String status) {
+    this.status = status;
+  }
 
-    public void setSourceFilename(String sourceFilename) {
-        this.sourceFilename = sourceFilename;
-    }
+  public String getSourceFilename() {
+    return sourceFilename;
+  }
 
-    public int getSourcePage() {
-        return sourcePage;
-    }
+  public void setSourceFilename(String sourceFilename) {
+    this.sourceFilename = sourceFilename;
+  }
 
-    public void setSourcePage(int sourcePage) {
-        this.sourcePage = sourcePage;
-    }
+  public int getSourcePage() {
+    return sourcePage;
+  }
 
-    public int getSourcePageCount() {
-        return sourcePageCount;
-    }
+  public void setSourcePage(int sourcePage) {
+    this.sourcePage = sourcePage;
+  }
 
-    public void setSourcePageCount(int sourcePageCount) {
-        this.sourcePageCount = sourcePageCount;
-    }
+  public int getSourcePageCount() {
+    return sourcePageCount;
+  }
 
-    public LocalDateTime getUploadedAt() {
-        return uploadedAt;
-    }
+  public void setSourcePageCount(int sourcePageCount) {
+    this.sourcePageCount = sourcePageCount;
+  }
 
-    public void setUploadedAt(LocalDateTime uploadedAt) {
-        this.uploadedAt = uploadedAt;
-    }
+  public LocalDateTime getUploadedAt() {
+    return uploadedAt;
+  }
 
-    public Long getUploadedBy() {
-        return uploadedBy;
-    }
+  public void setUploadedAt(LocalDateTime uploadedAt) {
+    this.uploadedAt = uploadedAt;
+  }
 
-    public void setUploadedBy(Long uploadedBy) {
-        this.uploadedBy = uploadedBy;
-    }
+  public Long getUploadedBy() {
+    return uploadedBy;
+  }
 
-    public LocalDateTime getPublishedAt() {
-        return publishedAt;
-    }
+  public void setUploadedBy(Long uploadedBy) {
+    this.uploadedBy = uploadedBy;
+  }
 
-    public void setPublishedAt(LocalDateTime publishedAt) {
-        this.publishedAt = publishedAt;
-    }
+  public LocalDateTime getPublishedAt() {
+    return publishedAt;
+  }
 
-    public List<ScheduleSlot> getSlots() {
-        return slots;
-    }
+  public void setPublishedAt(LocalDateTime publishedAt) {
+    this.publishedAt = publishedAt;
+  }
 
-    public void setSlots(List<ScheduleSlot> slots) {
-        this.slots = slots == null ? List.of() : List.copyOf(slots);
-    }
+  public List<ScheduleSlot> getSlots() {
+    return slots;
+  }
 
-    public List<ScheduleWarning> getWarnings() {
-        return warnings;
-    }
+  public void setSlots(List<ScheduleSlot> slots) {
+    this.slots = slots == null ? List.of() : List.copyOf(slots);
+  }
 
-    public void setWarnings(List<ScheduleWarning> warnings) {
-        this.warnings = warnings == null ? List.of() : List.copyOf(warnings);
-    }
+  public List<ScheduleWarning> getWarnings() {
+    return warnings;
+  }
+
+  public void setWarnings(List<ScheduleWarning> warnings) {
+    this.warnings = warnings == null ? List.of() : List.copyOf(warnings);
+  }
 }

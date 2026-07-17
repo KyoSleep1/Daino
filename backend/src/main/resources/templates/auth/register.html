@@ -1,27 +1,29 @@
 <!DOCTYPE html>
-<html lang="es" th:replace="~{fragments/auth-layout :: shell('Crear cuenta', ~{::main})}" xmlns:th="http://www.thymeleaf.org">
+<html lang="es" th:replace="~{fragments/auth-layout :: shell('Crear cuenta', ~{::main})}"
+      xmlns:th="http://www.thymeleaf.org">
 <body>
 <main class="auth-screen">
   <section class="auth-card auth-card-wide">
-    <img th:src="@{/assets/logo.png}" alt="Daino" class="auth-logo">
+    <img alt="Daino" class="auth-logo" th:src="@{/assets/logo.png}">
     <h1 class="brand-name">Daino</h1>
     <h2 class="auth-title">Crear cuenta</h2>
 
-    <form th:action="@{/register}" th:object="${registrationForm}" method="post" novalidate>
+    <form method="post" novalidate th:action="@{/register}" th:object="${registrationForm}">
       <div class="auth-message error" th:if="${#fields.hasGlobalErrors()}">
-        <p th:each="error : ${#fields.globalErrors()}" th:text="${error}">No fue posible crear la cuenta.</p>
+        <p th:each="error : ${#fields.globalErrors()}" th:text="${error}">No fue posible crear la
+          cuenta.</p>
       </div>
       <div class="field">
         <label for="name">Nombre completo</label>
-        <input type="text" id="name" th:field="*{name}" placeholder="Ana Pérez García"
-               autocomplete="name" th:classappend="${#fields.hasErrors('name')} ? 'invalid'">
+        <input autocomplete="name" id="name" placeholder="Ana Pérez García" th:classappend="${#fields.hasErrors('name')} ? 'invalid'"
+               th:field="*{name}" type="text">
         <span class="field-error" th:errors="*{name}"></span>
       </div>
       <div class="field">
         <label for="email">Correo institucional</label>
-        <input type="email" id="email" th:field="*{email}" inputmode="email"
-               placeholder="2023500378@upsin.edu.mx" autocomplete="email"
-               th:classappend="${#fields.hasErrors('email')} ? 'invalid'">
+        <input autocomplete="email" id="email" inputmode="email" placeholder="2023500378@upsin.edu.mx"
+               th:classappend="${#fields.hasErrors('email')} ? 'invalid'" th:field="*{email}"
+               type="email">
         <span class="field-error" th:errors="*{email}"></span>
       </div>
       <div class="auth-field-grid">
@@ -29,8 +31,9 @@
           <label for="facultyId">Carrera</label>
           <select id="facultyId" th:field="*{facultyId}">
             <option value="">Selecciona tu carrera</option>
-            <option th:each="faculty : ${faculties}" th:value="${faculty.id}"
-                    th:text="${faculty.acronym + ' — ' + faculty.name}">Carrera</option>
+            <option th:each="faculty : ${faculties}" th:text="${faculty.acronym + ' — ' + faculty.name}"
+                    th:value="${faculty.id}">Carrera
+            </option>
           </select>
           <span class="field-error" th:errors="*{facultyId}"></span>
         </div>
@@ -38,27 +41,30 @@
           <label for="groupId">Grupo</label>
           <select id="groupId" th:field="*{groupId}">
             <option value="">Selecciona tu grupo</option>
-            <option th:each="group : ${groups}" th:value="${group.id}"
-                    th:text="${'Cuatrimestre ' + group.term + ' · Grupo ' + group.group}">Grupo</option>
+            <option th:each="group : ${groups}" th:text="${'Cuatrimestre ' + group.term + ' · Grupo ' + group.group}"
+                    th:value="${group.id}">Grupo
+            </option>
           </select>
           <span class="field-error" th:errors="*{groupId}"></span>
         </div>
       </div>
       <div class="field">
         <label for="password">Contraseña</label>
-        <input type="password" id="password" th:field="*{password}" placeholder="Mínimo 8 caracteres"
-               autocomplete="new-password" th:classappend="${#fields.hasErrors('password')} ? 'invalid'">
+        <input autocomplete="new-password" id="password" placeholder="Mínimo 8 caracteres"
+               th:classappend="${#fields.hasErrors('password')} ? 'invalid'"
+               th:field="*{password}"
+               type="password">
         <span class="field-hint">Usa mayúsculas, minúsculas y al menos un número.</span>
         <span class="field-error" th:errors="*{password}"></span>
       </div>
       <div class="field">
         <label for="confirmPassword">Confirmar contraseña</label>
-        <input type="password" id="confirmPassword" th:field="*{confirmPassword}"
-               placeholder="Repite tu contraseña" autocomplete="new-password"
-               th:classappend="${#fields.hasErrors('confirmPassword')} ? 'invalid'">
+        <input autocomplete="new-password" id="confirmPassword" placeholder="Repite tu contraseña"
+               th:classappend="${#fields.hasErrors('confirmPassword')} ? 'invalid'" th:field="*{confirmPassword}"
+               type="password">
         <span class="field-error" th:errors="*{confirmPassword}"></span>
       </div>
-      <button type="submit" class="btn btn-primary btn-block">Crear cuenta</button>
+      <button class="btn btn-primary btn-block" type="submit">Crear cuenta</button>
       <div class="auth-links center">
         <a th:href="@{/login}">¿Ya tienes cuenta? Inicia sesión</a>
       </div>

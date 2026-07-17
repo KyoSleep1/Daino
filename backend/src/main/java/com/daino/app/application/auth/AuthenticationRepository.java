@@ -1,37 +1,40 @@
 package com.daino.app.application.auth;
 
-import java.time.LocalDateTime;
-import java.util.Optional;
-
 import com.daino.app.domain.user.FullName;
 import com.daino.app.domain.user.InstitutionalEmail;
 import com.daino.app.domain.user.StudentNumber;
+import java.time.LocalDateTime;
+import java.util.Optional;
 
 public interface AuthenticationRepository {
-    void deleteExpiredRegistration(InstitutionalEmail email, LocalDateTime now);
 
-    boolean hasPendingRegistration(InstitutionalEmail email);
+  void deleteExpiredRegistration(InstitutionalEmail email, LocalDateTime now);
 
-    void savePendingRegistration(PendingRegistration registration);
+  boolean hasPendingRegistration(InstitutionalEmail email);
 
-    Optional<PendingRegistration> findPendingRegistration(InstitutionalEmail email);
+  void savePendingRegistration(PendingRegistration registration);
 
-    boolean consumePendingRegistration(InstitutionalEmail email, String code, LocalDateTime now);
+  Optional<PendingRegistration> findPendingRegistration(InstitutionalEmail email);
 
-    void invalidateRecoveryRequests(long userId, LocalDateTime now);
+  boolean consumePendingRegistration(InstitutionalEmail email, String code, LocalDateTime now);
 
-    void saveRecoveryRequest(long userId, String code, LocalDateTime expiresAt);
+  void invalidateRecoveryRequests(long userId, LocalDateTime now);
 
-    Optional<RecoveryRequest> findActiveRecovery(InstitutionalEmail email);
+  void saveRecoveryRequest(long userId, String code, LocalDateTime expiresAt);
 
-    boolean consumeRecovery(long requestId, String code, LocalDateTime now);
+  Optional<RecoveryRequest> findActiveRecovery(InstitutionalEmail email);
 
-    record PendingRegistration(FullName name, InstitutionalEmail email, String passwordHash,
-            StudentNumber studentNumber, long facultyId, long groupId, String verificationCode,
-            LocalDateTime expiresAt) {
-    }
+  boolean consumeRecovery(long requestId, String code, LocalDateTime now);
 
-    record RecoveryRequest(long id, long userId, String verificationCode,
-            LocalDateTime expiresAt) {
-    }
+  record PendingRegistration(FullName name, InstitutionalEmail email, String passwordHash,
+                             StudentNumber studentNumber, long facultyId, long groupId,
+                             String verificationCode,
+                             LocalDateTime expiresAt) {
+
+  }
+
+  record RecoveryRequest(long id, long userId, String verificationCode,
+                         LocalDateTime expiresAt) {
+
+  }
 }

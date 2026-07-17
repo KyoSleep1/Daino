@@ -1,51 +1,59 @@
 package com.daino.app.application.teacher;
 
+import com.daino.app.domain.user.UserAccount;
 import java.util.List;
 import java.util.Optional;
 
-import com.daino.app.domain.user.UserAccount;
-
 public interface TeacherQueryRepository {
-    TeacherPage findPage(TeacherFilter filter, UserAccount user);
 
-    Optional<TeacherDetails> findDetails(long teacherId);
+  TeacherPage findPage(TeacherFilter filter, UserAccount user);
 
-    List<FilterOption> facultyOptions();
+  Optional<TeacherDetails> findDetails(long teacherId);
 
-    List<FilterOption> subjectOptions();
+  List<FilterOption> facultyOptions();
 
-    List<OfferingOption> offeringOptions();
+  List<FilterOption> subjectOptions();
 
-    record TeacherFilter(String query, Long facultyId, Long subjectId, boolean mineOnly,
-            int page, int size) {
-        public TeacherFilter {
-            query = query == null ? "" : query.strip();
-            page = Math.max(1, page);
-            size = Math.min(Math.max(size, 1), 50);
-        }
+  List<OfferingOption> offeringOptions();
+
+  record TeacherFilter(String query, Long facultyId, Long subjectId, boolean mineOnly,
+                       int page, int size) {
+
+    public TeacherFilter {
+      query = query == null ? "" : query.strip();
+      page = Math.max(1, page);
+      size = Math.min(Math.max(size, 1), 50);
     }
+  }
 
-    record TeacherListItem(long id, String name, String email, String academicArea,
-            boolean active, String subjects, long groupCount) {
-    }
+  record TeacherListItem(long id, String name, String email, String academicArea,
+                         boolean active, String subjects, long groupCount) {
 
-    record TeacherPage(List<TeacherListItem> items, long totalItems, int page, int size) {
-        public int totalPages() {
-            return Math.max(1, (int) Math.ceil((double) totalItems / size));
-        }
-    }
+  }
 
-    record TeacherDetails(long id, String name, String email, String academicArea,
-            String biography, String contact, boolean active, List<Assignment> assignments) {
-    }
+  record TeacherPage(List<TeacherListItem> items, long totalItems, int page, int size) {
 
-    record Assignment(long offeringId, String subject, String faculty, String group,
-            String period, int students) {
+    public int totalPages() {
+      return Math.max(1, (int) Math.ceil((double) totalItems / size));
     }
+  }
 
-    record FilterOption(long id, String label) {
-    }
+  record TeacherDetails(long id, String name, String email, String academicArea,
+                        String biography, String contact, boolean active,
+                        List<Assignment> assignments) {
 
-    record OfferingOption(long id, String label, long teacherId) {
-    }
+  }
+
+  record Assignment(long offeringId, String subject, String faculty, String group,
+                    String period, int students) {
+
+  }
+
+  record FilterOption(long id, String label) {
+
+  }
+
+  record OfferingOption(long id, String label, long teacherId) {
+
+  }
 }

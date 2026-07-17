@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="es" th:replace="~{fragments/layout :: shell(${pageTitle}, 'home', ~{::section})}" xmlns:th="http://www.thymeleaf.org">
+<html lang="es" th:replace="~{fragments/layout :: shell(${pageTitle}, 'home', ~{::section})}"
+      xmlns:th="http://www.thymeleaf.org">
 <body>
 <section class="view-fade">
   <div class="view-header">
@@ -7,7 +8,7 @@
       <h1 th:text="${home.heading}">Inicio</h1>
       <p th:text="${home.description}">Resumen de actividad.</p>
     </div>
-    <a class="btn btn-primary" th:if="${isAdmin}" th:href="@{/admin/subjects/new}">Nueva materia</a>
+    <a class="btn btn-primary" th:href="@{/admin/subjects/new}" th:if="${isAdmin}">Nueva materia</a>
   </div>
 
   <div class="grid grid-4">

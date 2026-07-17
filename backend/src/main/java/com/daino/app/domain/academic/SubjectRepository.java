@@ -4,13 +4,14 @@ import java.util.List;
 import java.util.Optional;
 
 public interface SubjectRepository {
-    List<Subject> findAll();
 
-    Optional<Subject> findById(long id);
+  List<Subject> findAll();
 
-    Optional<Subject> findByCode(SubjectCode code);
+  Optional<Subject> findById(long id);
 
-    Subject save(Subject subject);
+  Optional<Subject> findByCode(SubjectCode code);
 
-    void deleteById(long id);
+  Subject save(Subject subject);
+
+  void deleteById(long id);
 }

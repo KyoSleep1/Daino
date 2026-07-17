@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="es" th:replace="~{fragments/layout :: shell(${pageTitle}, 'teachers', ~{::section})}" xmlns:th="http://www.thymeleaf.org">
+<html lang="es" th:replace="~{fragments/layout :: shell(${pageTitle}, 'teachers', ~{::section})}"
+      xmlns:th="http://www.thymeleaf.org">
 <body>
 <section class="view-fade">
   <div class="view-header">
@@ -8,21 +9,34 @@
       <h1 th:text="${teacher.name}">Profesor</h1>
       <p th:text="${teacher.academicArea}">Área académica</p>
     </div>
-    <a class="btn btn-outline" th:if="${canEditTeacher}"
-       th:href="@{/teachers/{id}/edit(id=${teacher.id})}">Editar perfil</a>
+    <a class="btn btn-outline" th:href="@{/teachers/{id}/edit(id=${teacher.id})}"
+       th:if="${canEditTeacher}">Editar perfil</a>
   </div>
 
   <div class="grid grid-2 teacher-detail-grid">
     <article class="card teacher-profile-card">
-      <span class="avatar-lg teacher-avatar" th:text="${#strings.substring(teacher.name, 0, 1)}">P</span>
+      <span class="avatar-lg teacher-avatar"
+            th:text="${#strings.substring(teacher.name, 0, 1)}">P</span>
       <dl class="detail-list">
-        <div><dt>Correo institucional</dt><dd th:text="${teacher.email}">correo@upsin.edu.mx</dd></div>
-        <div><dt>Contacto</dt><dd th:text="${#strings.isEmpty(teacher.contact) ? 'Sin contacto registrado' : teacher.contact}">Contacto</dd></div>
-        <div><dt>Estado</dt><dd th:text="${teacher.active ? 'Activo' : 'Inactivo'}">Activo</dd></div>
+        <div>
+          <dt>Correo institucional</dt>
+          <dd th:text="${teacher.email}">correo@upsin.edu.mx</dd>
+        </div>
+        <div>
+          <dt>Contacto</dt>
+          <dd th:text="${#strings.isEmpty(teacher.contact) ? 'Sin contacto registrado' : teacher.contact}">
+            Contacto
+          </dd>
+        </div>
+        <div>
+          <dt>Estado</dt>
+          <dd th:text="${teacher.active ? 'Activo' : 'Inactivo'}">Activo</dd>
+        </div>
       </dl>
       <div class="teacher-bio">
         <span class="detail-label">Biografía</span>
-        <p th:text="${#strings.isEmpty(teacher.biography) ? 'Sin biografía registrada.' : teacher.biography}">Biografía</p>
+        <p th:text="${#strings.isEmpty(teacher.biography) ? 'Sin biografía registrada.' : teacher.biography}">
+          Biografía</p>
       </div>
     </article>
 
@@ -33,8 +47,10 @@
           <label for="offeringId">Oferta</label>
           <select id="offeringId" name="offeringId" required>
             <option value="">Selecciona una oferta</option>
-            <option th:each="offering : ${offeringOptions}" th:value="${offering.id}"
-                    th:text="${offering.label + (offering.teacherId == teacher.id ? ' · asignada actualmente' : '')}">Oferta</option>
+            <option th:each="offering : ${offeringOptions}" th:text="${offering.label + (offering.teacherId == teacher.id ? ' · asignada actualmente' : '')}"
+                    th:value="${offering.id}">
+              Oferta
+            </option>
           </select>
         </div>
         <button class="btn btn-primary" type="submit">Asignar al profesor</button>
@@ -46,7 +62,15 @@
     <h2 class="section-title">Materias y grupos asignados</h2>
     <div class="table-wrap" th:if="${!#lists.isEmpty(teacher.assignments)}">
       <table>
-        <thead><tr><th>Materia</th><th>Facultad</th><th>Grupo</th><th>Periodo</th><th>Alumnos</th></tr></thead>
+        <thead>
+        <tr>
+          <th>Materia</th>
+          <th>Facultad</th>
+          <th>Grupo</th>
+          <th>Periodo</th>
+          <th>Alumnos</th>
+        </tr>
+        </thead>
         <tbody>
         <tr th:each="assignment : ${teacher.assignments}">
           <td th:text="${assignment.subject}">Materia</td>
