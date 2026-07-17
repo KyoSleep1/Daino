@@ -3,11 +3,11 @@ package com.daino.app;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.daino.app.domain.DomainValidationException;
-import com.daino.app.domain.schedule.OfficialSchedule;
-import com.daino.app.domain.schedule.ScheduleSlot;
-import com.daino.app.domain.schedule.ScheduleStatus;
-import com.daino.app.domain.schedule.ScheduleWarning;
+import com.daino.app.shared.domain.DomainValidationException;
+import com.daino.app.schedule.domain.OfficialSchedule;
+import com.daino.app.schedule.domain.ScheduleSlot;
+import com.daino.app.schedule.domain.ScheduleStatus;
+import com.daino.app.schedule.domain.ScheduleWarning;
 import java.time.DayOfWeek;
 import java.time.LocalDateTime;
 import java.time.LocalTime;

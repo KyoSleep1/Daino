@@ -3,16 +3,16 @@ package com.daino.app;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.daino.app.domain.DomainValidationException;
-import com.daino.app.domain.academic.GroupGenerationPolicy;
-import com.daino.app.domain.academic.Subject;
-import com.daino.app.domain.academic.SubjectCode;
-import com.daino.app.domain.user.FullName;
-import com.daino.app.domain.user.InstitutionalEmail;
-import com.daino.app.domain.user.StudentNumber;
-import com.daino.app.domain.user.Teacher;
-import com.daino.app.domain.user.UserAccount;
-import com.daino.app.domain.user.UserRole;
+import com.daino.app.shared.domain.DomainValidationException;
+import com.daino.app.academic.domain.GroupGenerationPolicy;
+import com.daino.app.academic.domain.Subject;
+import com.daino.app.academic.domain.SubjectCode;
+import com.daino.app.user.domain.FullName;
+import com.daino.app.user.domain.InstitutionalEmail;
+import com.daino.app.user.domain.StudentNumber;
+import com.daino.app.user.domain.Teacher;
+import com.daino.app.user.domain.UserAccount;
+import com.daino.app.user.domain.UserRole;
 import org.junit.jupiter.api.Test;
 
 class DomainInvariantTests {

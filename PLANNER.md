@@ -93,26 +93,44 @@ The **POST -> Redirect -> GET** pattern will prevent duplicate submissions.
 
 ```text
 src/main/java/com/daino/app
-├── domain
-│   ├── user
-│   ├── academic
-│   ├── schedule
-│   └── notification
-├── application
-│   ├── auth
-│   ├── subject
-│   ├── teacher
-│   ├── user
-│   ├── schedule
-│   └── notification
-├── infrastructure
-│   └── persistence
-│       └── jdbc
-└── web
-    ├── controller
-    ├── form
-    ├── viewmodel
-    └── advice
+├── academic
+│   ├── db
+│   ├── domain
+│   ├── model
+│   ├── service
+│   └── web
+├── auth
+│   ├── db
+│   ├── service
+│   └── web
+├── calendar
+│   ├── db
+│   ├── model
+│   ├── service
+│   └── web
+├── notification
+│   ├── db
+│   ├── domain
+│   ├── model
+│   ├── service
+│   └── web
+├── schedule
+│   ├── db
+│   ├── domain
+│   ├── model
+│   ├── service
+│   └── web
+├── user
+│   ├── db
+│   ├── domain
+│   ├── model
+│   ├── service
+│   └── web
+├── home
+├── settings
+├── shared
+├── config
+└── security
 ```
 
 ### 4.4 Proposed Web Resources

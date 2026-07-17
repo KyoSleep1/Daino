@@ -2,7 +2,7 @@ package com.daino.app;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.daino.app.service.OfficialCalendarPdfParser;
+import com.daino.app.schedule.service.OfficialCalendarPdfParser;
 import java.io.ByteArrayOutputStream;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
