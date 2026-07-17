@@ -15,9 +15,9 @@ Thumbs.db
 # Java / Gradle
 *.class
 *.log
-backend/.gradle/
-backend/build/
-backend/target/
+.gradle/
+build/
+target/
 
 # Frontend tooling, if added later
 frontend/node_modules/

@@ -17,7 +17,7 @@ When the reconstruction is complete:
 
 ## 2. Reconstruction Principles
 
-1. **The backend is authoritative.** The browser never decides whether an operation is allowed.
+1. **The server application is authoritative.** The browser never decides whether an operation is allowed.
 2. **HTML belongs in templates.** HTML strings will not be concatenated in Java controllers or services.
 3. **Pages must work without business-oriented JavaScript.** JavaScript may enhance modals, menus, pickers, or partial updates.
 4. **Rules belong with the responsible layer.** Not every validation belongs in an entity.
@@ -53,10 +53,9 @@ Main problems:
 - The password-recovery flow requires authentication even though it is presented as public.
 - Interpolating data into HTML strings increases the risk of XSS.
 
-The current backend suite passes with:
+The current application suite passes with:
 
 ```bash
-cd backend
 ./gradlew test
 ```
 
@@ -93,7 +92,7 @@ The **POST -> Redirect -> GET** pattern will prevent duplicate submissions.
 ### 4.3 Proposed Java Packages
 
 ```text
-backend/src/main/java/com/daino/app
+src/main/java/com/daino/app
 ├── domain
 │   ├── user
 │   ├── academic
@@ -119,7 +118,7 @@ backend/src/main/java/com/daino/app
 ### 4.4 Proposed Web Resources
 
 ```text
-backend/src/main/resources
+src/main/resources
 ├── templates
 │   ├── fragments
 │   ├── auth
@@ -236,7 +235,7 @@ Conceptual structure during the transition:
 
 ```text
 /legacy/**  -> frozen previous implementation for reference
-/backend/** -> new Spring Boot MVC application
+/src/**     -> new Spring Boot MVC application source
 ```
 
 Rules for `legacy/`:
@@ -276,7 +275,7 @@ Baseline date: **2026-07-14**.
 | Working branch | `refactor`, explicitly selected for the reconstruction |
 | Baseline commit | `76c424b` — `refactor: move to mvc` |
 | Initial state | Clean working tree before this phase's artifacts were created |
-| Test command | `cd backend && ./gradlew test` |
+| Test command | `./gradlew test` |
 | Result | `BUILD SUCCESSFUL`; five tasks verified |
 | Reference frontend | `http://127.0.0.1:5173/?mockData=true` |
 | Visual data source | Local mock data; not production information |
@@ -423,8 +422,8 @@ Execution date: **2026-07-15**.
 | Legacy directory | `legacy/` was created as the official boundary for the previous system |
 | Legacy frontend | `frontend/` was moved in full to `legacy/frontend/` |
 | Local legacy documentation | `legacy/README.md` was added with usage rules |
-| Build boundary | `backend/build.gradle` no longer copies `../frontend` into `static/` |
-| Active production code | The only active reconstruction foundation remains outside `legacy/`, under `backend/` |
+| Build boundary | `build.gradle` no longer copies legacy frontend files into `static/` |
+| Active production code | The only active reconstruction foundation remains outside `legacy/`, under the root Spring MVC project |
 
 ### Visual and Structural References to Reuse
 
@@ -472,7 +471,7 @@ Execution date: **2026-07-15**.
 | Proof page | `GET /` renders `templates/home/preview.html` through Spring MVC |
 | Layout | `templates/fragments/layout.html` composes the sidebar, top bar, messages, and content |
 | Fragments | Sidebar, top bar, flash messages, pagination, and SVG icons are Thymeleaf fragments |
-| Static resources | CSS and legacy assets were copied into `backend/src/main/resources/static/` |
+| Static resources | CSS and legacy assets were copied into `src/main/resources/static/` |
 | Error pages | Added `403`, `404`, and `500` templates |
 | Legacy JavaScript | The proof page does not load `page-loader.js`; it uses only `static/js/app-shell.js` to toggle the mobile sidebar |
 | JAR verification | `./gradlew bootJar` packaged `BOOT-INF/classes/static/css/styles.css`, `BOOT-INF/classes/static/assets/logo.png`, and the Thymeleaf templates |
@@ -610,7 +609,7 @@ POST /admin/subjects/{id}/delete
 - [x] Create use cases to list, retrieve, create, edit, and delete.
 - [x] Create a list ViewModel.
 - [x] Implement faculty filtering through query parameters.
-- [x] Implement the “Mis materias” view in the backend.
+- [x] Implement the “Mis materias” view in the server application.
 - [x] Implement server-side pagination.
 - [x] Create subject details.
 - [x] Display related offerings and teachers.
@@ -747,7 +746,7 @@ POST /admin/notifications
 - [x] Create notification details and mark-as-read behavior.
 - [x] Implement “mark all” through POST.
 - [x] Create notifications for individual users, groups, or roles.
-- [x] Validate recipients in the backend.
+- [x] Validate recipients in the server application.
 - [x] Update the badge through a full page or HTML fragment.
 - [x] Add cross-user privacy tests.
 
@@ -767,7 +766,7 @@ Execution date: **2026-07-16**.
 | Read state | Individual and mark-all operations use CSRF-protected POST routes; GET details never mutates state |
 | Badge | The shared MVC model obtains the unread count from Java for every authenticated page |
 | Creation | Administrators can target all users, a role, faculty, group, or individual user through an HTML form |
-| Recipients | Target types, values, active users, and non-empty recipient sets are resolved and validated in the backend |
+| Recipients | Target types, values, active users, and non-empty recipient sets are resolved and validated in the server application |
 | Legacy JSON boundary | Moved temporary notification JSON routes under `/api/notifications` |
 | Verification | Added cross-user privacy, non-mutating GET, read-state, badge, role/group expansion, and administrator-permission tests |
 
@@ -839,7 +838,7 @@ Execution date: **2026-07-16**.
 | Publication guard | An empty, unmatched, or unresolved draft is rejected by the domain before persistence is updated |
 | Calendar | Added a Java-generated Monday-to-Sunday month grid with query navigation and a dedicated day page |
 | Visibility | Notes are owner-scoped; published schedule blocks are selected by student group, teacher assignment, or administrator role |
-| Notes | Added CSRF-protected create, edit, and delete forms with backend validation and cross-user 404 behavior |
+| Notes | Added CSRF-protected create, edit, and delete forms with server-side validation and cross-user 404 behavior |
 | PDF import | Kept multipart parsing, extracted block matching, validated extension, size, filename, and PDF signature, and created reviewable drafts |
 | Review UI | Added server-rendered import, warning resolution, offering assignment, publication, and archival pages |
 | Legacy JSON boundary | Moved temporary calendar, schedule, and note JSON routes under `/api` |
@@ -1015,7 +1014,7 @@ mockMvc.perform(get("/subjects")
 The reconstruction is complete when:
 
 - [x] Thymeleaf generates every main page.
-- [x] The backend returns HTML with data already rendered.
+- [x] The server application returns HTML with data already rendered.
 - [x] No global database exists in the browser.
 - [x] `/bootstrap` is not used to load the entire application.
 - [x] JavaScript does not decide permissions or business rules.

@@ -33,14 +33,14 @@ and `SameSite=Lax` on the session cookie.
 2. For a new empty database, apply the complete schema:
 
    ```sh
-   mariadb -h "$DB_HOST" -P "$DB_PORT" -u "$DB_USER" -p "$DB_NAME" < backend/src/main/resources/schema.sql
+   mariadb -h "$DB_HOST" -P "$DB_PORT" -u "$DB_USER" -p "$DB_NAME" < src/main/resources/schema.sql
    ```
 
 3. For an existing installation, apply the versioned SQL files in filename order. Record each
    applied filename in the release ticket and never rerun a non-idempotent migration:
 
    ```sh
-   for migration in backend/migrations/*.sql; do
+   for migration in migrations/*.sql; do
      mariadb -h "$DB_HOST" -P "$DB_PORT" -u "$DB_USER" -p "$DB_NAME" < "$migration"
    done
    ```
@@ -48,9 +48,8 @@ and `SameSite=Lax` on the session cookie.
 ## Build and release
 
 ```sh
-cd backend
 ./gradlew clean test bootJar
-java -jar build/libs/daino-backend-0.0.1-SNAPSHOT.jar --spring.profiles.active=prod
+java -jar build/libs/daino-0.0.1-SNAPSHOT.jar --spring.profiles.active=prod
 ```
 
 After startup, request `/login` through the public HTTPS endpoint, verify a `200` response, log in
