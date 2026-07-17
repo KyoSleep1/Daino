@@ -894,37 +894,54 @@ Execution date: **2026-07-16**.
 
 ### Tests
 
-- [ ] Unit tests for value objects.
-- [ ] Unit tests for entities and transitions.
-- [ ] Use-case tests.
-- [ ] JDBC repository tests.
-- [ ] MVC tests with `MockMvc`.
-- [ ] Invalid-form tests.
-- [ ] Role-permission tests.
-- [ ] Session and CSRF tests.
-- [ ] PDF-import tests.
-- [ ] Visual tests or a comparison checklist against the previous views.
+- [x] Unit tests for value objects.
+- [x] Unit tests for entities and transitions.
+- [x] Use-case tests.
+- [x] JDBC repository tests.
+- [x] MVC tests with `MockMvc`.
+- [x] Invalid-form tests.
+- [x] Role-permission tests.
+- [x] Session and CSRF tests.
+- [x] PDF-import tests.
+- [x] Visual tests or a comparison checklist against the previous views.
 
 ### Security
 
-- [ ] Verify Thymeleaf escaping with `th:text`.
-- [ ] Avoid `th:utext` unless content has already been sanitized.
-- [ ] Protect every write action with CSRF.
-- [ ] Use POST for sign out and deletion.
-- [ ] Avoid account enumeration.
-- [ ] Never include passwords or hashes in DTOs and ViewModels.
-- [ ] Validate PDF files on the server.
-- [ ] Review upload limits and safe errors.
-- [ ] Review production cookies.
+- [x] Verify Thymeleaf escaping with `th:text`.
+- [x] Avoid `th:utext` unless content has already been sanitized.
+- [x] Protect every write action with CSRF.
+- [x] Use POST for sign out and deletion.
+- [x] Avoid account enumeration.
+- [x] Never include passwords or hashes in DTOs and ViewModels.
+- [x] Validate PDF files on the server.
+- [x] Review upload limits and safe errors.
+- [x] Review production cookies.
 
 ### Deployment
 
-- [ ] Package the application, templates, and resources in one JAR.
-- [ ] Verify environment variables.
-- [ ] Run required database migrations.
-- [ ] Test the JAR against MariaDB.
-- [ ] Verify HTTPS and secure cookies.
-- [ ] Prepare a rollback procedure.
+- [x] Package the application, templates, and resources in one JAR.
+- [x] Verify environment variables.
+- [x] Run required database migrations.
+- [x] Test the JAR against MariaDB.
+- [x] Verify HTTPS and secure cookies.
+- [x] Prepare a rollback procedure.
+
+### Recorded Result
+
+Execution date: **2026-07-16**.
+
+| Item | Result |
+|---|---|
+| Test layers | Added direct application-service and JDBC-adapter tests on top of value-object, aggregate, MVC, invalid-form, permission, session, CSRF, and PDF tests |
+| Escaping | Added an executable script-injection check and a template scan that rejects `th:utext` |
+| Writes | Verified representative public, profile, academic, administrative, notification, calendar, and schedule writes reject requests without CSRF |
+| Privacy | Verified owner-scoped JDBC queries, generic recovery responses, and rendered pages that never contain stored password hashes |
+| Uploads | Limited multipart requests to 15 MB files and 16 MB requests; PDF extension, signature, parser, and safe-error behavior are tested |
+| Visual review | Added `docs/visual-comparison-checklist.md` against every screenshot in the recorded baseline |
+| Deployment | Added `DEPLOYMENT.md`, a complete environment matrix, migration order, HTTPS guidance, smoke checks, backup, and rollback steps |
+| MariaDB | Initialized MariaDB 11.8.8, applied `schema.sql`, test fixtures, and every versioned migration, then started the packaged production-profile JAR against it |
+| JAR smoke test | `/login` returned 200 with CSRF, `/home` redirected to login, CSS returned 200, and the JAR contained 35 templates plus 34 static entries |
+| Cookies | The production-profile HTTP response emitted `JSESSIONID` with `Secure`, `HttpOnly`, and `SameSite=Lax`; forwarded HTTPS headers are enabled |
 
 ## 8. Per-Module Test Strategy
 
@@ -997,29 +1014,27 @@ mockMvc.perform(get("/subjects")
 
 The reconstruction is complete when:
 
-- [ ] Thymeleaf generates every main page.
-- [ ] The backend returns HTML with data already rendered.
-- [ ] No global database exists in the browser.
-- [ ] `/bootstrap` is not used to load the entire application.
-- [ ] JavaScript does not decide permissions or business rules.
-- [ ] Important validations live in the domain or use cases.
-- [ ] Permissions are checked on the server.
-- [ ] Web authentication uses a secure session.
-- [ ] CSRF is enabled.
-- [ ] The current visual design is reasonably preserved.
-- [ ] Critical pages have a functional fallback without JavaScript.
-- [ ] Every module has automated tests.
-- [ ] `./gradlew test` passes completely.
-- [ ] The project can be deployed as a single Spring Boot application.
-- [ ] Previous code is clearly isolated or removed from the active tree.
-- [ ] Implementation code and technical documentation are in English; Spanish is limited to intentional user-facing copy and Spanish source data.
+- [x] Thymeleaf generates every main page.
+- [x] The backend returns HTML with data already rendered.
+- [x] No global database exists in the browser.
+- [x] `/bootstrap` is not used to load the entire application.
+- [x] JavaScript does not decide permissions or business rules.
+- [x] Important validations live in the domain or use cases.
+- [x] Permissions are checked on the server.
+- [x] Web authentication uses a secure session.
+- [x] CSRF is enabled.
+- [x] The current visual design is reasonably preserved.
+- [x] Critical pages have a functional fallback without JavaScript.
+- [x] Every module has automated tests.
+- [x] `./gradlew test` passes completely.
+- [x] The project can be deployed as a single Spring Boot application.
+- [x] Previous code is clearly isolated or removed from the active tree.
+- [x] Implementation code and technical documentation are in English; Spanish is limited to intentional user-facing copy and Spanish source data.
 
 ## 11. Next Step
 
-**Phases 0, 1, and 2 are complete.** The next step is **Phase 3**:
+**Phases 0 through 11 are complete.** The reconstruction is ready for a release candidate:
 
-1. Replace JWT/local-storage authentication in the new web path with a Spring Security session.
-2. Add the login, registration, verification, and recovery templates while preserving Spanish page copy.
-3. Enable CSRF and POST-based sign out.
-4. Add authentication, expiration, and permission tests.
-5. Verify the result against `docs/baseline/screenshots/`.
+1. Review the phase commits and the completed definition of done.
+2. Supply production database and mail secrets through the deployment environment.
+3. Follow `DEPLOYMENT.md` to back up, migrate, deploy, smoke test, and roll back if needed.
