@@ -28,6 +28,6 @@
   </div>
   <div class="header-actions">
     <form method="post" th:if="${schedule.status.name() == 'DRAFT'}" th:action="@{/admin/schedules/{id}/publish(id=${schedule.id})}"><button class="btn btn-primary" type="submit" th:disabled="${schedule.hasPendingReview()}">Publicar horario</button></form>
-    <form method="post" th:if="${schedule.status.name() != 'ARCHIVED'}" th:action="@{/admin/schedules/{id}/archive(id=${schedule.id})}"><button class="btn btn-danger" type="submit">Archivar</button></form>
+    <form method="post" data-confirm="¿Archivar este horario?" th:if="${schedule.status.name() != 'ARCHIVED'}" th:action="@{/admin/schedules/{id}/archive(id=${schedule.id})}"><button class="btn btn-danger" type="submit">Archivar</button></form>
   </div>
 </section></body></html>

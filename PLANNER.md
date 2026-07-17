@@ -849,31 +849,46 @@ Execution date: **2026-07-16**.
 
 ### Tasks
 
-- [ ] Remove `BootstrapController` when it has no consumers.
-- [ ] Remove the global `DB` object.
-- [ ] Remove `api-client.js` from the web application.
-- [ ] Remove `render.js`.
-- [ ] Remove replaced `views/*.js` modules.
-- [ ] Remove browser mock data.
-- [ ] Remove dynamic loading of partials and scripts.
-- [ ] Remove JWT support if an external API is no longer required.
-- [ ] Remove CORS if everything is served from the same origin.
-- [ ] Decide whether `legacy/` belongs only in Git history or remains in the repository.
-- [ ] Remove `legacy/` from the active tree if it no longer provides value.
-- [ ] Simplify the Gradle process to use `templates/` and `static/` directly.
+- [x] Remove `BootstrapController` when it has no consumers.
+- [x] Remove the global `DB` object.
+- [x] Remove `api-client.js` from the web application.
+- [x] Remove `render.js`.
+- [x] Remove replaced `views/*.js` modules.
+- [x] Remove browser mock data.
+- [x] Remove dynamic loading of partials and scripts.
+- [x] Remove JWT support if an external API is no longer required.
+- [x] Remove CORS if everything is served from the same origin.
+- [x] Decide whether `legacy/` belongs only in Git history or remains in the repository.
+- [x] Remove `legacy/` from the active tree if it no longer provides value.
+- [x] Simplify the Gradle process to use `templates/` and `static/` directly.
 
 ### JavaScript That May Remain
 
-- [ ] Light/dark theme.
-- [ ] Mobile sidebar.
-- [ ] Visual opening and closing of modals.
-- [ ] Date and time picker.
-- [ ] Visual confirmations.
-- [ ] HTMX or `fetch` exclusively for requesting HTML fragments.
+- [x] Light/dark theme remains as a visual-only preference.
+- [x] Mobile sidebar remains as a visual-only interaction.
+- [x] No runtime modal behavior remains because the MVC pages do not use modals.
+- [x] Date and time use native visual controls without business rules.
+- [x] Visual confirmations remain for destructive forms.
+- [x] No HTMX or `fetch` requests remain; all application requests are normal HTML navigation or forms.
 
 ### Completion Criteria
 
-- No JavaScript file contains business rules, authorization, or academic relationships.
+- [x] No JavaScript file contains business rules, authorization, or academic relationships.
+
+### Recorded Result
+
+Execution date: **2026-07-16**.
+
+| Item | Result |
+|---|---|
+| Legacy tree | Removed `legacy/` from the working tree; its history remains available through Git |
+| Browser runtime | Removed the global database, mock data, API facade, renderer, dynamic partial loader, and view modules |
+| JSON surface | Removed `BootstrapController` and the remaining REST controllers and DTOs after their MVC replacements were complete |
+| Authentication | Removed JWT issuance/filtering and consolidated security into one CSRF-protected session chain |
+| Origin policy | Removed CORS configuration because templates, assets, and writes are served from the same application origin |
+| Remaining JavaScript | `app-shell.js` only controls the theme, mobile sidebar, and optional destructive-action confirmation |
+| Build | Gradle packages `src/main/resources/templates` and `static` directly; obsolete JSON serialization dependencies were removed |
+| Verification | Added route-removal, classpath-resource, and visual-only JavaScript tests |
 
 ## Phase 11 — Quality, Security, and Deployment
 

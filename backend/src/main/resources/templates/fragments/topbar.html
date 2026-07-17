@@ -6,6 +6,9 @@
     <input type="search" name="q" placeholder="Buscar profesores, materias, notificaciones..." autocomplete="off">
   </form>
   <div class="topbar-actions">
+    <button class="icon-btn" id="theme-toggle" type="button" aria-label="Cambiar tema" aria-pressed="false">
+      <span aria-hidden="true">◐</span>
+    </button>
     <a class="icon-btn" th:href="@{/notifications}" aria-label="Notificaciones">
       <svg class="app-icon"><use href="#icon-bell"></use></svg>
       <span class="dot" th:hidden="${(unreadNotifications ?: 0) == 0}"></span>
