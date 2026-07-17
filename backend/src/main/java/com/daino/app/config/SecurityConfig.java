@@ -34,7 +34,7 @@ public class SecurityConfig {
     SecurityFilterChain apiSecurity(HttpSecurity http, JwtAuthenticationFilter jwtFilter) throws Exception {
         return http
                 .securityMatcher(
-                        "/auth/**", "/bootstrap/**", "/users/**", "/teachers/**", "/subjects/**",
+                        "/auth/**", "/api/**", "/bootstrap/**", "/users/**", "/teachers/**",
                         "/course-offerings/**", "/faculties/**", "/academic-periods/**", "/settings/**",
                         "/notifications/**", "/calendar/**", "/schedules/**", "/notes/**", "/system/**")
                 .csrf(csrf -> csrf.disable())
@@ -68,6 +68,7 @@ public class SecurityConfig {
                                 "/reset-password", "/css/**", "/js/**", "/assets/**", "/favicon.ico",
                                 "/error", "/error/**")
                         .permitAll()
+                        .requestMatchers("/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated())
                 .formLogin(form -> form
                         .loginPage("/login")

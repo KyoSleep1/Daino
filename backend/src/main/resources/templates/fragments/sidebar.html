@@ -11,7 +11,7 @@
     </div>
 
     <nav class="sidebar-nav" aria-label="Navegacion principal">
-      <a class="nav-item" th:classappend="${activePage == 'home'} ? ' active'" th:href="@{/}">
+      <a class="nav-item" th:classappend="${activePage == 'home'} ? ' active'" th:href="@{/home}">
         <span class="nav-ico"><svg class="app-icon"><use href="#icon-house"></use></svg></span>
         Inicio
       </a>
@@ -19,7 +19,7 @@
         <span class="nav-ico"><svg class="app-icon"><use href="#icon-users"></use></svg></span>
         Profesores
       </a>
-      <a class="nav-item" th:classappend="${activePage == 'subjects'} ? ' active'" href="#">
+      <a class="nav-item" th:classappend="${activePage == 'subjects'} ? ' active'" th:href="@{/subjects}">
         <span class="nav-ico"><svg class="app-icon"><use href="#icon-book"></use></svg></span>
         Materias
       </a>

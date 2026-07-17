@@ -11,3 +11,26 @@
 .entity-card .entity-actions{display:flex;gap:8px;margin-top:4px;}
 
 .avatar-lg{width:56px;height:56px;border-radius:50%;background:var(--secondary-blue);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;flex-shrink:0;}
+.entity-description{font-size:12.5px;line-height:1.5;color:var(--muted-gray);margin:0;min-height:38px;}
+.result-count{font-size:12px;color:var(--muted-gray);margin:-8px 0 14px;}
+.filter-check{display:flex;align-items:center;gap:7px;padding:9px 13px;border-radius:999px;background:#fff;border:1.5px solid #e3e7ee;color:var(--text-muted);font-size:12.5px;font-weight:600;}
+.filter-check input{accent-color:var(--secondary-blue);}
+.back-link{display:inline-block;margin-bottom:8px;font-size:12px;font-weight:700;color:var(--secondary-blue);}
+.header-actions,.form-actions{display:flex;align-items:center;gap:10px;}
+.header-actions form{margin:0;}
+.subject-summary{display:grid;grid-template-columns:140px 140px 1fr;gap:24px;align-items:start;}
+.subject-summary strong{display:block;color:var(--text-heading);font-size:18px;margin-top:5px;}
+.subject-description p{margin:5px 0 0;color:var(--text-body);line-height:1.6;font-size:13px;}
+.detail-label{display:block;text-transform:uppercase;letter-spacing:.4px;color:var(--muted-gray);font-size:10.5px;font-weight:700;}
+.detail-section{margin-top:18px;}
+.entity-form{max-width:780px;}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px;}
+.form-full{grid-column:1/-1;}
+.entity-form textarea{resize:vertical;}
+.entity-form .form-actions{justify-content:flex-end;margin-top:12px;}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 0 16px;}
+.toggle-row span{display:flex;flex-direction:column;gap:3px;}
+.toggle-row strong{font-size:12.5px;color:var(--text-heading);}
+.toggle-row small{font-size:11px;color:var(--muted-gray);}
+.toggle-row input{width:20px;height:20px;accent-color:var(--secondary-blue);}
+@media(max-width:720px){.subject-summary,.form-grid{grid-template-columns:1fr;}.form-full{grid-column:auto;}.header-actions{width:100%;}.header-actions .btn,.header-actions form{flex:1;}.header-actions form .btn{width:100%;}}

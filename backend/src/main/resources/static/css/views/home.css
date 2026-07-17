@@ -15,6 +15,8 @@
 .widget-pill .pill-time{font-weight:700;opacity:.85;font-size:11px;white-space:nowrap;}
 .widget-empty{text-align:center;padding:22px 10px;color:var(--muted-gray);font-size:12.5px;}
 .widget-empty .widget-empty-ico{font-size:26px;display:block;margin-bottom:6px;}
+.home-widgets{margin-top:18px;}
+.home-widgets .list-row .badge{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .topbar-search input{
   width:100%;padding:10px 16px;border-radius:999px;border:1.5px solid #e3e7ee;background:var(--light-gray);
   font-size:13.5px;

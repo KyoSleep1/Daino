@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es" th:replace="~{fragments/layout :: shell(${pageTitle}, 'subjects', ~{::section})}" xmlns:th="http://www.thymeleaf.org">
+<body>
+<section class="view-fade">
+  <div class="view-header">
+    <div>
+      <a class="back-link" th:href="@{/subjects}">← Volver a materias</a>
+      <h1 th:text="${subject.name}">Materia</h1>
+      <p th:text="${#strings.isEmpty(subject.code) ? 'Sin código registrado' : subject.code}">Código</p>
+    </div>
+    <div class="header-actions" th:if="${isAdmin}">
+      <a class="btn btn-outline" th:href="@{/admin/subjects/{id}/edit(id=${subject.id})}">Editar</a>
+      <form method="post" th:action="@{/admin/subjects/{id}/delete(id=${subject.id})}">
+        <button class="btn btn-danger" type="submit">Eliminar</button>
+      </form>
+    </div>
+  </div>
+
+  <article class="card subject-summary">
+    <div>
+      <span class="detail-label">Créditos</span>
+      <strong th:text="${subject.credits}">0</strong>
+    </div>
+    <div>
+      <span class="detail-label">Estado</span>
+      <strong th:text="${subject.active ? 'Activa' : 'Inactiva'}">Activa</strong>
+    </div>
+    <div class="subject-description">
+      <span class="detail-label">Descripción</span>
+      <p th:text="${#strings.isEmpty(subject.description) ? 'Sin descripción.' : subject.description}">Descripción</p>
+    </div>
+  </article>
+
+  <article class="card detail-section">
+    <h2 class="section-title">Ofertas académicas y profesores</h2>
+    <div class="table-wrap" th:if="${!#lists.isEmpty(subject.offerings)}">
+      <table>
+        <thead><tr><th>Facultad</th><th>Grupo</th><th>Periodo</th><th>Profesor</th><th>Estado</th></tr></thead>
+        <tbody>
+        <tr th:each="offering : ${subject.offerings}">
+          <td th:text="${offering.faculty}">TIID</td>
+          <td th:text="${offering.group}">3-1</td>
+          <td th:text="${offering.period}">Periodo</td>
+          <td th:text="${offering.teacher}">Profesor</td>
+          <td><span th:class="${offering.active ? 'badge badge-green' : 'badge badge-red'}"
+                    th:text="${offering.active ? 'Activa' : 'Inactiva'}">Activa</span></td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="empty-state" th:if="${#lists.isEmpty(subject.offerings)}">
+      <div class="empty-ico">📋</div>
+      <strong>Sin ofertas relacionadas</strong>
+      <span>Esta materia todavía no está asignada a un grupo.</span>
+    </div>
+  </article>
+</section>
+</body>
+</html>

@@ -597,34 +597,49 @@ POST /admin/subjects/{id}/delete
 
 ### Home Tasks
 
-- [ ] Create a role-specific home ViewModel.
-- [ ] Calculate statistics through Java query use cases.
-- [ ] Render schedules, groups, teachers, subjects, and notices through Thymeleaf.
-- [ ] Preserve the current cards and styles.
+- [x] Create a role-specific home ViewModel.
+- [x] Calculate statistics through Java query use cases.
+- [x] Render schedules, groups, teachers, subjects, and notices through Thymeleaf.
+- [x] Preserve the current cards and styles.
 
 ### Subject Tasks
 
-- [ ] Create `Subject` as a domain entity.
-- [ ] Create `SubjectCode`.
-- [ ] Create `SubjectRepository` and `JdbcSubjectRepository`.
-- [ ] Create use cases to list, retrieve, create, edit, and delete.
-- [ ] Create a list ViewModel.
-- [ ] Implement faculty filtering through query parameters.
-- [ ] Implement the “Mis materias” view in the backend.
-- [ ] Implement server-side pagination.
-- [ ] Create subject details.
-- [ ] Display related offerings and teachers.
-- [ ] Create add and edit forms.
-- [ ] Display validation errors beside each field.
-- [ ] Enforce administrative permissions in Spring Security and use cases.
-- [ ] Preserve the modal through an HTML fragment or provide a detail-page fallback.
+- [x] Create `Subject` as a domain entity.
+- [x] Create `SubjectCode`.
+- [x] Create `SubjectRepository` and `JdbcSubjectRepository`.
+- [x] Create use cases to list, retrieve, create, edit, and delete.
+- [x] Create a list ViewModel.
+- [x] Implement faculty filtering through query parameters.
+- [x] Implement the “Mis materias” view in the backend.
+- [x] Implement server-side pagination.
+- [x] Create subject details.
+- [x] Display related offerings and teachers.
+- [x] Create add and edit forms.
+- [x] Display validation errors beside each field.
+- [x] Enforce administrative permissions in Spring Security and use cases.
+- [x] Preserve the modal through an HTML fragment or provide a detail-page fallback.
 
 ### Completion Criteria
 
-- The subjects screen does not use `/bootstrap`.
-- The screen does not construct cards with JavaScript.
-- Viewing the response source shows subjects already rendered.
-- The screen works without JavaScript except for optional visual enhancements.
+- [x] The subjects screen does not use `/bootstrap`.
+- [x] The screen does not construct cards with JavaScript.
+- [x] Viewing the response source shows subjects already rendered.
+- [x] The screen works without JavaScript except for optional visual enhancements.
+
+### Recorded Result
+
+Execution date: **2026-07-16**.
+
+| Item | Result |
+|---|---|
+| Home | Replaced the proof page with role-specific administrator, teacher, and student dashboards backed by Java query use cases |
+| Home content | Server-rendered metrics, schedules/groups, subjects, teachers, and notices reuse the existing card and widget styles |
+| Subject use cases | Added list, retrieve, create, edit, and delete operations with administrator authorization inside both Spring Security and the application service |
+| Subject queries | Added server-side search, faculty filtering, role-aware “Mis materias,” twelve-item pagination, details, offerings, and teacher projections |
+| HTML flow | Added Thymeleaf list, detail fallback, create form, and edit form with field-level errors and CSRF-protected writes |
+| Legacy JSON boundary | Moved the temporary subject JSON routes under `/api/subjects` so `/subjects` is exclusively the MVC page |
+| JavaScript boundary | Subject HTML contains rendered data and does not load `/bootstrap`, `render.js`, or card-building JavaScript |
+| Verification | Added MVC tests for rendered source, related teachers, filters, pagination, permissions, CRUD, and invalid forms; the full Gradle gate passes |
 
 ## Phase 6 — Teachers
 

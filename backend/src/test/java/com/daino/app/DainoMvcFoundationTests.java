@@ -23,10 +23,11 @@ class DainoMvcFoundationTests {
     MockMvc mockMvc;
 
     @Test
-    void previewPageUsesThymeleafLayoutWithoutLegacyPageLoader() throws Exception {
+    void homePageUsesThymeleafLayoutWithoutLegacyPageLoader() throws Exception {
         mockMvc.perform(get("/").with(user("admin@upsin.edu.mx").roles("ADMIN")))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("Base Spring MVC")))
+                .andExpect(content().string(containsString("Panel de administración")))
+                .andExpect(content().string(containsString("Usuarios activos")))
                 .andExpect(content().string(containsString("/css/styles.css")))
                 .andExpect(content().string(containsString("/assets/logo.png")))
                 .andExpect(content().string(containsString("sidebar")))
