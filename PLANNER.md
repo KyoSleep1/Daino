@@ -680,36 +680,51 @@ Execution date: **2026-07-16**.
 
 ### Users
 
-- [ ] List users with server-side pagination and filters.
-- [ ] Create users.
-- [ ] Edit users without allowing invalid role changes.
-- [ ] Activate and deactivate through domain behavior.
-- [ ] Delete users through a POST confirmation flow.
-- [ ] Prevent administrators from changing themselves unsafely.
+- [x] List users with server-side pagination and filters.
+- [x] Create users.
+- [x] Edit users without allowing invalid role changes.
+- [x] Activate and deactivate through domain behavior.
+- [x] Delete users through a POST confirmation flow.
+- [x] Prevent administrators from changing themselves unsafely.
 
 ### Faculties and Groups
 
-- [ ] Create, edit, and deactivate faculties.
-- [ ] Model group generation as a domain policy or service.
-- [ ] Validate faculty/group relationships.
-- [ ] Avoid duplicated catalogs in Java constants.
+- [x] Create, edit, and deactivate faculties.
+- [x] Model group generation as a domain policy or service.
+- [x] Validate faculty/group relationships.
+- [x] Avoid duplicated catalogs in Java constants.
 
 ### Settings
 
-- [ ] Migrate the self-registration setting.
-- [ ] Create an application configuration object or service.
-- [ ] Restrict the page to administrators.
+- [x] Migrate the self-registration setting.
+- [x] Create an application configuration object or service.
+- [x] Restrict the page to administrators.
 
 ### Profile
 
-- [ ] Render the profile from Java.
-- [ ] Edit the name and other allowed data.
-- [ ] Change the password after verifying the current password.
-- [ ] Avoid exposing hashes or sensitive fields in ViewModels.
+- [x] Render the profile from Java.
+- [x] Edit the name and other allowed data.
+- [x] Change the password after verifying the current password.
+- [x] Avoid exposing hashes or sensitive fields in ViewModels.
 
 ### Completion Criteria
 
-- All basic administration works through server-rendered HTML and forms.
+- [x] All basic administration works through server-rendered HTML and forms.
+
+### Recorded Result
+
+Execution date: **2026-07-16**.
+
+| Item | Result |
+|---|---|
+| Users | Added server-rendered filtering, pagination, creation, immutable-role editing, activation/deactivation, and POST deletion |
+| User safety | Application authorization prevents administrators from editing or deleting their own account through user administration |
+| Faculties | Added a behavioral faculty model, create/edit/deactivate forms, and a domain policy that generates exactly 45 initial groups |
+| Academic integrity | Student updates validate the selected group against the database-backed faculty relationship; no Java career catalog is used |
+| Settings | Added an application settings object, repository, administrator-only page, and CSRF-protected registration toggle |
+| Profile | Added a password-free profile ViewModel, name editing, and password changes that verify the current hash before applying the domain password policy |
+| Legacy JSON boundary | Moved temporary users, faculties, and settings JSON routes under `/api/**` so the canonical routes are MVC pages |
+| Verification | Added administration MVC and domain tests for permissions, user lifecycle, role immutability, group generation, settings, profile privacy, and password verification |
 
 ## Phase 8 — Notifications
 

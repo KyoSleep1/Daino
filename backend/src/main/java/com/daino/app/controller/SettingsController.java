@@ -10,7 +10,7 @@ import com.daino.app.security.CurrentUser;
 import com.daino.app.service.SettingsService;
 
 @RestController
-@RequestMapping("/settings")
+@RequestMapping("/api/settings")
 public class SettingsController {
     private final SettingsService settingsService;
     private final CurrentUser currentUser;

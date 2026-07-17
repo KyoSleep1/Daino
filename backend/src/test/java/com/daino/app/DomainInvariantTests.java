@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 import com.daino.app.domain.DomainValidationException;
 import com.daino.app.domain.academic.Subject;
 import com.daino.app.domain.academic.SubjectCode;
+import com.daino.app.domain.academic.GroupGenerationPolicy;
 import com.daino.app.domain.user.FullName;
 import com.daino.app.domain.user.InstitutionalEmail;
 import com.daino.app.domain.user.StudentNumber;
@@ -81,5 +82,13 @@ class DomainInvariantTests {
         assertThat(teacher.academicArea()).isEqualTo("Tecnología");
         assertThatThrownBy(() -> new Teacher(2, teacher.name(), teacher.email(), "", "", "", true))
                 .isInstanceOf(DomainValidationException.class);
+    }
+
+    @Test
+    void initialGroupPolicyCreatesEveryTermAndSectionExactlyOnce() {
+        var groups = new GroupGenerationPolicy().initialGroups();
+        assertThat(groups).hasSize(45);
+        assertThat(groups).extracting(GroupGenerationPolicy.GroupCoordinates::label)
+                .doesNotHaveDuplicates().contains("1-1", "9-5");
     }
 }

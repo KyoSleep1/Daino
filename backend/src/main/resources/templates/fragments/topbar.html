@@ -10,7 +10,7 @@
       <svg class="app-icon"><use href="#icon-bell"></use></svg>
       <span class="dot" th:hidden="${(unreadNotifications ?: 0) == 0}"></span>
     </a>
-    <a class="avatar-btn" href="#" aria-label="Ir a mi cuenta">
+    <a class="avatar-btn" th:href="@{/profile}" aria-label="Ir a mi cuenta">
       <span class="avatar small" th:text="${currentUserInitials ?: 'DA'}">DA</span>
     </a>
   </div>

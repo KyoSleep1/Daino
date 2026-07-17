@@ -18,7 +18,7 @@ import com.daino.app.model.StudentGroup;
 import com.daino.app.security.CurrentUser;
 import com.daino.app.service.AcademicService;
 
-@RestController @RequestMapping("/faculties")
+@RestController @RequestMapping("/api/faculties")
 public class FacultyController {
     private final AcademicService academicService; private final CurrentUser currentUser;
     public FacultyController(AcademicService academicService,CurrentUser currentUser){this.academicService=academicService;this.currentUser=currentUser;}

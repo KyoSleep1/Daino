@@ -55,7 +55,7 @@ class DainoApiIntegrationTests {
     }
 
     @Test void groupsUseTermThenSectionFormat() throws Exception {
-        mockMvc.perform(get("/faculties/1/groups").header(HttpHeaders.AUTHORIZATION, token(1, Role.admin)))
+        mockMvc.perform(get("/api/faculties/1/groups").header(HttpHeaders.AUTHORIZATION, token(1, Role.admin)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].group").value("1-1"))
                 .andExpect(jsonPath("$[1].group").value("3-1"));
@@ -83,9 +83,9 @@ class DainoApiIntegrationTests {
     }
 
     @Test void adminIsExcludedFromUserManagementAndRegistrationSettingIsReal() throws Exception {
-        mockMvc.perform(get("/users").header(HttpHeaders.AUTHORIZATION, token(1, Role.admin)))
+        mockMvc.perform(get("/api/users").header(HttpHeaders.AUTHORIZATION, token(1, Role.admin)))
                 .andExpect(status().isOk()).andExpect(content().string(org.hamcrest.Matchers.not(containsString("admin@upsin.edu.mx"))));
-        mockMvc.perform(patch("/settings").header(HttpHeaders.AUTHORIZATION, token(1, Role.admin))
+        mockMvc.perform(patch("/api/settings").header(HttpHeaders.AUTHORIZATION, token(1, Role.admin))
                 .contentType(MediaType.APPLICATION_JSON).content("""
                         {"registrationEnabled":false}
                         """))
@@ -93,7 +93,7 @@ class DainoApiIntegrationTests {
         mockMvc.perform(post("/auth/register").contentType(MediaType.APPLICATION_JSON).content("""
                 {"name":"Mario Alberto Ruiz","email":"2023222222@upsin.edu.mx","password":"Alumno123","confirmPassword":"Alumno123","facultyId":1,"groupId":1}
                 """)).andExpect(status().isForbidden());
-        mockMvc.perform(patch("/settings").header(HttpHeaders.AUTHORIZATION, token(1, Role.admin))
+        mockMvc.perform(patch("/api/settings").header(HttpHeaders.AUTHORIZATION, token(1, Role.admin))
                 .contentType(MediaType.APPLICATION_JSON).content("""
                         {"registrationEnabled":true}
                         """))

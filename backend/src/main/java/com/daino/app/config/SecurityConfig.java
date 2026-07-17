@@ -34,8 +34,8 @@ public class SecurityConfig {
     SecurityFilterChain apiSecurity(HttpSecurity http, JwtAuthenticationFilter jwtFilter) throws Exception {
         return http
                 .securityMatcher(
-                        "/auth/**", "/api/**", "/bootstrap/**", "/users/**",
-                        "/course-offerings/**", "/faculties/**", "/academic-periods/**", "/settings/**",
+                        "/auth/**", "/api/**", "/bootstrap/**",
+                        "/course-offerings/**", "/academic-periods/**",
                         "/notifications/**", "/calendar/**", "/schedules/**", "/notes/**", "/system/**")
                 .csrf(csrf -> csrf.disable())
                 .cors(Customizer.withDefaults())

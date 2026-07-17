@@ -11,4 +11,6 @@ public interface UserRepository {
             StudentNumber studentNumber, long facultyId, long groupId);
 
     void updatePasswordHash(long userId, String passwordHash);
+
+    UserAccount updateName(long userId, FullName name);
 }

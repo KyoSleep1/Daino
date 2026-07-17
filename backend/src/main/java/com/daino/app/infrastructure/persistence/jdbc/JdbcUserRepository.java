@@ -87,6 +87,17 @@ public class JdbcUserRepository implements UserRepository {
         }
     }
 
+    @Override
+    public UserAccount updateName(long userId, FullName name) {
+        if (jdbc.update("""
+                UPDATE app_user SET full_name = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?
+                """, name.value(), userId) != 1) {
+            throw new DomainNotFoundException("El usuario no existe.");
+        }
+        return findById(userId)
+                .orElseThrow(() -> new DomainNotFoundException("El usuario no existe."));
+    }
+
     private UserAccount map(java.sql.ResultSet rs) throws java.sql.SQLException {
         String studentNumber = rs.getString("student_number");
         return new UserAccount(rs.getLong("id"), FullName.of(rs.getString("full_name")),

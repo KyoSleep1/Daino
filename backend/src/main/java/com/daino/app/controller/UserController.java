@@ -24,7 +24,7 @@ import com.daino.app.model.Role;
 import com.daino.app.security.CurrentUser;
 import com.daino.app.service.UserService;
 
-@RestController @RequestMapping("/users")
+@RestController @RequestMapping("/api/users")
 public class UserController {
     private final UserService userService; private final CurrentUser currentUser;
     public UserController(UserService userService, CurrentUser currentUser) { this.userService=userService; this.currentUser=currentUser; }
