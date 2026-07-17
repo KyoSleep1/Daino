@@ -76,7 +76,7 @@ class DainoApiIntegrationTests {
                 """)).andExpect(status().isCreated());
         mockMvc.perform(get("/api/notifications").header(HttpHeaders.AUTHORIZATION, token(3, Role.student)))
                 .andExpect(status().isOk()).andExpect(jsonPath("$[0].subject").value("Horario publicado"));
-        mockMvc.perform(post("/notes").header(HttpHeaders.AUTHORIZATION, token(3, Role.student)).contentType(MediaType.APPLICATION_JSON).content("""
+        mockMvc.perform(post("/api/notes").header(HttpHeaders.AUTHORIZATION, token(3, Role.student)).contentType(MediaType.APPLICATION_JSON).content("""
                 {"title":"Preparar exposicion","date":"2026-07-12","time":"14:37","info":"Revisar rubrica"}
                 """))
                 .andExpect(status().isCreated()).andExpect(jsonPath("$.time").value("14:37"));

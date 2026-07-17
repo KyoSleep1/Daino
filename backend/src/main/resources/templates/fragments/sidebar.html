@@ -23,7 +23,7 @@
         <span class="nav-ico"><svg class="app-icon"><use href="#icon-book"></use></svg></span>
         Materias
       </a>
-      <a class="nav-item" th:classappend="${activePage == 'calendar'} ? ' active'" href="#">
+      <a class="nav-item" th:classappend="${activePage == 'calendar'} ? ' active'" th:href="@{/calendar}">
         <span class="nav-ico"><svg class="app-icon"><use href="#icon-calendar"></use></svg></span>
         Calendario
       </a>
@@ -31,6 +31,7 @@
       <a class="nav-item" th:if="${isAdmin}" th:classappend="${activePage == 'users'} ? ' active'" th:href="@{/admin/users}">Usuarios</a>
       <a class="nav-item" th:if="${isAdmin}" th:classappend="${activePage == 'faculties'} ? ' active'" th:href="@{/admin/faculties}">Facultades</a>
       <a class="nav-item" th:if="${isAdmin}" th:classappend="${activePage == 'settings'} ? ' active'" th:href="@{/admin/settings}">Configuración</a>
+      <a class="nav-item" th:if="${isAdmin}" th:classappend="${activePage == 'schedules'} ? ' active'" th:href="@{/admin/schedules/upload}">Importar horarios</a>
     </nav>
   </div>
 

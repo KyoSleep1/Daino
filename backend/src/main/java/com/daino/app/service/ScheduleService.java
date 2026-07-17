@@ -37,12 +37,15 @@ public class ScheduleService {
     private final JdbcTemplate jdbc;
     private final AcademicService academic;
     private final UserService users;
+    private final ScheduleBlockMatcher blockMatcher;
     private final OfficialCalendarPdfParser calendarPdfParser = new OfficialCalendarPdfParser();
 
-    public ScheduleService(JdbcTemplate jdbc, AcademicService academic, UserService users) {
+    public ScheduleService(JdbcTemplate jdbc, AcademicService academic, UserService users,
+            ScheduleBlockMatcher blockMatcher) {
         this.jdbc = jdbc;
         this.academic = academic;
         this.users = users;
+        this.blockMatcher = blockMatcher;
     }
 
     public List<OfficialSchedule> visibleSchedules(Role role, long userId) {
@@ -207,7 +210,7 @@ public class ScheduleService {
                 periodId, null, null);
         int unmatchedSlots = 0;
         for (ScheduleSlot slot : parsed.slots()) {
-            Match match = closestOffering(slot, offerings);
+            ScheduleBlockMatcher.Match match = blockMatcher.closest(slot, offerings);
             insert(jdbc, """
                     INSERT INTO schedule_slot
                         (official_schedule_id, day_of_week, start_time, end_time, subject_text,
@@ -407,24 +410,6 @@ public class ScheduleService {
                 rs.getObject("resolved_at", LocalDateTime.class)), scheduleId);
     }
 
-    private Match closestOffering(ScheduleSlot slot, List<CourseOffering> offerings) {
-        String code = normalize(slot.getSubjectCode());
-        String subject = normalize(slot.getSubjectName());
-        for (CourseOffering offering : offerings) {
-            if (!code.isBlank() && !normalize(offering.getSubjectCode()).isBlank()
-                    && code.equals(normalize(offering.getSubjectCode()))) {
-                return new Match(offering.getId(), 100.0);
-            }
-        }
-        for (CourseOffering offering : offerings) {
-            if (!subject.isBlank() && (normalize(offering.getSubject()).contains(subject)
-                    || subject.contains(normalize(offering.getSubject())))) {
-                return new Match(offering.getId(), 85.0);
-            }
-        }
-        return new Match(null, null);
-    }
-
     private void addWarning(long scheduleId, String type, String message, String rawValue) {
         jdbc.update("""
                 INSERT INTO schedule_parse_warning
@@ -442,6 +427,10 @@ public class ScheduleService {
         }
         if (filename == null || !filename.toLowerCase(Locale.ROOT).endsWith(".pdf")) {
             throw ApiException.badRequest("El archivo debe ser PDF.");
+        }
+        if (bytes.length < 5 || bytes[0] != '%' || bytes[1] != 'P' || bytes[2] != 'D'
+                || bytes[3] != 'F' || bytes[4] != '-') {
+            throw ApiException.badRequest("El contenido del archivo no corresponde a un PDF válido.");
         }
     }
 
@@ -464,9 +453,6 @@ public class ScheduleService {
 
     private String normalize(String value) {
         return stripAccents(value).replaceAll("[^a-z0-9]", "");
-    }
-
-    private record Match(Long offeringId, Double confidence) {
     }
 
     private record DetectedGroup(long facultyId, long groupId) {

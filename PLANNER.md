@@ -794,40 +794,56 @@ POST /admin/schedules/{id}/archive
 
 ### Schedule Domain
 
-- [ ] Replace `String` states with `ScheduleStatus`.
-- [ ] Encapsulate slots and warnings inside `OfficialSchedule`.
-- [ ] Implement `hasPendingReview()`.
-- [ ] Implement `resolveWarning(...)`.
-- [ ] Implement `assignOffering(...)`.
-- [ ] Implement `publish(...)`.
-- [ ] Implement `archive(...)`.
-- [ ] Prevent the domain from publishing incomplete schedules.
-- [ ] Separate PDF parsing, matching, and persistence.
+- [x] Replace `String` states with `ScheduleStatus`.
+- [x] Encapsulate slots and warnings inside `OfficialSchedule`.
+- [x] Implement `hasPendingReview()`.
+- [x] Implement `resolveWarning(...)`.
+- [x] Implement `assignOffering(...)`.
+- [x] Implement `publish(...)`.
+- [x] Implement `archive(...)`.
+- [x] Prevent the domain from publishing incomplete schedules.
+- [x] Separate PDF parsing, matching, and persistence.
 
 ### Calendar View
 
-- [ ] Generate the month in Java.
-- [ ] Navigate by year and month with query parameters.
-- [ ] Render notes and schedules visible to the user.
-- [ ] Create and edit notes through forms.
-- [ ] Keep day details in a fragment or page.
-- [ ] Keep the visual date/time picker as an optional enhancement.
+- [x] Generate the month in Java.
+- [x] Navigate by year and month with query parameters.
+- [x] Render notes and schedules visible to the user.
+- [x] Create and edit notes through forms.
+- [x] Keep day details in a fragment or page.
+- [x] Keep the visual date/time picker as an optional enhancement.
 
 ### PDF Import
 
-- [ ] Keep multipart upload.
-- [ ] Validate file type, size, and name.
-- [ ] Detect periods, faculties, and groups.
-- [ ] Create schedule drafts.
-- [ ] Display warnings through HTML.
-- [ ] Allow users to resolve matches.
-- [ ] Publish only when allowed by the domain.
-- [ ] Add parser and publication-flow tests.
+- [x] Keep multipart upload.
+- [x] Validate file type, size, and name.
+- [x] Detect periods, faculties, and groups.
+- [x] Create schedule drafts.
+- [x] Display warnings through HTML.
+- [x] Allow users to resolve matches.
+- [x] Publish only when allowed by the domain.
+- [x] Add parser and publication-flow tests.
 
 ### Completion Criteria
 
-- The calendar and schedules work without global client state.
-- Publication rules are protected by the domain.
+- [x] The calendar and schedules work without global client state.
+- [x] Publication rules are protected by the domain.
+
+### Recorded Result
+
+Execution date: **2026-07-16**.
+
+| Item | Result |
+|---|---|
+| Schedule domain | Added `ScheduleStatus` and an aggregate that owns blocks, warnings, review state, publication, and archival transitions |
+| Publication guard | An empty, unmatched, or unresolved draft is rejected by the domain before persistence is updated |
+| Calendar | Added a Java-generated Monday-to-Sunday month grid with query navigation and a dedicated day page |
+| Visibility | Notes are owner-scoped; published schedule blocks are selected by student group, teacher assignment, or administrator role |
+| Notes | Added CSRF-protected create, edit, and delete forms with backend validation and cross-user 404 behavior |
+| PDF import | Kept multipart parsing, extracted block matching, validated extension, size, filename, and PDF signature, and created reviewable drafts |
+| Review UI | Added server-rendered import, warning resolution, offering assignment, publication, and archival pages |
+| Legacy JSON boundary | Moved temporary calendar, schedule, and note JSON routes under `/api` |
+| Verification | Added aggregate transition, parser, calendar MVC, privacy, CSRF, upload validation, and publication-flow tests; `test` and `bootJar` pass |
 
 ## Phase 10 — Final Legacy Cleanup
 

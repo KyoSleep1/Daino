@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="es" th:replace="~{fragments/layout :: shell(${pageTitle}, 'calendar', ~{::section})}" xmlns:th="http://www.thymeleaf.org">
+<body><section class="view-fade">
+  <div class="view-header"><div><h1 th:text="${#temporals.format(day.date,'dd MMMM yyyy')}">Día</h1><p>Actividades visibles para tu cuenta.</p></div><a class="btn btn-outline" th:href="@{/calendar(year=${day.date.year},month=${day.date.monthValue})}">Volver al mes</a></div>
+  <div class="card schedule-card">
+    <h2>Horario oficial</h2>
+    <div class="entity-list" th:if="${!#lists.isEmpty(day.schedules)}">
+      <article class="entity-row" th:each="event : ${day.schedules}">
+        <strong th:text="${#temporals.format(event.start,'HH:mm')} + '–' + ${#temporals.format(event.end,'HH:mm')}">Hora</strong>
+        <span th:text="${event.subject}">Materia</span><small th:text="${event.teacher} + (${#strings.isEmpty(event.room)} ? '' : ' · ' + ${event.room})">Profesor</small>
+      </article>
+    </div>
+    <div class="empty-state" th:if="${#lists.isEmpty(day.schedules)}">No hay clases publicadas para este día.</div>
+  </div>
+  <div class="card">
+    <h2>Notas personales</h2>
+    <div class="entity-list" th:if="${!#lists.isEmpty(day.notes)}">
+      <article class="entity-row" th:each="note : ${day.notes}">
+        <strong th:text="${#temporals.format(note.time,'HH:mm')} + ' · ' + ${note.title}">Nota</strong>
+        <p th:text="${note.info}">Descripción</p>
+        <div class="header-actions">
+          <a class="btn btn-outline btn-sm" th:href="@{/calendar(year=${day.date.year},month=${day.date.monthValue},editNote=${note.id})}">Editar</a>
+          <form method="post" th:action="@{/notes/{id}/delete(id=${note.id})}"><button class="btn btn-danger btn-sm" type="submit">Eliminar</button></form>
+        </div>
+      </article>
+    </div>
+    <div class="empty-state" th:if="${#lists.isEmpty(day.notes)}">No tienes notas para este día.</div>
+  </div>
+</section></body></html>

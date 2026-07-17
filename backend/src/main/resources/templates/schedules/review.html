@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es" th:replace="~{fragments/layout :: shell(${pageTitle}, 'schedules', ~{::section})}" xmlns:th="http://www.thymeleaf.org">
+<body><section class="view-fade">
+  <div class="view-header"><div><h1 th:text="'Horario ' + ${schedule.group}">Horario</h1><p th:text="${schedule.period} + ' · ' + ${schedule.sourceFilename}">Periodo</p></div><a class="btn btn-outline" th:href="@{/admin/schedules/upload}">Volver a importaciones</a></div>
+  <div class="card schedule-card">
+    <div class="schedule-head"><div><h2>Estado de revisión</h2><p th:text="${schedule.hasPendingReview() ? 'Hay elementos pendientes.' : 'Listo para publicar.'}">Estado</p></div><span class="status-pill" th:text="${schedule.status}">DRAFT</span></div>
+    <div class="schedule-warnings" th:if="${!#lists.isEmpty(schedule.warnings)}">
+      <div th:each="warning : ${schedule.warnings}">
+        <span th:text="${warning.message}">Advertencia</span>
+        <form method="post" th:if="${!warning.resolved}" th:action="@{/admin/schedules/{id}/warnings/{warningId}/resolve(id=${schedule.id},warningId=${warning.id})}"><button class="btn btn-outline btn-sm" type="submit">Marcar resuelta</button></form>
+        <small th:if="${warning.resolved}">Resuelta</small>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Bloques detectados</h2>
+    <div class="entity-list">
+      <article class="entity-row" th:each="slot : ${schedule.slots}">
+        <strong th:text="${slot.day} + ' · ' + ${#temporals.format(slot.startTime,'HH:mm')} + '–' + ${#temporals.format(slot.endTime,'HH:mm')}">Bloque</strong>
+        <span th:text="${slot.subjectCode} + ' · ' + ${slot.subjectName}">Materia</span><small th:text="${slot.teacher} + (${#strings.isEmpty(slot.room)} ? '' : ' · ' + ${slot.room})">Profesor</small>
+        <form method="post" class="inline-form" th:if="${schedule.status.name() == 'DRAFT'}" th:action="@{/admin/schedules/{id}/blocks/{slotId}(id=${schedule.id},slotId=${slot.id})}">
+          <select name="courseOfferingId" required><option value="">Selecciona oferta</option><option th:each="offering : ${offerings}" th:value="${offering.id}" th:text="${offering.label}" th:selected="${offering.id == slot.courseOfferingId}">Oferta</option></select>
+          <input name="room" th:value="${slot.room}" placeholder="Aula">
+          <button class="btn btn-outline btn-sm" type="submit" th:text="${slot.needsReview ? 'Relacionar' : 'Actualizar'}">Relacionar</button>
+        </form>
+      </article>
+    </div>
+  </div>
+  <div class="header-actions">
+    <form method="post" th:if="${schedule.status.name() == 'DRAFT'}" th:action="@{/admin/schedules/{id}/publish(id=${schedule.id})}"><button class="btn btn-primary" type="submit" th:disabled="${schedule.hasPendingReview()}">Publicar horario</button></form>
+    <form method="post" th:if="${schedule.status.name() != 'ARCHIVED'}" th:action="@{/admin/schedules/{id}/archive(id=${schedule.id})}"><button class="btn btn-danger" type="submit">Archivar</button></form>
+  </div>
+</section></body></html>

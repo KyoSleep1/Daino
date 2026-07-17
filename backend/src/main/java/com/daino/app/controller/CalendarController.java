@@ -29,6 +29,7 @@ import com.daino.app.service.ScheduleService;
 import com.daino.app.service.UserNoteService;
 
 @RestController
+@org.springframework.web.bind.annotation.RequestMapping("/api")
 public class CalendarController {
     private final ScheduleService schedules; private final UserNoteService notes; private final CurrentUser currentUser;
     public CalendarController(ScheduleService schedules,UserNoteService notes,CurrentUser currentUser){this.schedules=schedules;this.notes=notes;this.currentUser=currentUser;}
