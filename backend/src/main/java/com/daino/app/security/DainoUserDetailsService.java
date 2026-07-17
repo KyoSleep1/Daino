@@ -5,25 +5,32 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
-import com.daino.app.model.User;
-import com.daino.app.service.UserService;
+import com.daino.app.domain.DomainException;
+import com.daino.app.domain.user.InstitutionalEmail;
+import com.daino.app.domain.user.UserAccount;
+import com.daino.app.domain.user.UserRepository;
 
 @Service
 public class DainoUserDetailsService implements UserDetailsService {
-    private final UserService users;
+    private final UserRepository users;
 
-    public DainoUserDetailsService(UserService users) {
+    public DainoUserDetailsService(UserRepository users) {
         this.users = users;
     }
 
     @Override
     public UserDetails loadUserByUsername(String rawEmail) throws UsernameNotFoundException {
-        User user = users.findUserByEmail(rawEmail == null ? "" : rawEmail.strip().toLowerCase())
-                .orElseThrow(() -> new UsernameNotFoundException("Invalid credentials"));
-        return org.springframework.security.core.userdetails.User.withUsername(user.getEmail())
-                .password(user.getPassword())
-                .roles(user.getRole().name().toUpperCase())
-                .disabled(!user.isActive())
+        UserAccount user;
+        try {
+            user = users.findByEmail(InstitutionalEmail.of(rawEmail))
+                    .orElseThrow(() -> new UsernameNotFoundException("Invalid credentials"));
+        } catch (DomainException exception) {
+            throw new UsernameNotFoundException("Invalid credentials");
+        }
+        return org.springframework.security.core.userdetails.User.withUsername(user.email().value())
+                .password(user.passwordHash())
+                .roles(user.role().name())
+                .disabled(!user.active())
                 .build();
     }
 }

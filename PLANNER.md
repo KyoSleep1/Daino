@@ -543,22 +543,37 @@ This phase establishes the initial pattern, which is then repeated within each m
 
 ### Tasks
 
-- [ ] Create domain exceptions independent of HTTP.
-- [ ] Implement `FullName`.
-- [ ] Implement `InstitutionalEmail`.
-- [ ] Implement `StudentNumber`.
-- [ ] Remove hard-coded catalog validation when the database is authoritative.
-- [ ] Define repository interfaces in the domain or application layer.
-- [ ] Move SQL into JDBC implementations.
-- [ ] Separate domain models from DTOs, forms, and ViewModels.
-- [ ] Remove unnecessary public setters.
-- [ ] Add invariant unit tests.
-- [ ] Determine whether to remove the currently unused JPA dependency.
+- [x] Create domain exceptions independent of HTTP.
+- [x] Implement `FullName`.
+- [x] Implement `InstitutionalEmail`.
+- [x] Implement `StudentNumber`.
+- [x] Remove hard-coded catalog validation when the database is authoritative.
+- [x] Define repository interfaces in the domain or application layer.
+- [x] Move SQL into JDBC implementations.
+- [x] Separate domain models from DTOs, forms, and ViewModels.
+- [x] Remove unnecessary public setters.
+- [x] Add invariant unit tests.
+- [x] Determine whether to remove the currently unused JPA dependency.
 
 ### Completion Criteria
 
-- Registration/authentication and the first academic module follow the same architectural pattern.
-- The domain does not depend on Spring MVC, JDBC, or HTTP classes.
+- [x] Registration/authentication and the first academic module follow the same architectural pattern.
+- [x] The domain does not depend on Spring MVC, JDBC, or HTTP classes.
+
+### Recorded Result
+
+Execution date: **2026-07-16**.
+
+| Item | Result |
+|---|---|
+| Domain | Added framework-independent exceptions, `FullName`, `InstitutionalEmail`, `StudentNumber`, `UserAccount`, `SubjectCode`, and behavioral `Subject` objects |
+| Repository ports | Added `UserRepository`, `SubjectRepository`, and the authentication persistence port outside the web and JDBC layers |
+| JDBC adapters | Added focused JDBC implementations for users, authentication requests, and subjects; authentication and subject SQL no longer lives in their application flow |
+| Catalog authority | Removed the hard-coded career list and retained faculty/group validation against database-backed catalogs |
+| Model boundaries | Web forms remain under `web/form`, legacy response models remain under `model`, and the new domain has no Spring, JDBC, or HTTP dependencies |
+| Mutability | Removed unnecessary setters from the user and subject compatibility models; new domain objects expose intentional transitions |
+| Persistence dependency | Replaced the unused JPA starter with the JDBC starter |
+| Verification | Domain invariant tests and the complete Gradle test/JAR build pass |
 
 ## Phase 5 — Home and Subjects
 

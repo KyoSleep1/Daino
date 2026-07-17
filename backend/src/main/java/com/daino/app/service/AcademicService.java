@@ -16,6 +16,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.daino.app.controller.exception.ApiException;
+import com.daino.app.domain.DomainException;
+import com.daino.app.domain.academic.SubjectCode;
+import com.daino.app.domain.academic.SubjectRepository;
 import com.daino.app.model.AcademicPeriod;
 import com.daino.app.model.CourseOffering;
 import com.daino.app.model.Enrollment;
@@ -47,9 +50,11 @@ public class AcademicService {
             """;
 
     private final JdbcTemplate jdbc;
+    private final SubjectRepository subjectRepository;
 
-    public AcademicService(JdbcTemplate jdbc) {
+    public AcademicService(JdbcTemplate jdbc, SubjectRepository subjectRepository) {
         this.jdbc = jdbc;
+        this.subjectRepository = subjectRepository;
     }
 
     public List<Faculty> faculties() {
@@ -111,11 +116,7 @@ public class AcademicService {
     }
 
     public List<Subject> subjects() {
-        return jdbc.query("""
-                SELECT id, name, code, credits, COALESCE(description, '') description, active
-                  FROM subject
-                 ORDER BY name
-                """, (rs, row) -> mapSubject(rs));
+        return subjectRepository.findAll().stream().map(this::toLegacySubject).toList();
     }
 
     public List<CourseOffering> courseOfferings(Role role, long userId, Long facultyId, Long groupId,
@@ -153,29 +154,43 @@ public class AcademicService {
 
     @Transactional
     public Subject createSubject(String name, String code, Integer credits, String description) {
-        long id = insert(jdbc, "INSERT INTO subject (name, code, credits, description) VALUES (?, ?, ?, ?)",
-                requireText(name, "El nombre es obligatorio."), nullableText(code), positiveOrZero(credits),
-                nullableText(description));
-        return requireSubject(id);
+        try {
+            com.daino.app.domain.academic.Subject subject =
+                    com.daino.app.domain.academic.Subject.create(name, subjectCode(code),
+                            credits == null ? 0 : credits, description);
+            return toLegacySubject(subjectRepository.save(subject));
+        } catch (DomainException exception) {
+            throw ApiException.badRequest(exception.getMessage());
+        }
     }
 
     @Transactional
     public Subject updateSubject(long id, String name, String code, Integer credits, String description,
             Boolean active) {
-        Subject current = requireSubject(id);
-        jdbc.update("""
-                UPDATE subject SET name = ?, code = ?, credits = ?, description = ?, active = ? WHERE id = ?
-                """, name == null ? current.getName() : requireText(name, "El nombre es obligatorio."),
-                code == null ? current.getCode() : nullableText(code),
-                credits == null ? current.getCredits() : positiveOrZero(credits),
-                description == null ? current.getDescription() : nullableText(description),
-                active == null ? current.isActive() : active, id);
-        return requireSubject(id);
+        try {
+            com.daino.app.domain.academic.Subject current = requireDomainSubject(id);
+            com.daino.app.domain.academic.Subject updated = current.update(
+                    name == null ? current.name() : name,
+                    code == null ? current.code() : subjectCode(code),
+                    credits == null ? current.credits() : credits,
+                    description == null ? current.description() : description);
+            if (active != null) {
+                updated = active ? updated.activate() : updated.deactivate();
+            }
+            return toLegacySubject(subjectRepository.save(updated));
+        } catch (DomainException exception) {
+            throw ApiException.badRequest(exception.getMessage());
+        }
     }
 
     @Transactional
     public void deleteSubject(long id) {
-        jdbc.update("DELETE FROM subject WHERE id = ?", requireSubject(id).getId());
+        requireDomainSubject(id);
+        try {
+            subjectRepository.deleteById(id);
+        } catch (DomainException exception) {
+            throw ApiException.conflict(exception.getMessage());
+        }
     }
 
     @Transactional
@@ -262,8 +277,7 @@ public class AcademicService {
     }
 
     Subject requireSubject(long id) {
-        return subjects().stream().filter(item -> item.getId() == id).findFirst()
-                .orElseThrow(() -> ApiException.badRequest("La materia no existe."));
+        return toLegacySubject(requireDomainSubject(id));
     }
 
     CourseOffering requireOffering(long id) {
@@ -301,11 +315,6 @@ public class AcademicService {
                 rs.getInt("section_number"), rs.getInt("term_number"), rs.getBoolean("active"));
     }
 
-    private Subject mapSubject(java.sql.ResultSet rs) throws java.sql.SQLException {
-        return new Subject(rs.getLong("id"), rs.getString("name"), rs.getString("code"),
-                rs.getInt("credits"), rs.getString("description"), rs.getBoolean("active"));
-    }
-
     private CourseOffering mapOffering(java.sql.ResultSet rs) throws java.sql.SQLException {
         return new CourseOffering(rs.getLong("id"), rs.getLong("faculty_id"), rs.getString("faculty"),
                 rs.getLong("student_group_id"), rs.getString("group_label"),
@@ -320,14 +329,19 @@ public class AcademicService {
                 rs.getInt("term_number"));
     }
 
-    private int positiveOrZero(Integer value) {
-        if (value == null) {
-            return 0;
-        }
-        if (value < 0) {
-            throw ApiException.badRequest("Los creditos no pueden ser negativos.");
-        }
-        return value;
+    private com.daino.app.domain.academic.Subject requireDomainSubject(long id) {
+        return subjectRepository.findById(id)
+                .orElseThrow(() -> ApiException.badRequest("La materia no existe."));
+    }
+
+    private Subject toLegacySubject(com.daino.app.domain.academic.Subject subject) {
+        return new Subject(subject.id(), subject.name(),
+                subject.code() == null ? null : subject.code().value(), subject.credits(),
+                subject.description(), subject.active());
+    }
+
+    private SubjectCode subjectCode(String value) {
+        return value == null || value.isBlank() ? null : SubjectCode.of(value);
     }
 
     private void appendFilter(StringBuilder where, List<Object> values, String column, Long value) {
