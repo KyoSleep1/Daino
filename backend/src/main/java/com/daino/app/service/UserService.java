@@ -14,7 +14,7 @@ import java.util.Optional;
 import java.util.Set;
 
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -40,11 +40,12 @@ public class UserService {
 
     private final JdbcTemplate jdbc;
     private final AcademicService academic;
-    private final BCryptPasswordEncoder passwords = new BCryptPasswordEncoder();
+    private final PasswordEncoder passwords;
 
-    public UserService(JdbcTemplate jdbc, AcademicService academic) {
+    public UserService(JdbcTemplate jdbc, AcademicService academic, PasswordEncoder passwords) {
         this.jdbc = jdbc;
         this.academic = academic;
+        this.passwords = passwords;
     }
 
     public List<User> users() {
@@ -212,7 +213,7 @@ public class UserService {
         return user;
     }
 
-    Optional<User> findUserByEmail(String email) {
+    public Optional<User> findUserByEmail(String email) {
         return jdbc.query(USER_SELECT + " WHERE LOWER(u.email)=LOWER(?)", (rs, row) -> mapUser(rs), email)
                 .stream().findFirst();
     }

@@ -35,10 +35,10 @@ public class JwtService {
             @Value("${APP_JWT_SECRET:}") String secret,
             @Value("${APP_JWT_EXPIRATION_MINUTES:480}") long expirationMinutes) {
         if (secret == null || secret.getBytes(StandardCharsets.UTF_8).length < 32) {
-            throw new IllegalStateException("APP_JWT_SECRET debe tener al menos 32 caracteres en producción.");
+            throw new IllegalStateException("APP_JWT_SECRET must contain at least 32 characters in production.");
         }
         if (expirationMinutes < 5 || expirationMinutes > 1440) {
-            throw new IllegalStateException("APP_JWT_EXPIRATION_MINUTES debe estar entre 5 y 1440.");
+            throw new IllegalStateException("APP_JWT_EXPIRATION_MINUTES must be between 5 and 1440.");
         }
         this.objectMapper = objectMapper;
         this.secret = secret.getBytes(StandardCharsets.UTF_8);
@@ -80,7 +80,7 @@ public class JwtService {
             String body = BASE64_URL.encodeToString(objectMapper.writeValueAsBytes(payload));
             return header + "." + body + "." + signature(header + "." + body);
         } catch (Exception exception) {
-            throw new IllegalStateException("No se pudo crear la sesión.", exception);
+            throw new IllegalStateException("Could not create the session.", exception);
         }
     }
 
@@ -90,7 +90,7 @@ public class JwtService {
             mac.init(new SecretKeySpec(secret, "HmacSHA256"));
             return BASE64_URL.encodeToString(mac.doFinal(value.getBytes(StandardCharsets.US_ASCII)));
         } catch (Exception exception) {
-            throw new IllegalStateException("No se pudo validar la sesión.", exception);
+            throw new IllegalStateException("Could not validate the session.", exception);
         }
     }
 }

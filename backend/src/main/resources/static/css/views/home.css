@@ -5,24 +5,24 @@
 .widget-card h3{font-size:14px;font-weight:800;color:var(--text-heading);margin:0 0 12px;display:flex;align-items:center;gap:8px;}
 .widget-pill{
   display:flex;align-items:center;justify-content:space-between;gap:10px;
-  background:var(--azul-secundario);color:#fff;border-radius:10px;padding:10px 14px;margin-bottom:8px;font-size:12.5px;font-weight:600;
+  background:var(--secondary-blue);color:#fff;border-radius:10px;padding:10px 14px;margin-bottom:8px;font-size:12.5px;font-weight:600;
   cursor:pointer;transition:transform .15s var(--ease), opacity .15s var(--ease);
 }
 .widget-pill:hover{transform:translateX(2px);opacity:.92;}
 .widget-pill:last-child{margin-bottom:0;}
-.widget-pill.pill-amber{background:var(--amarillo);}
-.widget-pill.pill-dark{background:var(--azul-principal);}
+.widget-pill.pill-amber{background:var(--yellow);}
+.widget-pill.pill-dark{background:var(--primary-blue);}
 .widget-pill .pill-time{font-weight:700;opacity:.85;font-size:11px;white-space:nowrap;}
-.widget-empty{text-align:center;padding:22px 10px;color:var(--gris-texto);font-size:12.5px;}
+.widget-empty{text-align:center;padding:22px 10px;color:var(--muted-gray);font-size:12.5px;}
 .widget-empty .widget-empty-ico{font-size:26px;display:block;margin-bottom:6px;}
 .topbar-search input{
-  width:100%;padding:10px 16px;border-radius:999px;border:1.5px solid #e3e7ee;background:var(--gris-claro);
+  width:100%;padding:10px 16px;border-radius:999px;border:1.5px solid #e3e7ee;background:var(--light-gray);
   font-size:13.5px;
 }
-.topbar-search input:focus{outline:none;border-color:var(--azul-secundario);background:#fff;}
+.topbar-search input:focus{outline:none;border-color:var(--secondary-blue);background:#fff;}
 .topbar-actions{margin-left:auto;display:flex;align-items:center;gap:14px;}
 .icon-btn{background:transparent;border:none;font-size:18px;position:relative;padding:6px;border-radius:8px;color:var(--text-heading);display:inline-flex;align-items:center;justify-content:center;}
-.icon-btn:hover{background:var(--gris-claro);}
-.icon-btn .dot{position:absolute;top:4px;right:4px;width:8px;height:8px;background:var(--rojo);border-radius:50%;}
+.icon-btn:hover{background:var(--light-gray);}
+.icon-btn .dot{position:absolute;top:4px;right:4px;width:8px;height:8px;background:var(--red);border-radius:50%;}
 
 .view-area{flex:1;padding:26px 30px 60px;max-width:1300px;width:100%;margin:0 auto;}

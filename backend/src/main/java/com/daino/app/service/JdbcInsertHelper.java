@@ -18,7 +18,7 @@ final class JdbcInsertHelper {
             return statement;
         }, keys);
         if (keys.getKey() == null) {
-            throw new IllegalStateException("No se pudo obtener el identificador generado.");
+            throw new IllegalStateException("Could not obtain the generated identifier.");
         }
         return keys.getKey().longValue();
     }

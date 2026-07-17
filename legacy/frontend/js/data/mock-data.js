@@ -67,11 +67,11 @@ const DB = {
     { id:1, subjectId:1, teacherId:5, group:'3-1', students:30 },               // Inglés III — Ana Torres
     { id:2, subjectId:2, teacherId:4, group:'3-1', students:28 },               // Desarrollo del Pensamiento — Carlos Hernández
     { id:3, subjectId:4, teacherId:2, group:'3-1', students:31 },               // Tópicos de Calidad — Luis García
-    { id:4, subjectId:4, teacherId:3, group:'3-2', students:27 },               // Tópicos de Calidad — María López (2do grupo, mismo materia)
-    { id:5, subjectId:7, teacherId:null, group:'3-1', students:30 },            // Proyecto Integrador I — sin asignar
+    { id:4, subjectId:4, teacherId:3, group:'3-2', students:27 },               // Tópicos de Calidad — María López (second group, same subject)
+    { id:5, subjectId:7, teacherId:null, group:'3-1', students:30 },            // Proyecto Integrador I — unassigned
     { id:6, subjectId:9, teacherId:3, group:'9-1', students:22 },               // Internet de las Cosas — María López
-    { id:7, subjectId:14, teacherId:2, group:'9-1', students:24 },              // Proyecto Integrador III — Luis García (2da materia de Luis)
-    { id:8, subjectId:13, teacherId:5, group:'9-1', students:18 },              // Optativa III — Ana Torres (2da materia de Ana)
+    { id:7, subjectId:14, teacherId:2, group:'9-1', students:24 },              // Proyecto Integrador III — Luis García (Luis's second subject)
+    { id:8, subjectId:13, teacherId:5, group:'9-1', students:18 },              // Optativa III — Ana Torres (Ana's second subject)
   ],
 
   studentGroups: [

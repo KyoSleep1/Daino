@@ -42,7 +42,7 @@
         <span th:text="${currentUserRole ?: 'Usuario'}">Usuario</span>
       </span>
     </a>
-    <form method="post" action="#">
+    <form method="post" th:action="@{/logout}">
       <button class="nav-item logout" type="submit">
         <span class="nav-ico"><svg class="app-icon"><use href="#icon-log-out"></use></svg></span>
         Cerrar sesion

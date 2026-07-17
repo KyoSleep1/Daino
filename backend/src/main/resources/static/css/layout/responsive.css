@@ -64,7 +64,7 @@
   .mail-time{font-size:10px;}
   .list-row{gap:10px;}
   .list-row-main{overflow-wrap:anywhere;}
-  .grupo-row{align-items:flex-start;flex-direction:column;}
+  .group-row{align-items:flex-start;flex-direction:column;}
 
   .table-wrap{-webkit-overflow-scrolling:touch;}
   .table-wrap table{min-width:580px;}

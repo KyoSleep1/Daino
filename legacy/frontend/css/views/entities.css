@@ -1,4 +1,4 @@
-/* People / materia cards */
+/* People and subject cards */
 .entity-card{
   background:#fff;border-radius:var(--radius-m);padding:18px;box-shadow:var(--shadow-card);
   display:flex;flex-direction:column;gap:10px;transition:transform .18s var(--ease), box-shadow .18s var(--ease);

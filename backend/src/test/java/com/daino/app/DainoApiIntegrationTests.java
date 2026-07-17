@@ -14,6 +14,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -25,14 +26,18 @@ import com.daino.app.security.JwtService;
 class DainoApiIntegrationTests {
     @Autowired MockMvc mockMvc;
     @Autowired JwtService jwt;
+    @Autowired JdbcTemplate jdbc;
 
     @Test void registerVerifyAndLoginUseNumericStudentNumberAndFacultyGroup() throws Exception {
         mockMvc.perform(post("/auth/register").contentType(MediaType.APPLICATION_JSON).content("""
                 {"name":"Pedro Antonio Ruiz","email":"2023999999@upsin.edu.mx","password":"Alumno123","confirmPassword":"Alumno123","facultyId":1,"groupId":1}
                 """)).andExpect(status().isOk()).andExpect(jsonPath("$.status").value("pending_verification"));
+        String code = jdbc.queryForObject(
+                "SELECT verification_code FROM pending_registration WHERE email = ?",
+                String.class, "2023999999@upsin.edu.mx");
         mockMvc.perform(post("/auth/verify").contentType(MediaType.APPLICATION_JSON).content("""
-                {"email":"2023999999@upsin.edu.mx","code":"98765"}
-                """))
+                {"email":"2023999999@upsin.edu.mx","code":"%s"}
+                """.formatted(code)))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.user.studentNumber").value("2023999999"));
         mockMvc.perform(post("/auth/login").contentType(MediaType.APPLICATION_JSON).content("""
                 {"email":"2023999999@upsin.edu.mx","password":"Alumno123"}
@@ -43,7 +48,7 @@ class DainoApiIntegrationTests {
     @Test void registrationRejectsNonNumericStudentEmailAndWrongFacultyGroup() throws Exception {
         mockMvc.perform(post("/auth/register").contentType(MediaType.APPLICATION_JSON).content("""
                 {"name":"Laura Patricia Soto","email":"laura.soto@upsin.edu.mx","password":"Alumno123","confirmPassword":"Alumno123","facultyId":1,"groupId":1}
-                """)).andExpect(status().isBadRequest()).andExpect(content().string(containsString("matricula")));
+                """)).andExpect(status().isBadRequest()).andExpect(content().string(containsString("matrícula")));
         mockMvc.perform(post("/auth/register").contentType(MediaType.APPLICATION_JSON).content("""
                 {"name":"Laura Patricia Soto","email":"2023111111@upsin.edu.mx","password":"Alumno123","confirmPassword":"Alumno123","facultyId":1,"groupId":3}
                 """)).andExpect(status().isBadRequest()).andExpect(content().string(containsString("no pertenece")));

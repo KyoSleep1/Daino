@@ -3,6 +3,7 @@ package com.daino.app;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -23,7 +24,7 @@ class DainoMvcFoundationTests {
 
     @Test
     void previewPageUsesThymeleafLayoutWithoutLegacyPageLoader() throws Exception {
-        mockMvc.perform(get("/"))
+        mockMvc.perform(get("/").with(user("admin@upsin.edu.mx").roles("ADMIN")))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Base Spring MVC")))
                 .andExpect(content().string(containsString("/css/styles.css")))

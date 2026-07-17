@@ -38,7 +38,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 AuthenticatedUser claim = jwt.verify(header.substring(7));
                 User user = users.authenticatedUser(claim.id());
                 if (!user.isActive() || user.getRole() != claim.role()) {
-                    throw new IllegalArgumentException("Sesión inválida.");
+                    throw new IllegalArgumentException("Invalid session.");
                 }
                 AuthenticatedUser principal = new AuthenticatedUser(user.getId(), user.getRole());
                 SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(principal, null,

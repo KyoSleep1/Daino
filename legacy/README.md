@@ -1,10 +1,10 @@
 # Legacy
 
-Este directorio contiene la implementacion anterior de Daino y existe solo como referencia.
+This directory contains Daino's previous implementation and exists only as a reference.
 
-Reglas:
+Rules:
 
-- No agregar nuevas funcionalidades aqui.
-- No usar este codigo como base arquitectonica del sistema nuevo.
-- Consultarlo solo para reutilizar diseno, assets, copy o comportamiento observable.
-- Reimplementar la logica necesaria en la nueva aplicacion Spring MVC.
+- Do not add new features here.
+- Do not use this code as the architectural foundation for the new system.
+- Consult it only to reuse design, assets, user-facing copy, or observable behavior.
+- Reimplement required logic in the new Spring MVC application.

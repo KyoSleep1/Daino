@@ -1,5 +1,5 @@
   // ============================================================
-// Daino — App logic (prototipo frontend, sin backend real)
+// Daino — Application logic (frontend prototype without a real backend)
 // ============================================================
 
 /* ---------- Helpers ---------- */

@@ -1,6 +1,5 @@
 package com.daino.app.controller;
 
-import com.daino.app.controller.exception.ApiException;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -63,11 +62,15 @@ public class AuthController {
 
     @PostMapping("/recover-password")
     public UserDto recoverPassword(@Valid @RequestBody RecoverPasswordRequest request) {
-        User current = users.authenticatedUser(currentUser.get().id());
-        if (!current.getEmail().equalsIgnoreCase(request.email())) {
-            throw ApiException.forbidden("Solo puedes recuperar la contraseña de tu propia cuenta.");
-        }
         return UserDto.from(auth.resetPassword(request.email(), request.code(), request.password(), request.confirmPassword()));
+    }
+
+    @PostMapping("/recover-password/request")
+    public RecoveryRequestedResponse requestPasswordRecovery(
+            @Valid @RequestBody RecoveryEmailRequest request) {
+        auth.startPasswordRecovery(request.email());
+        return new RecoveryRequestedResponse(
+                "Si el correo está registrado, recibirás un código para restablecer tu contraseña.");
     }
 
     public record LoginRequest(
@@ -94,6 +97,12 @@ public class AuthController {
             @NotBlank @Size(min = 5, max = 5) String code,
             @NotBlank String password,
             @NotBlank String confirmPassword) {
+    }
+
+    public record RecoveryEmailRequest(@NotBlank @Email String email) {
+    }
+
+    public record RecoveryRequestedResponse(String message) {
     }
 
     public record PendingRegistrationResponse(UserDto user, String status) {

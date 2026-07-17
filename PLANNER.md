@@ -1,95 +1,96 @@
-# Plan de reconstrucción de Daino
+# Daino Reconstruction Plan
 
-## 1. Objetivo
+## 1. Objective
 
-Reconstruir Daino como una aplicación web monolítica con Spring MVC y Thymeleaf, descartando la implementación actual como base funcional, pero conservando en lo posible la apariencia, los estilos y la experiencia de las vistas actuales.
+Rebuild Daino as a monolithic web application with Spring MVC and Thymeleaf. The current implementation is not a functional foundation for the new application, although its appearance, styles, and user experience should be preserved where practical.
 
-Al finalizar:
+When the reconstruction is complete:
 
-- Spring generará y devolverá el HTML de cada página.
-- JavaScript se utilizará solamente para interacción visual y mejora progresiva.
-- Las reglas de negocio, validaciones importantes y permisos vivirán en Java.
-- El navegador dejará de mantener una base de datos global y de construir páginas completas con strings.
-- La autenticación web utilizará sesión y cookies seguras, no JWT almacenado en `localStorage`.
-- El dominio tendrá objetos con comportamiento, casos de uso y repositorios claramente separados.
-- El código actual quedará aislado bajo `legacy/` y se usará sólo como referencia cuando sea necesario.
+- Spring will generate and return each page's HTML.
+- JavaScript will be used only for visual interaction and progressive enhancement.
+- Business rules, important validations, and permissions will live in Java.
+- The browser will no longer maintain a global database or construct complete pages from strings.
+- Web authentication will use sessions and secure cookies instead of a JWT stored in `localStorage`.
+- The domain will contain behavioral objects, use cases, and clearly separated repositories.
+- The previous code will remain isolated under `legacy/` and will be consulted only when necessary.
+- Implementation code and technical documentation will be written in English. User-facing page copy remains in Spanish.
 
-## 2. Principios de la reconstrucción
+## 2. Reconstruction Principles
 
-1. **El backend es la autoridad.** El navegador nunca decide si una operación está permitida.
-2. **El HTML se escribe en plantillas.** No se concatenarán strings HTML dentro de controladores o servicios Java.
-3. **Las páginas deben funcionar sin JavaScript de negocio.** JavaScript podrá mejorar modales, menús, selectores o actualizaciones parciales.
-4. **Las reglas se colocan según su responsabilidad.** No todas las validaciones pertenecen a una entidad.
-5. **La migración se realizará por módulos verticales.** Cada módulo debe quedar funcional antes de continuar con el siguiente.
-6. **Se conservará JDBC inicialmente.** No se mezclará la reconstrucción web con una migración completa a JPA.
-7. **El diseño actual es la referencia visual.** Se reutilizarán las clases CSS y el marcado siempre que sea viable.
-8. **El código existente no condiciona la nueva arquitectura.** Se consulta, pero no se arrastra su estructura ni su lógica.
-9. **Todo legado debe estar aislado.** Si una pieza anterior permanece en el repositorio, vivirá dentro de `legacy/`.
+1. **The backend is authoritative.** The browser never decides whether an operation is allowed.
+2. **HTML belongs in templates.** HTML strings will not be concatenated in Java controllers or services.
+3. **Pages must work without business-oriented JavaScript.** JavaScript may enhance modals, menus, pickers, or partial updates.
+4. **Rules belong with the responsible layer.** Not every validation belongs in an entity.
+5. **Migration proceeds through vertical modules.** Each module must be functional before work starts on the next one.
+6. **JDBC remains initially.** The web reconstruction will not be combined with a full migration to JPA.
+7. **The current design is the visual reference.** Existing CSS classes and markup may be reused when practical.
+8. **Existing code does not dictate the new architecture.** It may be consulted, but its structure and logic are not carried forward automatically.
+9. **All legacy code must be isolated.** Any previous implementation retained in the repository belongs under `legacy/`.
 
-## 3. Estado actual
+## 3. Current State
 
-El flujo actual es:
+The previous application flow is:
 
 ```text
 GET /
-  -> index.html estático
-  -> JavaScript carga partials y scripts
-  -> JavaScript consulta endpoints JSON y /bootstrap
-  -> los datos se almacenan en el objeto global DB
-  -> JavaScript filtra y relaciona la información
-  -> JavaScript genera HTML con strings e innerHTML
+  -> static index.html
+  -> JavaScript loads partials and scripts
+  -> JavaScript calls JSON endpoints and /bootstrap
+  -> data is stored in the global DB object
+  -> JavaScript filters and relates the data
+  -> JavaScript generates HTML with strings and innerHTML
 ```
 
-Problemas principales:
+Main problems:
 
-- El cliente conoce y ejecuta parte de las reglas de la aplicación.
-- Existe duplicación de validaciones entre Java y JavaScript.
-- `/bootstrap` envía grandes cantidades de información para que el cliente las relacione.
-- Los modelos Java son principalmente contenedores con getters y setters.
-- Los servicios mezclan reglas de negocio, SQL, transacciones y mapeo.
-- JWT se almacena en `localStorage` y CSRF está deshabilitado.
-- La verificación de registro no compara correctamente el código recibido.
-- El flujo de recuperación de contraseña requiere autenticación aunque se presenta como público.
-- La interpolación de datos en strings HTML incrementa el riesgo de XSS.
+- The client knows and executes some application rules.
+- Validation is duplicated between Java and JavaScript.
+- `/bootstrap` sends large amounts of information for the client to relate.
+- Java models are mostly containers with getters and setters.
+- Services mix business rules, SQL, transactions, and mapping.
+- The JWT is stored in `localStorage`, and CSRF is disabled.
+- Registration verification does not correctly compare the submitted code.
+- The password-recovery flow requires authentication even though it is presented as public.
+- Interpolating data into HTML strings increases the risk of XSS.
 
-La suite actual del backend pasa con:
+The current backend suite passes with:
 
 ```bash
 cd backend
 ./gradlew test
 ```
 
-## 4. Arquitectura objetivo
+## 4. Target Architecture
 
-### 4.1 Flujo de lectura
+### 4.1 Read Flow
 
 ```text
-Navegador
-   -> GET /materias?facultyId=1&page=1
-   -> Controller MVC
-   -> Caso de uso
-   -> Repositorios
+Browser
+   -> GET /subjects?facultyId=1&page=1
+   -> MVC controller
+   -> Use case
+   -> Repositories
    -> MariaDB
    -> ViewModel
-   -> Plantilla Thymeleaf
+   -> Thymeleaf template
    -> HTML
 ```
 
-### 4.2 Flujo de escritura
+### 4.2 Write Flow
 
 ```text
-Formulario HTML
-   -> POST /admin/materias
-   -> Controller MVC valida el formato del formulario
-   -> Caso de uso coordina la operación
-   -> Dominio protege sus invariantes
-   -> Repositorio persiste los cambios
-   -> Redirect a una ruta GET
+HTML form
+   -> POST /admin/subjects
+   -> MVC controller validates the form format
+   -> Use case coordinates the operation
+   -> Domain protects its invariants
+   -> Repository persists the changes
+   -> Redirect to a GET route
 ```
 
-Se utilizará el patrón **POST -> Redirect -> GET** para evitar envíos duplicados.
+The **POST -> Redirect -> GET** pattern will prevent duplicate submissions.
 
-### 4.3 Paquetes Java propuestos
+### 4.3 Proposed Java Packages
 
 ```text
 backend/src/main/java/com/daino/app
@@ -115,7 +116,7 @@ backend/src/main/java/com/daino/app
     └── advice
 ```
 
-### 4.4 Recursos web propuestos
+### 4.4 Proposed Web Resources
 
 ```text
 backend/src/main/resources
@@ -137,28 +138,28 @@ backend/src/main/resources
     └── assets
 ```
 
-## 5. Distribución de responsabilidades
+## 5. Responsibility Distribution
 
-### Entidades
+### Entities
 
-Protegen su estado y permiten cambios mediante métodos con intención.
+Entities protect their state and expose intentional state changes.
 
-Ejemplos:
+Examples:
 
-- `User.activate()` y `User.deactivate()`.
+- `User.activate()` and `User.deactivate()`.
 - `AcademicPeriod.contains(date)`.
 - `OfficialSchedule.resolveWarning(...)`.
 - `OfficialSchedule.assignOffering(...)`.
 - `OfficialSchedule.publish(...)`.
 - `OfficialSchedule.archive(...)`.
 
-No deben existir setters públicos que permitan dejar el objeto en un estado inválido.
+Public setters that can leave an object in an invalid state must not exist.
 
-### Objetos de valor
+### Value Objects
 
-Validan, normalizan y representan un valor específico.
+Value objects validate, normalize, and represent a specific value.
 
-Ejemplos:
+Examples:
 
 - `FullName`.
 - `InstitutionalEmail`.
@@ -167,21 +168,21 @@ Ejemplos:
 - `AcademicPeriodId`.
 - `ScheduleStatus`.
 
-### Servicios de dominio
+### Domain Services
 
-Contienen reglas que involucran más de una entidad y que no pertenecen naturalmente a una sola.
+Domain services contain rules involving multiple entities that do not naturally belong to one entity.
 
-Ejemplos:
+Examples:
 
-- Verificar si un grupo puede recibir una oferta académica.
-- Determinar coincidencias entre un bloque extraído del PDF y una oferta académica.
-- Crear la estructura inicial de grupos de una facultad.
+- Determine whether a group may receive a course offering.
+- Match a block extracted from a PDF to a course offering.
+- Create a faculty's initial group structure.
 
-### Casos de uso
+### Use Cases
 
-Coordinan una operación completa y sus transacciones.
+Use cases coordinate a complete operation and its transaction.
 
-Ejemplos:
+Examples:
 
 - `RegisterStudent`.
 - `CreateSubject`.
@@ -190,9 +191,9 @@ Ejemplos:
 - `PublishOfficialSchedule`.
 - `CreateNotification`.
 
-### Repositorios
+### Repositories
 
-Ocultan JDBC y el esquema de persistencia.
+Repositories hide JDBC and the persistence schema.
 
 ```text
 SubjectRepository
@@ -205,619 +206,635 @@ OfficialScheduleRepository
 └── JdbcOfficialScheduleRepository
 ```
 
-### Controladores MVC
+### MVC Controllers
 
-Únicamente deben:
+MVC controllers only:
 
-- Leer parámetros HTTP.
-- Recibir formularios.
-- Ejecutar casos de uso.
-- Agregar ViewModels al `Model`.
-- Seleccionar una plantilla o redirección.
+- Read HTTP parameters.
+- Receive forms.
+- Execute use cases.
+- Add ViewModels to the `Model`.
+- Select a template or redirect.
 
 ### ViewModels
 
-Contienen exclusivamente los datos necesarios para una página. No se enviará un objeto equivalente a todo `/bootstrap`.
+ViewModels contain only the data required by one page. No object equivalent to the entire `/bootstrap` payload will be sent.
 
-## 6. Estrategia de reconstrucción y manejo del legado
+## 6. Reconstruction and Legacy Strategy
 
-La decisión actual ya no es coexistir por largo tiempo con la aplicación anterior, sino reconstruir desde la arquitectura objetivo y dejar lo previo únicamente como material de referencia.
+The application will not coexist with the previous implementation for an extended period. It will be rebuilt from the target architecture, and the old implementation will remain only as reference material.
 
-Lineamientos:
+Guidelines:
 
-- Todo lo que hoy existe podrá descartarse como base funcional.
-- Sólo se preservará activamente el diseño visual, assets y referencias de flujo.
-- El código anterior se moverá a `legacy/` cuando siga siendo útil consultarlo.
-- La nueva implementación vivirá fuera de `legacy/` y será la única considerada productiva.
-- No se trasladará la lógica de negocio del cliente viejo; se rediseñará en Java.
+- Everything that currently exists may be discarded as a functional foundation.
+- Only the visual design, assets, and flow references are actively preserved.
+- Previous code is moved to `legacy/` when it remains useful for reference.
+- The new implementation lives outside `legacy/` and is the only production implementation.
+- Business logic from the old client is redesigned in Java rather than transferred.
 
-Estructura conceptual durante la transición:
+Conceptual structure during the transition:
 
 ```text
-/legacy/**  -> implementación anterior congelada para consulta
-/backend/** -> nueva aplicación Spring Boot MVC
+/legacy/**  -> frozen previous implementation for reference
+/backend/** -> new Spring Boot MVC application
 ```
 
-Reglas de uso para `legacy/`:
+Rules for `legacy/`:
 
-1. `legacy/` no recibe nuevas funcionalidades.
-2. `legacy/` no define contratos ni arquitectura de la nueva aplicación.
-3. `legacy/` sólo sirve para extraer diseño, copy, comportamiento observable o reglas a reinterpretar correctamente.
-4. Si un fragmento se reutiliza, se adapta al modelo nuevo; no se copia su lógica cliente.
+1. `legacy/` receives no new features.
+2. `legacy/` does not define contracts or architecture for the new application.
+3. `legacy/` is used only to extract design, user-facing copy, observable behavior, or rules that must be reinterpreted correctly.
+4. Reused fragments are adapted to the new model; client logic is not copied.
 
-## 7. Fases de implementación
+## 7. Implementation Phases
 
-## Fase 0 — Asegurar la línea base
+## Phase 0 — Secure the Baseline
 
-### Tareas
+### Tasks
 
-- [x] Preservar la refactorización actualmente pendiente en Git.
-- [x] Usar la rama exclusiva `refactor` indicada por el propietario del proyecto.
-- [x] Confirmar que `./gradlew test` pasa antes de modificar arquitectura.
-- [x] Inventariar todas las pantallas actuales.
-- [x] Inventariar las acciones disponibles por rol.
-- [x] Registrar rutas JSON actuales y sus consumidores.
-- [x] Identificar reglas duplicadas entre Java y JavaScript.
-- [x] Conservar capturas o referencias visuales de las pantallas principales.
+- [x] Preserve the refactoring work that was pending in Git.
+- [x] Use the dedicated `refactor` branch selected by the project owner.
+- [x] Confirm that `./gradlew test` passes before changing the architecture.
+- [x] Inventory all existing screens.
+- [x] Inventory the actions available to each role.
+- [x] Record existing JSON routes and their consumers.
+- [x] Identify rules duplicated between Java and JavaScript.
+- [x] Preserve screenshots or visual references for the main screens.
 
-### Criterio de finalización
+### Completion Criteria
 
-- [x] Existe una referencia verificable del comportamiento y apariencia actuales.
-- [x] La suite inicial pasa.
-- [x] El trabajo pendiente anterior no se pierde ni se mezcla accidentalmente.
+- [x] A verifiable reference of current appearance and behavior exists.
+- [x] The initial test suite passes.
+- [x] Previous pending work is neither lost nor accidentally mixed into the reconstruction.
 
-### Resultado ejecutado
+### Recorded Result
 
-Fecha de la línea base: **2026-07-14**.
+Baseline date: **2026-07-14**.
 
-| Elemento | Resultado |
+| Item | Result |
 |---|---|
-| Rama de trabajo | `refactor`, seleccionada expresamente como rama de la reconstrucción |
-| Commit de línea base | `76c424b` — `refactor: move to mvc` |
-| Estado inicial | Árbol de trabajo limpio antes de crear los artefactos de esta fase |
-| Comando de prueba | `cd backend && ./gradlew test` |
-| Resultado | `BUILD SUCCESSFUL`; cinco tareas verificadas |
-| Frontend de referencia | `http://127.0.0.1:5173/?mockData=true` |
-| Fuente visual | Datos mock locales; no representa información de producción |
+| Working branch | `refactor`, explicitly selected for the reconstruction |
+| Baseline commit | `76c424b` — `refactor: move to mvc` |
+| Initial state | Clean working tree before this phase's artifacts were created |
+| Test command | `cd backend && ./gradlew test` |
+| Result | `BUILD SUCCESSFUL`; five tasks verified |
+| Reference frontend | `http://127.0.0.1:5173/?mockData=true` |
+| Visual data source | Local mock data; not production information |
 
-### Inventario de pantallas
+### Screen Inventory
 
-#### Autenticación pública
+#### Public Authentication
 
-El partial `legacy/frontend/partials/auth.html` contiene ocho estados visuales:
+The `legacy/frontend/partials/auth.html` partial contains eight visual states:
 
-| Estado actual | Propósito | Destino MVC propuesto |
+| Existing state | Purpose | Proposed MVC destination |
 |---|---|---|
-| `loading` | Pantalla transitoria de carga | Se elimina o se conserva sólo como mejora visual |
-| `login` | Inicio de sesión | `GET /login` |
-| `register` | Registro de alumno | `GET /registro` |
-| `recover` | Solicitud de recuperación | `GET /recuperar-contrasena` |
-| `recover-code` | Captura de código | Parte del flujo de recuperación |
-| `recover-newpass` | Nueva contraseña | `GET /restablecer-contrasena` |
-| `verify` | Verificación de registro | `GET /verificacion` |
-| `verified` | Confirmación de cuenta | Página o mensaje flash posterior a la verificación |
+| `loading` | Transitional loading screen | Remove it or retain it only as a visual enhancement |
+| `login` | Sign in | `GET /login` |
+| `register` | Student registration | `GET /register` |
+| `recover` | Recovery request | `GET /recover-password` |
+| `recover-code` | Code entry | Part of the recovery flow |
+| `recover-newpass` | New password | `GET /reset-password` |
+| `verify` | Registration verification | `GET /verification` |
+| `verified` | Account confirmation | Page or flash message after verification |
 
-#### Aplicación autenticada
+#### Authenticated Application
 
-| Vista actual | Alumno | Profesor | Administrador | Archivo renderizador actual |
+| Existing view | Student | Teacher | Administrator | Existing renderer |
 |---|:---:|:---:|:---:|---|
-| Inicio | Sí | Sí | Sí | `legacy/frontend/js/views/home.js` |
-| Profesores | Sí | Sí | Sí | `legacy/frontend/js/views/teachers.js` |
-| Materias | Sí | Sí | Sí | `legacy/frontend/js/views/subjects.js` |
-| Calendario | Sí | Sí | Sí | `legacy/frontend/js/views/calendar.js` |
-| Notificaciones | Sí | Sí | Sí | `legacy/frontend/js/views/notifications.js` |
-| Usuarios | No | No | Sí | `legacy/frontend/js/views/users.js` |
-| Facultades | No | No | Sí | `legacy/frontend/js/views/settings.js` |
-| Configuración | No | No | Sí | `legacy/frontend/js/views/settings.js` |
-| Mi cuenta | Sí | Sí | Sí | `legacy/frontend/js/views/profile.js` |
-| Acceso denegado | Según intento | Según intento | Según intento | `legacy/frontend/js/views/status.js` |
+| Home | Yes | Yes | Yes | `legacy/frontend/js/views/home.js` |
+| Teachers | Yes | Yes | Yes | `legacy/frontend/js/views/teachers.js` |
+| Subjects | Yes | Yes | Yes | `legacy/frontend/js/views/subjects.js` |
+| Calendar | Yes | Yes | Yes | `legacy/frontend/js/views/calendar.js` |
+| Notifications | Yes | Yes | Yes | `legacy/frontend/js/views/notifications.js` |
+| Users | No | No | Yes | `legacy/frontend/js/views/users.js` |
+| Faculties | No | No | Yes | `legacy/frontend/js/views/settings.js` |
+| Settings | No | No | Yes | `legacy/frontend/js/views/settings.js` |
+| My account | Yes | Yes | Yes | `legacy/frontend/js/views/profile.js` |
+| Access denied | Depends on attempt | Depends on attempt | Depends on attempt | `legacy/frontend/js/views/status.js` |
 
-### Inventario de acciones por rol
+### Actions by Role
 
-| Área | Alumno | Profesor | Administrador |
+| Area | Student | Teacher | Administrator |
 |---|---|---|---|
-| Inicio | Consultar horario, profesores, materias y avisos propios | Consultar grupos, horarios y avisos propios | Consultar estadísticas, horarios y avisos; abrir carga de PDF |
-| Profesores | Listar, filtrar, activar “Mis profesores” y ver detalle | Listar, filtrar, ver detalle y la UI intenta permitir editar el perfil propio | Listar, crear, editar, asignar ofertas y eliminar profesores |
-| Materias | Listar, filtrar, activar “Mis materias” y ver detalle | Listar, filtrar, ver detalle y la UI intenta permitir editar materias asignadas | CRUD de materias y administración de ofertas académicas |
-| Calendario | Navegar por mes, consultar horario publicado y CRUD de notas propias | Navegar por mes, consultar horarios visibles y CRUD de notas propias | Todo lo anterior, carga de PDF, revisión, resolución, publicación y archivado |
-| Notificaciones | Listar, cambiar carpeta, abrir y marcar como leídas | Igual que alumno | Igual que alumno, además crear notificaciones y elegir destinatarios |
-| Usuarios | Sin acceso | Sin acceso | Listar, crear, editar, cambiar grupo, activar/desactivar y eliminar |
-| Facultades | Sin acceso | Sin acceso | Listar, crear, editar y eliminar |
-| Configuración | Sin acceso | Sin acceso | Habilitar o deshabilitar el autoregistro |
-| Mi cuenta | Editar nombre, cambiar contraseña, cambiar tema y cerrar sesión | Igual que alumno | Igual que alumno |
-| Funciones compartidas | Búsqueda, paginación, sidebar, modales, tema y logout | Búsqueda, paginación, sidebar, modales, tema y logout | Búsqueda, paginación, sidebar, modales, tema y logout |
+| Home | View own schedule, teachers, subjects, and notices | View own groups, schedules, and notices | View statistics, schedules, and notices; open PDF upload |
+| Teachers | List, filter, enable the “Mis profesores” view, and open details | List, filter, open details, and attempt to edit own profile | List, create, edit, assign offerings, and delete teachers |
+| Subjects | List, filter, enable the “Mis materias” view, and open details | List, filter, open details, and attempt to edit assigned subjects | Subject CRUD and course-offering administration |
+| Calendar | Navigate by month, view a published schedule, and manage own notes | Navigate by month, view visible schedules, and manage own notes | All previous actions plus PDF upload, review, resolution, publication, and archive |
+| Notifications | List, change folder, open, and mark as read | Same as student | Same as student, plus create notifications and select recipients |
+| Users | No access | No access | List, create, edit, change group, activate/deactivate, and delete |
+| Faculties | No access | No access | List, create, edit, and delete |
+| Settings | No access | No access | Enable or disable self-registration |
+| My account | Edit name, change password/theme, and sign out | Same as student | Same as student |
+| Shared functions | Search, pagination, sidebar, modals, theme, and sign out | Same as student | Same as student |
 
-El router de acciones actual está centralizado en `legacy/frontend/js/core/actions.js`. La autorización visual se distribuye entre `legacy/frontend/js/core/shell.js` y condiciones `SESSION.role` dentro de cada vista.
+The existing action router is centralized in `legacy/frontend/js/core/actions.js`. Visual authorization is distributed between `legacy/frontend/js/core/shell.js` and `SESSION.role` conditions in each view.
 
-### Inventario de rutas JSON y consumidores
+### JSON Routes and Consumers
 
-| Grupo de rutas actual | Operaciones | Consumidor actual | Observación para la migración |
+| Existing route group | Operations | Existing consumer | Migration note |
 |---|---|---|---|
-| `/auth/*` | Login, registro, verificación, sesión actual y recuperación | `legacy/frontend/js/auth/auth.js` mediante `DainoApi` | Se reemplaza por formularios MVC y sesión |
-| `/bootstrap/catalog` | Catálogo público inicial | `initializeDainoData()` | Se reemplaza por modelos específicos de login/registro |
-| `/bootstrap` | Usuarios, profesores, materias, ofertas, grupos, horarios, notas, facultades, períodos, configuración y notificaciones | Login, restauración de sesión y `refreshBootstrap()` | Es la principal dependencia global que debe desaparecer |
-| `/users/*` | CRUD, perfil, contraseña y grupo | `legacy/frontend/js/views/users.js` y `profile.js` mediante `DainoApi` | Se reemplaza por páginas y formularios MVC |
-| `/teachers/*` | Lista, filtros, creación, edición y eliminación | `legacy/frontend/js/views/teachers.js` mediante `DainoApi` | El listado normal se obtiene principalmente desde `/bootstrap` |
-| `/subjects/*` | Lista y CRUD de materias | `legacy/frontend/js/views/subjects.js` mediante `DainoApi` | El listado normal se obtiene principalmente desde `/bootstrap` |
-| `/course-offerings/*` | Consulta y CRUD de ofertas | `legacy/frontend/js/views/subjects.js` y `teachers.js` | Se convierte en casos de uso académicos |
-| `/faculties/*` | Lista, grupos y CRUD | Registro y `legacy/frontend/js/views/settings.js` | Catálogo necesario para formularios y administración |
-| `/academic-periods/*` | Lista, período actual y generación | Sin llamada directa desde `api-client.js`; llega por `/bootstrap` | Se reemplaza por consultas específicas y administración MVC |
-| `/settings` | Consultar y modificar autoregistro | `legacy/frontend/js/views/settings.js`; lectura por `/bootstrap` | Página restringida al administrador |
-| `/notifications/*` | Lista, creación, contador y lectura | `legacy/frontend/js/views/notifications.js`; listado por `/bootstrap` | Se reemplaza por página y fragments HTML |
-| `/calendar` | Agregado de notas y horarios | Sin llamada directa desde `api-client.js`; llega por `/bootstrap` | Se reemplaza por ViewModel mensual |
-| `/schedules/*` | Consulta, carga, revisión, publicación y archivo | `legacy/frontend/js/views/calendar.js` mediante `DainoApi` | Se migra al final por su complejidad |
-| `/notes/*` | CRUD de notas personales | `legacy/frontend/js/views/calendar.js` mediante `DainoApi` | El backend ya obtiene el propietario desde la sesión JWT |
-| `/system/health` y `/system/database` | Estado de servicio y base de datos | Sin consumidor activo en `api-client.js` | Se conservan como endpoints técnicos; database permanece restringido |
+| `/auth/*` | Login, registration, verification, current session, and recovery | `legacy/frontend/js/auth/auth.js` through `DainoApi` | Replace with MVC forms and a session |
+| `/bootstrap/catalog` | Initial public catalog | `initializeDainoData()` | Replace with login/registration-specific models |
+| `/bootstrap` | Users, teachers, subjects, offerings, groups, schedules, notes, faculties, periods, settings, and notifications | Login, session restoration, and `refreshBootstrap()` | This global dependency must disappear |
+| `/users/*` | CRUD, profile, password, and group | `legacy/frontend/js/views/users.js` and `profile.js` through `DainoApi` | Replace with MVC pages and forms |
+| `/teachers/*` | List, filters, creation, editing, and deletion | `legacy/frontend/js/views/teachers.js` through `DainoApi` | The normal list currently comes primarily from `/bootstrap` |
+| `/subjects/*` | List and subject CRUD | `legacy/frontend/js/views/subjects.js` through `DainoApi` | The normal list currently comes primarily from `/bootstrap` |
+| `/course-offerings/*` | Query and CRUD | `legacy/frontend/js/views/subjects.js` and `teachers.js` | Convert to academic use cases |
+| `/faculties/*` | List, groups, and CRUD | Registration and `legacy/frontend/js/views/settings.js` | Required catalog for forms and administration |
+| `/academic-periods/*` | List, current period, and generation | No direct call from `api-client.js`; received through `/bootstrap` | Replace with focused queries and MVC administration |
+| `/settings` | Read and change self-registration | `legacy/frontend/js/views/settings.js`; read through `/bootstrap` | Restrict page to administrators |
+| `/notifications/*` | List, creation, counter, and reading | `legacy/frontend/js/views/notifications.js`; list through `/bootstrap` | Replace with a page and HTML fragments |
+| `/calendar` | Aggregated notes and schedules | No direct call from `api-client.js`; received through `/bootstrap` | Replace with a monthly ViewModel |
+| `/schedules/*` | Query, upload, review, publication, and archive | `legacy/frontend/js/views/calendar.js` through `DainoApi` | Migrate last because of its complexity |
+| `/notes/*` | Personal-note CRUD | `legacy/frontend/js/views/calendar.js` through `DainoApi` | Backend already obtains the owner from the JWT session |
+| `/system/health` and `/system/database` | Service and database status | No active consumer in `api-client.js` | Keep as technical endpoints; database status remains restricted |
 
-El punto único de acceso del cliente es `legacy/frontend/js/data/api-client.js`. Sus escrituras llaman rutas específicas y después reconstruyen o refrescan partes del objeto global `DB`.
+The client's single access point is `legacy/frontend/js/data/api-client.js`. Its writes call focused routes and then rebuild or refresh parts of the global `DB` object.
 
-### Reglas duplicadas detectadas
+### Duplicated Rules
 
-| Regla | Implementación en cliente | Implementación en servidor | Destino propuesto |
+| Rule | Client implementation | Server implementation | Target |
 |---|---|---|---|
-| Correo `@upsin.edu.mx` | `validateEmailUpsin()` y formularios | `ValidationUtils.validateInstitutionalEmail()` | Objeto de valor `InstitutionalEmail` |
-| Matrícula numérica para alumno | Registro y formularios de usuarios | `AuthService` y `UserService` | `StudentNumber` o política de registro |
-| Nombre completo y normalización | `validateName()` en varios formularios | `validateFullName()` y `normalizeName()` | Objeto de valor `FullName` |
-| Contraseña fuerte | Regex repetida en registro y usuarios | `validateStrongPassword()` | Política de contraseña en Java; cliente sólo como ayuda visual |
-| Confirmación de contraseña | Registro, recuperación, usuarios y perfil | `AuthService` y `UserService` | Form DTO y caso de uso |
-| Facultad y grupo compatibles | Registro y usuarios | `AuthService`, `UserService` y `AcademicService` | Regla de dominio académica |
-| Créditos no negativos | Inputs numéricos del cliente | `AcademicService.positiveOrZero()` | Invariante de `Subject` |
-| Archivo PDF válido | Extensión/MIME en calendario | `ScheduleService.validatePdfUpload()` | Servidor como autoridad; cliente conserva feedback inmediato |
-| Visibilidad de horarios | Helpers basados en `SESSION.role` | `ScheduleService.visibleSchedules()` | Consulta autorizada del servidor |
-| Publicación sin pendientes | Botones y estado visual | `ScheduleService.publishSchedule()` | Invariante/transición de `OfficialSchedule` |
-| Propiedad de notas | Filtros por `SESSION.user.id` | `UserNoteService` | Autorización y caso de uso en servidor |
-| Acceso administrativo | Ocultamiento de navegación y botones | `CurrentUser.requireAdmin()` | Spring Security más autorización de aplicación |
+| `@upsin.edu.mx` email | `validateEmailUpsin()` and forms | `ValidationUtils.validateInstitutionalEmail()` | `InstitutionalEmail` value object |
+| Numeric student number | Registration and user forms | `AuthService` and `UserService` | `StudentNumber` or registration policy |
+| Full name and normalization | `validateName()` in multiple forms | `validateFullName()` and `normalizeName()` | `FullName` value object |
+| Strong password | Repeated regex in registration and users | `validateStrongPassword()` | Java password policy; client only offers visual help |
+| Password confirmation | Registration, recovery, users, and profile | `AuthService` and `UserService` | Form DTO and use case |
+| Compatible faculty and group | Registration and users | `AuthService`, `UserService`, and `AcademicService` | Academic domain rule |
+| Nonnegative credits | Numeric client inputs | `AcademicService.positiveOrZero()` | `Subject` invariant |
+| Valid PDF file | Extension/MIME in calendar | `ScheduleService.validatePdfUpload()` | Server is authoritative; client keeps immediate feedback |
+| Schedule visibility | Helpers based on `SESSION.role` | `ScheduleService.visibleSchedules()` | Authorized server query |
+| Publication without pending issues | Buttons and visual state | `ScheduleService.publishSchedule()` | `OfficialSchedule` invariant/transition |
+| Note ownership | Filters based on `SESSION.user.id` | `UserNoteService` | Server authorization and use case |
+| Administrative access | Hidden navigation and buttons | `CurrentUser.requireAdmin()` | Spring Security plus application authorization |
 
-### Inconsistencias que la reconstrucción debe resolver
+### Inconsistencies to Resolve
 
-1. `AuthService.startRegistration()` guarda el código `12345`, pero `verifyRegistration()` no compara el código recibido con `verification_code`. La prueba actual acepta `98765` y documenta accidentalmente el error.
-2. La recuperación se presenta como pública, pero `/auth/recover-password` no está permitido públicamente y además exige `CurrentUser`.
-3. La UI permite que un profesor intente editar su perfil propio, pero `TeacherController.update()` exige administrador.
-4. La UI permite que un profesor intente editar una materia asignada, pero `SubjectController.updateSubject()` exige administrador.
-5. `ValidationUtils.CAREERS` duplica un catálogo que también existe en la base de datos mediante facultades.
-6. La validación está acoplada a HTTP porque `ValidationUtils` lanza directamente `ApiException`; el dominio nuevo debe usar excepciones propias.
-7. La construcción de HTML con datos interpolados en JavaScript no escapa consistentemente contenido; Thymeleaf deberá utilizar `th:text` por defecto.
+1. `AuthService.startRegistration()` stores code `12345`, but `verifyRegistration()` does not compare the submitted code with `verification_code`. The current test accepts `98765` and accidentally documents the defect.
+2. Recovery is presented as public, but `/auth/recover-password` is not publicly allowed and also requires `CurrentUser`.
+3. The UI lets a teacher attempt to edit their own profile, but `TeacherController.update()` requires an administrator.
+4. The UI lets a teacher attempt to edit an assigned subject, but `SubjectController.updateSubject()` requires an administrator.
+5. `ValidationUtils.CAREERS` duplicates a catalog that already exists in the database as faculties.
+6. Validation is coupled to HTTP because `ValidationUtils` throws `ApiException`; the new domain must use its own exceptions.
+7. JavaScript interpolation does not consistently escape content; Thymeleaf must use `th:text` by default.
 
-### Referencias visuales
+### Visual References
 
-Las capturas están documentadas en `docs/baseline/screenshots/README.md` y fueron generadas desde la aplicación actual con datos mock.
+Screenshots are documented in `docs/baseline/screenshots/README.md` and were generated from the previous application with mock data.
 
-| Referencia | Archivo |
+| Reference | File |
 |---|---|
 | Login | `docs/baseline/screenshots/auth-login.png` |
-| Inicio de alumno | `docs/baseline/screenshots/student-home.png` |
-| Inicio de profesor | `docs/baseline/screenshots/teacher-home.png` |
-| Inicio de administrador | `docs/baseline/screenshots/admin-home.png` |
-| Profesores | `docs/baseline/screenshots/admin-teachers.png` |
-| Materias | `docs/baseline/screenshots/admin-subjects.png` |
-| Calendario | `docs/baseline/screenshots/admin-calendar.png` |
-| Notificaciones | `docs/baseline/screenshots/admin-notifications.png` |
-| Usuarios | `docs/baseline/screenshots/admin-users.png` |
-| Facultades | `docs/baseline/screenshots/admin-faculties.png` |
-| Configuración | `docs/baseline/screenshots/admin-settings.png` |
-| Mi cuenta | `docs/baseline/screenshots/admin-profile.png` |
+| Student home | `docs/baseline/screenshots/student-home.png` |
+| Teacher home | `docs/baseline/screenshots/teacher-home.png` |
+| Administrator home | `docs/baseline/screenshots/admin-home.png` |
+| Teachers | `docs/baseline/screenshots/admin-teachers.png` |
+| Subjects | `docs/baseline/screenshots/admin-subjects.png` |
+| Calendar | `docs/baseline/screenshots/admin-calendar.png` |
+| Notifications | `docs/baseline/screenshots/admin-notifications.png` |
+| Users | `docs/baseline/screenshots/admin-users.png` |
+| Faculties | `docs/baseline/screenshots/admin-faculties.png` |
+| Settings | `docs/baseline/screenshots/admin-settings.png` |
+| My account | `docs/baseline/screenshots/admin-profile.png` |
 
-## Fase 1 — Aislar el legado y fijar la frontera
+## Phase 1 — Isolate Legacy Code and Establish the Boundary
 
-### Tareas
+### Tasks
 
-- [x] Crear la carpeta `legacy/` como contenedor oficial del sistema anterior.
-- [x] Mover a `legacy/` el frontend cliente actual y cualquier artefacto previo que quede sólo como referencia.
-- [x] Dejar documentado en este plan qué piezas se conservan por diseño y qué piezas se descartan como base funcional.
-- [x] Identificar explícitamente los assets, estilos y fragmentos visuales que sí se reutilizarán.
-- [x] Confirmar que el código productivo nuevo queda fuera de `legacy/`.
+- [x] Create `legacy/` as the official container for the previous system.
+- [x] Move the current client frontend and any reference-only artifacts into `legacy/`.
+- [x] Document which pieces are preserved for their design and which are discarded as a functional foundation.
+- [x] Explicitly identify reusable assets, styles, and visual fragments.
+- [x] Confirm that all new production code lives outside `legacy/`.
 
-### Criterio de finalización
+### Completion Criteria
 
-- [x] El sistema anterior quedó claramente separado bajo `legacy/`.
-- [x] Ya no existe ambigüedad entre legado de consulta y código nuevo.
-- [x] La nueva implementación puede avanzar sin depender estructuralmente del proyecto anterior.
+- [x] The previous system is clearly separated under `legacy/`.
+- [x] There is no ambiguity between reference-only legacy code and new code.
+- [x] The new implementation can proceed without a structural dependency on the previous project.
 
-### Resultado ejecutado
+### Recorded Result
 
-Fecha de ejecución: **2026-07-15**.
+Execution date: **2026-07-15**.
 
-| Elemento | Resultado |
+| Item | Result |
 |---|---|
-| Carpeta de legado | Se creó `legacy/` como frontera oficial del sistema anterior |
-| Frontend legado | `frontend/` se movió completo a `legacy/frontend/` |
-| Documentación local del legado | Se agregó `legacy/README.md` con reglas de uso |
-| Frontera de build | `backend/build.gradle` dejó de copiar `../frontend` hacia `static/` |
-| Código productivo activo | La única base activa para la reconstrucción permanece fuera de `legacy/`, dentro de `backend/` |
+| Legacy directory | `legacy/` was created as the official boundary for the previous system |
+| Legacy frontend | `frontend/` was moved in full to `legacy/frontend/` |
+| Local legacy documentation | `legacy/README.md` was added with usage rules |
+| Build boundary | `backend/build.gradle` no longer copies `../frontend` into `static/` |
+| Active production code | The only active reconstruction foundation remains outside `legacy/`, under `backend/` |
 
-### Referencias visuales y estructurales a reutilizar
+### Visual and Structural References to Reuse
 
-Piezas que sí se conservarán como referencia para la nueva web:
+Pieces retained as references for the new web application:
 
-- Assets: `legacy/frontend/assets/logo.png` y `legacy/frontend/assets/daino-form-header.png`.
-- Estilos base: `legacy/frontend/css/styles.css`, `base/`, `layout/`, `components/`, `utilities/` y `views/`.
-- Fragmentos de marcado: `legacy/frontend/partials/app-shell.html`, `auth.html` y `overlays.html`.
+- Assets: `legacy/frontend/assets/logo.png` and `legacy/frontend/assets/daino-form-header.png`.
+- Base styles: `legacy/frontend/css/styles.css`, `base/`, `layout/`, `components/`, `utilities/`, and `views/`.
+- Markup fragments: `legacy/frontend/partials/app-shell.html`, `auth.html`, and `overlays.html`.
 
-Piezas que quedan descartadas como base funcional:
+Pieces discarded as a functional foundation:
 
-- Todo `legacy/frontend/js/**`.
-- La carga dinámica de partials.
+- All of `legacy/frontend/js/**`.
+- Dynamic partial loading.
 - `legacy/frontend/js/data/api-client.js`.
 - `legacy/frontend/js/core/render.js`.
-- El objeto global `DB`.
+- The global `DB` object.
 
-## Fase 2 — Base de Spring MVC y Thymeleaf
+## Phase 2 — Spring MVC and Thymeleaf Foundation
 
-### Tareas
+### Tasks
 
-- [x] Agregar `spring-boot-starter-thymeleaf`.
-- [x] Crear `templates/` y `static/`.
-- [x] Migrar CSS, logo, fuentes e iconos.
-- [x] Crear el layout principal.
-- [x] Convertir el sidebar en fragment Thymeleaf.
-- [x] Convertir la topbar en fragment Thymeleaf.
-- [x] Crear fragments para mensajes, errores y paginación.
-- [x] Crear páginas 403, 404 y 500.
-- [x] Configurar mensajes flash para operaciones exitosas o fallidas.
-- [x] Verificar que los recursos estáticos funcionen desde el JAR.
+- [x] Add `spring-boot-starter-thymeleaf`.
+- [x] Create `templates/` and `static/`.
+- [x] Migrate CSS, logo, fonts, and icons.
+- [x] Create the main layout.
+- [x] Convert the sidebar into a Thymeleaf fragment.
+- [x] Convert the top bar into a Thymeleaf fragment.
+- [x] Create fragments for messages, errors, and pagination.
+- [x] Create 403, 404, and 500 pages.
+- [x] Configure flash messages for successful and failed operations.
+- [x] Verify that static resources work from the JAR.
 
-### Criterio de finalización
+### Completion Criteria
 
-- [x] Spring devuelve una página HTML de prueba con el layout y los estilos actuales.
-- [x] La página se visualiza correctamente sin cargar `page-loader.js`.
+- [x] Spring returns a proof HTML page with the current layout and styles.
+- [x] The page renders correctly without loading `page-loader.js`.
 
-### Resultado ejecutado
+### Recorded Result
 
-Fecha de ejecución: **2026-07-15**.
+Execution date: **2026-07-15**.
 
-| Elemento | Resultado |
+| Item | Result |
 |---|---|
-| Dependencia MVC | Se agregó `spring-boot-starter-thymeleaf` |
-| Página de prueba | `GET /` renderiza `templates/home/preview.html` desde Spring MVC |
-| Layout | `templates/fragments/layout.html` compone sidebar, topbar, mensajes y contenido |
-| Fragments | Sidebar, topbar, mensajes flash, paginación e iconos SVG quedaron como fragments Thymeleaf |
-| Recursos estáticos | CSS y assets del legado se copiaron a `backend/src/main/resources/static/` |
-| Páginas de error | Se agregaron plantillas `403`, `404` y `500` |
-| JavaScript legado | La página de prueba no carga `page-loader.js`; sólo usa `static/js/app-shell.js` para abrir/cerrar el sidebar móvil |
-| Verificación JAR | `./gradlew bootJar` generó el JAR con `BOOT-INF/classes/static/css/styles.css`, `BOOT-INF/classes/static/assets/logo.png` y las plantillas Thymeleaf |
+| MVC dependency | Added `spring-boot-starter-thymeleaf` |
+| Proof page | `GET /` renders `templates/home/preview.html` through Spring MVC |
+| Layout | `templates/fragments/layout.html` composes the sidebar, top bar, messages, and content |
+| Fragments | Sidebar, top bar, flash messages, pagination, and SVG icons are Thymeleaf fragments |
+| Static resources | CSS and legacy assets were copied into `backend/src/main/resources/static/` |
+| Error pages | Added `403`, `404`, and `500` templates |
+| Legacy JavaScript | The proof page does not load `page-loader.js`; it uses only `static/js/app-shell.js` to toggle the mobile sidebar |
+| JAR verification | `./gradlew bootJar` packaged `BOOT-INF/classes/static/css/styles.css`, `BOOT-INF/classes/static/assets/logo.png`, and the Thymeleaf templates |
 
-## Fase 3 — Autenticación web
+## Phase 3 — Web Authentication
 
-### Rutas objetivo
+### Target Routes
 
 ```text
 GET  /login
 POST /login
 POST /logout
 
-GET  /registro
-POST /registro
+GET  /register
+POST /register
 
-GET  /verificacion
-POST /verificacion
+GET  /verification
+POST /verification
 
-GET  /recuperar-contrasena
-POST /recuperar-contrasena
-GET  /restablecer-contrasena
-POST /restablecer-contrasena
+GET  /recover-password
+POST /recover-password
+GET  /reset-password
+POST /reset-password
 ```
 
-### Tareas
+### Tasks
 
-- [ ] Implementar autenticación de Spring Security basada en sesión.
-- [ ] Crear adaptador `UserDetailsService` o equivalente.
-- [ ] Crear la plantilla de login conservando el diseño actual.
-- [ ] Crear formularios de registro y verificación.
-- [ ] Crear flujo público de recuperación de contraseña.
-- [ ] Habilitar CSRF para formularios web.
-- [ ] Usar logout mediante POST.
-- [ ] Configurar cookies `HttpOnly`, `Secure` y `SameSite` según el entorno.
-- [ ] Eliminar el token de `localStorage` en la nueva web.
-- [ ] Generar códigos de verificación reales.
-- [ ] Comparar el código recibido con el registrado.
-- [ ] Validar expiración y uso único del código.
-- [ ] Evitar revelar si un correo existe durante la recuperación.
-- [ ] Agregar pruebas de autenticación, expiración y permisos.
+- [x] Implement session-based Spring Security authentication.
+- [x] Create a `UserDetailsService` adapter or equivalent.
+- [x] Create the login template while preserving the current design.
+- [x] Create registration and verification forms.
+- [x] Create a public password-recovery flow.
+- [x] Enable CSRF for web forms.
+- [x] Use POST for sign out.
+- [x] Configure `HttpOnly`, `Secure`, and `SameSite` cookies for each environment.
+- [x] Remove the `localStorage` token from the new web application.
+- [x] Generate real verification codes.
+- [x] Compare the submitted code with the stored code.
+- [x] Validate code expiration and single use.
+- [x] Avoid revealing whether an email address exists during recovery.
+- [x] Add authentication, expiration, and permission tests.
 
-### Criterio de finalización
+### Completion Criteria
 
-- Un usuario puede registrarse, verificar su cuenta, iniciar sesión y cerrar sesión usando páginas HTML.
-- Un usuario puede recuperar su contraseña sin estar autenticado.
-- Las rutas privadas redirigen a `/login`.
+- [x] A user can register, verify an account, sign in, and sign out through HTML pages.
+- [x] A user can recover a password without being authenticated.
+- [x] Private routes redirect to `/login`.
 
-## Fase 4 — Patrón de dominio, aplicación y repositorios
+### Recorded Result
 
-Esta fase establece el patrón inicial; después se repetirá dentro de cada módulo.
+Execution date: **2026-07-16**.
 
-### Tareas
+| Item | Result |
+|---|---|
+| Web security | Added a stateful Spring Security chain for MVC routes while retaining the isolated stateless JWT chain for legacy JSON routes |
+| Session authentication | `DainoUserDetailsService` authenticates active database users; successful login creates a server session and redirects to `/` |
+| HTML flow | Added Thymeleaf pages and forms for login, registration, verification, recovery, and password reset using the preserved authentication design |
+| CSRF and logout | Web forms include CSRF protection and the application shell signs out only through `POST /logout` |
+| Session cookie | `HttpOnly` and `SameSite=Lax` are enabled; `Secure` is environment-controlled locally and mandatory in `application-prod.properties` |
+| Verification | Registration and recovery use random five-digit codes with configurable validity, exact comparison, atomic single-use consumption, and email delivery support |
+| Recovery privacy | Existing and unknown institutional emails receive the same browser response; recovery remains public |
+| Persistence | Added `password_recovery_request` to the active schema and `migrations/2026-07-16-web-auth.sql` for existing databases |
+| Verification | `./gradlew test bootJar` passed 16 tests, including an embedded-server HTTP check for public login and private-route redirection |
 
-- [ ] Crear excepciones de dominio independientes de HTTP.
-- [ ] Implementar `FullName`.
-- [ ] Implementar `InstitutionalEmail`.
-- [ ] Implementar `StudentNumber`.
-- [ ] Eliminar validaciones de catálogo hardcodeadas cuando la base de datos sea la fuente real.
-- [ ] Definir interfaces de repositorio en el dominio o capa de aplicación.
-- [ ] Mover SQL a implementaciones JDBC.
-- [ ] Separar modelos de dominio de DTO, formularios y ViewModels.
-- [ ] Eliminar setters públicos innecesarios.
-- [ ] Agregar pruebas unitarias de invariantes.
-- [ ] Revisar si se elimina la dependencia JPA que actualmente no se utiliza.
+## Phase 4 — Domain, Application, and Repository Pattern
 
-### Criterio de finalización
+This phase establishes the initial pattern, which is then repeated within each module.
 
-- El registro/autenticación y el primer módulo académico siguen el mismo patrón arquitectónico.
-- El dominio no depende de Spring MVC, JDBC ni clases HTTP.
+### Tasks
 
-## Fase 5 — Inicio y Materias
+- [ ] Create domain exceptions independent of HTTP.
+- [ ] Implement `FullName`.
+- [ ] Implement `InstitutionalEmail`.
+- [ ] Implement `StudentNumber`.
+- [ ] Remove hard-coded catalog validation when the database is authoritative.
+- [ ] Define repository interfaces in the domain or application layer.
+- [ ] Move SQL into JDBC implementations.
+- [ ] Separate domain models from DTOs, forms, and ViewModels.
+- [ ] Remove unnecessary public setters.
+- [ ] Add invariant unit tests.
+- [ ] Determine whether to remove the currently unused JPA dependency.
 
-Este será el primer módulo vertical completamente migrado.
+### Completion Criteria
 
-### Rutas objetivo
+- Registration/authentication and the first academic module follow the same architectural pattern.
+- The domain does not depend on Spring MVC, JDBC, or HTTP classes.
+
+## Phase 5 — Home and Subjects
+
+This is the first fully migrated vertical module.
+
+### Target Routes
 
 ```text
-GET  /inicio
-GET  /materias
-GET  /materias/{id}
+GET  /home
+GET  /subjects
+GET  /subjects/{id}
 
-GET  /admin/materias/nueva
-POST /admin/materias
+GET  /admin/subjects/new
+POST /admin/subjects
 
-GET  /admin/materias/{id}/editar
-POST /admin/materias/{id}
+GET  /admin/subjects/{id}/edit
+POST /admin/subjects/{id}
 
-POST /admin/materias/{id}/eliminar
+POST /admin/subjects/{id}/delete
 ```
 
-### Tareas de Inicio
+### Home Tasks
 
-- [ ] Crear un ViewModel de inicio por rol.
-- [ ] Calcular estadísticas desde casos de consulta Java.
-- [ ] Renderizar horarios, grupos, profesores, materias y avisos desde Thymeleaf.
-- [ ] Mantener las tarjetas y estilos actuales.
+- [ ] Create a role-specific home ViewModel.
+- [ ] Calculate statistics through Java query use cases.
+- [ ] Render schedules, groups, teachers, subjects, and notices through Thymeleaf.
+- [ ] Preserve the current cards and styles.
 
-### Tareas de Materias
+### Subject Tasks
 
-- [ ] Crear `Subject` como entidad de dominio.
-- [ ] Crear `SubjectCode`.
-- [ ] Crear `SubjectRepository` y `JdbcSubjectRepository`.
-- [ ] Crear casos de uso para listar, consultar, crear, editar y eliminar.
-- [ ] Crear ViewModel de listado.
-- [ ] Implementar filtro por facultad mediante query parameters.
-- [ ] Implementar “Mis materias” desde el backend.
-- [ ] Implementar paginación en servidor.
-- [ ] Crear detalle de materia.
-- [ ] Mostrar ofertas y profesores relacionados.
-- [ ] Crear formularios de alta y edición.
-- [ ] Mostrar errores de validación junto a cada campo.
-- [ ] Aplicar permisos de administración en Spring Security y en los casos de uso.
-- [ ] Conservar el modal mediante fragmento HTML o utilizar una página de detalle como fallback.
+- [ ] Create `Subject` as a domain entity.
+- [ ] Create `SubjectCode`.
+- [ ] Create `SubjectRepository` and `JdbcSubjectRepository`.
+- [ ] Create use cases to list, retrieve, create, edit, and delete.
+- [ ] Create a list ViewModel.
+- [ ] Implement faculty filtering through query parameters.
+- [ ] Implement the “Mis materias” view in the backend.
+- [ ] Implement server-side pagination.
+- [ ] Create subject details.
+- [ ] Display related offerings and teachers.
+- [ ] Create add and edit forms.
+- [ ] Display validation errors beside each field.
+- [ ] Enforce administrative permissions in Spring Security and use cases.
+- [ ] Preserve the modal through an HTML fragment or provide a detail-page fallback.
 
-### Criterio de finalización
+### Completion Criteria
 
-- La pantalla de materias no utiliza `/bootstrap`.
-- La pantalla no construye tarjetas desde JavaScript.
-- Ver el código fuente de la respuesta muestra las materias ya renderizadas.
-- La pantalla funciona sin JavaScript, excepto mejoras visuales opcionales.
+- The subjects screen does not use `/bootstrap`.
+- The screen does not construct cards with JavaScript.
+- Viewing the response source shows subjects already rendered.
+- The screen works without JavaScript except for optional visual enhancements.
 
-## Fase 6 — Profesores
+## Phase 6 — Teachers
 
-### Tareas
+### Tasks
 
-- [ ] Crear entidad o agregado de profesor.
-- [ ] Separar usuario, perfil docente y asignaciones académicas.
-- [ ] Crear repositorio JDBC.
-- [ ] Crear listado y filtros en servidor.
-- [ ] Crear detalle del profesor.
-- [ ] Crear edición del perfil.
-- [ ] Crear asignación de ofertas académicas.
-- [ ] Aplicar permisos de profesor propietario y administrador.
-- [ ] Migrar los modales actuales a fragments o páginas MVC.
-- [ ] Agregar pruebas por rol.
+- [ ] Create a teacher entity or aggregate.
+- [ ] Separate the user, teacher profile, and academic assignments.
+- [ ] Create a JDBC repository.
+- [ ] Create server-side lists and filters.
+- [ ] Create teacher details.
+- [ ] Create profile editing.
+- [ ] Create course-offering assignment.
+- [ ] Enforce teacher-owner and administrator permissions.
+- [ ] Migrate existing modals to fragments or MVC pages.
+- [ ] Add role-specific tests.
 
-### Criterio de finalización
+### Completion Criteria
 
-- Profesores se consulta y administra sin estado académico en JavaScript.
+- Teachers can be viewed and managed without academic state in JavaScript.
 
-## Fase 7 — Usuarios, Facultades, Configuración y Perfil
+## Phase 7 — Users, Faculties, Settings, and Profile
 
-### Usuarios
+### Users
 
-- [ ] Listar usuarios con paginación y filtros en servidor.
-- [ ] Crear usuarios.
-- [ ] Editar usuarios sin permitir cambios de rol inválidos.
-- [ ] Activar y desactivar mediante comportamiento de dominio.
-- [ ] Eliminar usuarios con confirmación y POST.
-- [ ] Impedir que el administrador se modifique de forma insegura.
+- [ ] List users with server-side pagination and filters.
+- [ ] Create users.
+- [ ] Edit users without allowing invalid role changes.
+- [ ] Activate and deactivate through domain behavior.
+- [ ] Delete users through a POST confirmation flow.
+- [ ] Prevent administrators from changing themselves unsafely.
 
-### Facultades y grupos
+### Faculties and Groups
 
-- [ ] Crear, editar y desactivar facultades.
-- [ ] Modelar la generación de grupos como política o servicio de dominio.
-- [ ] Validar relaciones entre facultad y grupo.
-- [ ] Evitar catálogos duplicados en constantes Java.
+- [ ] Create, edit, and deactivate faculties.
+- [ ] Model group generation as a domain policy or service.
+- [ ] Validate faculty/group relationships.
+- [ ] Avoid duplicated catalogs in Java constants.
 
-### Configuración
+### Settings
 
-- [ ] Migrar la configuración de autoregistro.
-- [ ] Crear objeto o servicio de configuración de aplicación.
-- [ ] Restringir la página al administrador.
+- [ ] Migrate the self-registration setting.
+- [ ] Create an application configuration object or service.
+- [ ] Restrict the page to administrators.
 
-### Perfil
+### Profile
 
-- [ ] Renderizar perfil desde Java.
-- [ ] Editar nombre y datos permitidos.
-- [ ] Cambiar contraseña verificando la contraseña actual.
-- [ ] Evitar exponer hashes o campos sensibles en ViewModels.
+- [ ] Render the profile from Java.
+- [ ] Edit the name and other allowed data.
+- [ ] Change the password after verifying the current password.
+- [ ] Avoid exposing hashes or sensitive fields in ViewModels.
 
-### Criterio de finalización
+### Completion Criteria
 
-- Toda la administración básica funciona mediante formularios y HTML del servidor.
+- All basic administration works through server-rendered HTML and forms.
 
-## Fase 8 — Notificaciones
+## Phase 8 — Notifications
 
-### Rutas objetivo
+### Target Routes
 
 ```text
-GET  /notificaciones
-GET  /notificaciones/{id}
-POST /notificaciones/{id}/leer
-POST /notificaciones/leer-todas
+GET  /notifications
+GET  /notifications/{id}
+POST /notifications/{id}/read
+POST /notifications/read-all
 
-GET  /admin/notificaciones/nueva
-POST /admin/notificaciones
+GET  /admin/notifications/new
+POST /admin/notifications
 ```
 
-### Tareas
+### Tasks
 
-- [ ] Crear consulta paginada de notificaciones del usuario autenticado.
-- [ ] Calcular el contador de no leídas en Java.
-- [ ] Crear detalle y marcado como leída.
-- [ ] Implementar “marcar todas” mediante POST.
-- [ ] Crear notificaciones para destinatarios individuales, grupos o roles.
-- [ ] Validar destinatarios en el backend.
-- [ ] Actualizar el badge con una página completa o fragmento HTML.
-- [ ] Agregar pruebas de privacidad entre usuarios.
+- [ ] Create a paginated query for the authenticated user's notifications.
+- [ ] Calculate the unread count in Java.
+- [ ] Create notification details and mark-as-read behavior.
+- [ ] Implement “mark all” through POST.
+- [ ] Create notifications for individual users, groups, or roles.
+- [ ] Validate recipients in the backend.
+- [ ] Update the badge through a full page or HTML fragment.
+- [ ] Add cross-user privacy tests.
 
-### Criterio de finalización
+### Completion Criteria
 
-- El usuario sólo recibe notificaciones que le corresponden.
-- El navegador no calcula destinatarios ni permisos.
+- Users receive only notifications addressed to them.
+- The browser does not calculate recipients or permissions.
 
-## Fase 9 — Calendario, notas y horarios oficiales
+## Phase 9 — Calendar, Notes, and Official Schedules
 
-### Rutas objetivo
+### Target Routes
 
 ```text
-GET  /calendario?year=2026&month=7
-GET  /calendario/dia/{fecha}
+GET  /calendar?year=2026&month=7
+GET  /calendar/day/{date}
 
-POST /notas
-POST /notas/{id}
-POST /notas/{id}/eliminar
+POST /notes
+POST /notes/{id}
+POST /notes/{id}/delete
 
-GET  /admin/horarios/subir
-POST /admin/horarios/subir
-GET  /admin/horarios/{id}/revisar
-POST /admin/horarios/{id}/bloques/{slotId}
-POST /admin/horarios/{id}/advertencias/{warningId}/resolver
-POST /admin/horarios/{id}/publicar
-POST /admin/horarios/{id}/archivar
+GET  /admin/schedules/upload
+POST /admin/schedules/upload
+GET  /admin/schedules/{id}/review
+POST /admin/schedules/{id}/blocks/{slotId}
+POST /admin/schedules/{id}/warnings/{warningId}/resolve
+POST /admin/schedules/{id}/publish
+POST /admin/schedules/{id}/archive
 ```
 
-### Dominio de horarios
+### Schedule Domain
 
-- [ ] Sustituir estados `String` por `ScheduleStatus`.
-- [ ] Encapsular slots y advertencias dentro de `OfficialSchedule`.
-- [ ] Implementar `hasPendingReview()`.
-- [ ] Implementar `resolveWarning(...)`.
-- [ ] Implementar `assignOffering(...)`.
-- [ ] Implementar `publish(...)`.
-- [ ] Implementar `archive(...)`.
-- [ ] Impedir publicar horarios incompletos desde el dominio.
-- [ ] Separar análisis de PDF, coincidencias y persistencia.
+- [ ] Replace `String` states with `ScheduleStatus`.
+- [ ] Encapsulate slots and warnings inside `OfficialSchedule`.
+- [ ] Implement `hasPendingReview()`.
+- [ ] Implement `resolveWarning(...)`.
+- [ ] Implement `assignOffering(...)`.
+- [ ] Implement `publish(...)`.
+- [ ] Implement `archive(...)`.
+- [ ] Prevent the domain from publishing incomplete schedules.
+- [ ] Separate PDF parsing, matching, and persistence.
 
-### Vista de calendario
+### Calendar View
 
-- [ ] Generar el mes desde Java.
-- [ ] Navegar por año y mes con parámetros de consulta.
-- [ ] Renderizar notas y horarios visibles para el usuario.
-- [ ] Crear y editar notas con formularios.
-- [ ] Mantener el detalle de día mediante fragmento o página.
-- [ ] Mantener el selector visual de fecha/hora como mejora opcional.
+- [ ] Generate the month in Java.
+- [ ] Navigate by year and month with query parameters.
+- [ ] Render notes and schedules visible to the user.
+- [ ] Create and edit notes through forms.
+- [ ] Keep day details in a fragment or page.
+- [ ] Keep the visual date/time picker as an optional enhancement.
 
-### Importación PDF
+### PDF Import
 
-- [ ] Mantener carga multipart.
-- [ ] Validar tipo, tamaño y nombre del archivo.
-- [ ] Detectar períodos, facultades y grupos.
-- [ ] Crear borradores de horario.
-- [ ] Mostrar advertencias mediante HTML.
-- [ ] Permitir resolver coincidencias.
-- [ ] Publicar sólo cuando el dominio lo permita.
-- [ ] Agregar pruebas del parser y del flujo de publicación.
+- [ ] Keep multipart upload.
+- [ ] Validate file type, size, and name.
+- [ ] Detect periods, faculties, and groups.
+- [ ] Create schedule drafts.
+- [ ] Display warnings through HTML.
+- [ ] Allow users to resolve matches.
+- [ ] Publish only when allowed by the domain.
+- [ ] Add parser and publication-flow tests.
 
-### Criterio de finalización
+### Completion Criteria
 
-- Calendario y horarios funcionan sin depender del estado global del cliente.
-- Las reglas de publicación están protegidas por el dominio.
+- The calendar and schedules work without global client state.
+- Publication rules are protected by the domain.
 
-## Fase 10 — Limpieza final del legado
+## Phase 10 — Final Legacy Cleanup
 
-### Tareas
+### Tasks
 
-- [ ] Eliminar `BootstrapController` si ya no tiene consumidores.
-- [ ] Eliminar el objeto global `DB`.
-- [ ] Eliminar `api-client.js` de la aplicación web.
-- [ ] Eliminar `render.js`.
-- [ ] Eliminar los módulos `views/*.js` reemplazados.
-- [ ] Eliminar datos mock del navegador.
-- [ ] Eliminar carga dinámica de partials y scripts.
-- [ ] Eliminar JWT si la API externa ya no es necesaria.
-- [ ] Eliminar CORS si todo se sirve desde el mismo origen.
-- [ ] Decidir si `legacy/` se conserva sólo en Git histórico o si permanece en el repositorio.
-- [ ] Si ya no aporta valor, eliminar `legacy/` del árbol activo.
-- [ ] Simplificar el proceso de Gradle para usar directamente `templates/` y `static/`.
+- [ ] Remove `BootstrapController` when it has no consumers.
+- [ ] Remove the global `DB` object.
+- [ ] Remove `api-client.js` from the web application.
+- [ ] Remove `render.js`.
+- [ ] Remove replaced `views/*.js` modules.
+- [ ] Remove browser mock data.
+- [ ] Remove dynamic loading of partials and scripts.
+- [ ] Remove JWT support if an external API is no longer required.
+- [ ] Remove CORS if everything is served from the same origin.
+- [ ] Decide whether `legacy/` belongs only in Git history or remains in the repository.
+- [ ] Remove `legacy/` from the active tree if it no longer provides value.
+- [ ] Simplify the Gradle process to use `templates/` and `static/` directly.
 
-### JavaScript que puede permanecer
+### JavaScript That May Remain
 
-- [ ] Tema claro/oscuro.
-- [ ] Sidebar móvil.
-- [ ] Apertura y cierre visual de modales.
-- [ ] Selector de fecha y hora.
-- [ ] Confirmaciones visuales.
-- [ ] HTMX o `fetch` exclusivamente para solicitar fragments HTML.
+- [ ] Light/dark theme.
+- [ ] Mobile sidebar.
+- [ ] Visual opening and closing of modals.
+- [ ] Date and time picker.
+- [ ] Visual confirmations.
+- [ ] HTMX or `fetch` exclusively for requesting HTML fragments.
 
-### Criterio de finalización
+### Completion Criteria
 
-- Ningún archivo JavaScript contiene reglas de negocio, autorización o relaciones académicas.
+- No JavaScript file contains business rules, authorization, or academic relationships.
 
-## Fase 11 — Calidad, seguridad y despliegue
+## Phase 11 — Quality, Security, and Deployment
 
-### Pruebas
+### Tests
 
-- [ ] Pruebas unitarias de objetos de valor.
-- [ ] Pruebas unitarias de entidades y transiciones.
-- [ ] Pruebas de casos de uso.
-- [ ] Pruebas de repositorios JDBC.
-- [ ] Pruebas MVC con `MockMvc`.
-- [ ] Pruebas de formularios inválidos.
-- [ ] Pruebas de permisos por rol.
-- [ ] Pruebas de sesión y CSRF.
-- [ ] Pruebas de importación PDF.
-- [ ] Pruebas visuales o checklist de comparación con las vistas anteriores.
+- [ ] Unit tests for value objects.
+- [ ] Unit tests for entities and transitions.
+- [ ] Use-case tests.
+- [ ] JDBC repository tests.
+- [ ] MVC tests with `MockMvc`.
+- [ ] Invalid-form tests.
+- [ ] Role-permission tests.
+- [ ] Session and CSRF tests.
+- [ ] PDF-import tests.
+- [ ] Visual tests or a comparison checklist against the previous views.
 
-### Seguridad
+### Security
 
-- [ ] Verificar escape de contenido en Thymeleaf con `th:text`.
-- [ ] Evitar `th:utext` salvo contenido previamente sanitizado.
-- [ ] Proteger todas las acciones de escritura con CSRF.
-- [ ] Usar POST para logout y eliminaciones.
-- [ ] Evitar enumeración de cuentas.
-- [ ] Evitar incluir contraseñas o hashes en DTO y ViewModels.
-- [ ] Validar archivos PDF en servidor.
-- [ ] Revisar límites de subida y errores seguros.
-- [ ] Revisar cookies de producción.
+- [ ] Verify Thymeleaf escaping with `th:text`.
+- [ ] Avoid `th:utext` unless content has already been sanitized.
+- [ ] Protect every write action with CSRF.
+- [ ] Use POST for sign out and deletion.
+- [ ] Avoid account enumeration.
+- [ ] Never include passwords or hashes in DTOs and ViewModels.
+- [ ] Validate PDF files on the server.
+- [ ] Review upload limits and safe errors.
+- [ ] Review production cookies.
 
-### Despliegue
+### Deployment
 
-- [ ] Empaquetar aplicación, plantillas y recursos en un solo JAR.
-- [ ] Verificar variables de entorno.
-- [ ] Ejecutar migraciones de base de datos necesarias.
-- [ ] Probar el JAR contra MariaDB.
-- [ ] Verificar HTTPS y cookies seguras.
-- [ ] Preparar procedimiento de rollback.
+- [ ] Package the application, templates, and resources in one JAR.
+- [ ] Verify environment variables.
+- [ ] Run required database migrations.
+- [ ] Test the JAR against MariaDB.
+- [ ] Verify HTTPS and secure cookies.
+- [ ] Prepare a rollback procedure.
 
-## 8. Estrategia de pruebas por módulo
+## 8. Per-Module Test Strategy
 
-Cada módulo se considera terminado cuando incluye:
+A module is complete only when it includes:
 
-1. Pruebas unitarias del dominio.
-2. Pruebas del caso de uso.
-3. Pruebas de persistencia relevantes.
-4. Pruebas MVC de lectura.
-5. Pruebas MVC de formularios.
-6. Pruebas de autorización por rol.
-7. Comparación visual con la pantalla anterior.
+1. Domain unit tests.
+2. Use-case tests.
+3. Relevant persistence tests.
+4. MVC read tests.
+5. MVC form tests.
+6. Role-authorization tests.
+7. Visual comparison with the previous screen.
 
-Ejemplo de prueba MVC:
+Example MVC test; the assertion intentionally uses Spanish because page copy remains in Spanish:
 
 ```java
-mockMvc.perform(get("/materias")
+mockMvc.perform(get("/subjects")
         .with(user(student)))
     .andExpect(status().isOk())
     .andExpect(view().name("subjects/list"))
@@ -825,76 +842,77 @@ mockMvc.perform(get("/materias")
     .andExpect(content().string(containsString("Bases de Datos")));
 ```
 
-## 9. Orden recomendado de entregables
+## 9. Recommended Delivery Order
 
-### Entregable 1 — Base navegable
+### Deliverable 1 — Navigable Foundation
 
-- Layout Thymeleaf.
-- Recursos visuales.
-- Login por sesión.
-- Registro y verificación.
-- Página de inicio mínima.
+- Thymeleaf layout.
+- Visual resources.
+- Session-based login.
+- Registration and verification.
+- Minimal home page.
 
-### Entregable 2 — Patrón académico
+### Deliverable 2 — Academic Pattern
 
-- Dominio inicial.
-- Repositorios JDBC.
-- Materias completamente migradas.
-- Ofertas académicas básicas.
+- Initial domain.
+- JDBC repositories.
+- Fully migrated subjects.
+- Basic course offerings.
 
-### Entregable 3 — Administración
+### Deliverable 3 — Administration
 
-- Profesores.
-- Usuarios.
-- Facultades y grupos.
-- Configuración.
-- Perfil.
+- Teachers.
+- Users.
+- Faculties and groups.
+- Settings.
+- Profile.
 
-### Entregable 4 — Comunicación
+### Deliverable 4 — Communication
 
-- Notificaciones.
-- Contadores y fragments.
+- Notifications.
+- Counters and fragments.
 
-### Entregable 5 — Calendario
+### Deliverable 5 — Calendar
 
-- Notas personales.
-- Calendario mensual.
-- Importación PDF.
-- Revisión y publicación de horarios.
+- Personal notes.
+- Monthly calendar.
+- PDF import.
+- Schedule review and publication.
 
-### Entregable 6 — Retiro del legado
+### Deliverable 6 — Legacy Retirement
 
-- Aislamiento definitivo o eliminación de `legacy/`.
-- Eliminación de `/bootstrap`.
-- Revisión completa de seguridad.
-- Preparación de despliegue.
+- Definitive isolation or removal of `legacy/`.
+- Removal of `/bootstrap`.
+- Complete security review.
+- Deployment preparation.
 
-## 10. Definición global de terminado
+## 10. Global Definition of Done
 
-La reconstrucción estará terminada cuando:
+The reconstruction is complete when:
 
-- [ ] Todas las páginas principales sean generadas por Thymeleaf.
-- [ ] El backend entregue HTML con los datos ya renderizados.
-- [ ] No exista una base de datos global en el navegador.
-- [ ] No se utilice `/bootstrap` para cargar toda la aplicación.
-- [ ] JavaScript no decida permisos ni reglas de negocio.
-- [ ] Las validaciones importantes estén en dominio o casos de uso.
-- [ ] Los permisos se comprueben en el servidor.
-- [ ] La autenticación web utilice sesión segura.
-- [ ] CSRF esté habilitado.
-- [ ] El diseño visual actual se conserve razonablemente.
-- [ ] Las páginas críticas tengan fallback funcional sin JavaScript.
-- [ ] Todos los módulos tengan pruebas automatizadas.
-- [ ] `./gradlew test` pase completamente.
-- [ ] El proyecto pueda desplegarse como una sola aplicación Spring Boot.
-- [ ] El código anterior esté claramente aislado o eliminado del árbol activo.
+- [ ] Thymeleaf generates every main page.
+- [ ] The backend returns HTML with data already rendered.
+- [ ] No global database exists in the browser.
+- [ ] `/bootstrap` is not used to load the entire application.
+- [ ] JavaScript does not decide permissions or business rules.
+- [ ] Important validations live in the domain or use cases.
+- [ ] Permissions are checked on the server.
+- [ ] Web authentication uses a secure session.
+- [ ] CSRF is enabled.
+- [ ] The current visual design is reasonably preserved.
+- [ ] Critical pages have a functional fallback without JavaScript.
+- [ ] Every module has automated tests.
+- [ ] `./gradlew test` passes completely.
+- [ ] The project can be deployed as a single Spring Boot application.
+- [ ] Previous code is clearly isolated or removed from the active tree.
+- [ ] Implementation code and technical documentation are in English; Spanish is limited to intentional user-facing copy and Spanish source data.
 
-## 11. Próximo paso
+## 11. Next Step
 
-Las **Fases 0 y 1 están completadas**. El próximo paso es comenzar la **Fase 2**:
+**Phases 0, 1, and 2 are complete.** The next step is **Phase 3**:
 
-1. Agregar Thymeleaf a `backend`.
-2. Crear la base de `templates/` y `static/`.
-3. Empezar a trasladar el layout visual desde `legacy/frontend/` sin recuperar su lógica cliente.
-4. Servir una primera página HTML desde Spring.
-5. Verificar el resultado contra las referencias de `docs/baseline/screenshots/`.
+1. Replace JWT/local-storage authentication in the new web path with a Spring Security session.
+2. Add the login, registration, verification, and recovery templates while preserving Spanish page copy.
+3. Enable CSRF and POST-based sign out.
+4. Add authentication, expiration, and permission tests.
+5. Verify the result against `docs/baseline/screenshots/`.
