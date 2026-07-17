@@ -4,22 +4,15 @@ import java.util.List;
 
 public class TeacherProfile {
 
-  private long id;
-  private String name;
-  private String email;
-  private String academy;
-  private List<String> careers;
-  private List<String> subjects;
-  private String bio;
-  private String phone;
-  private boolean active;
-
-  public TeacherProfile() {
-    this.careers = List.of();
-    this.subjects = List.of();
-    this.bio = "";
-    this.phone = "";
-  }
+  private final long id;
+  private final String name;
+  private final String email;
+  private final String academy;
+  private final List<String> careers;
+  private final List<String> subjects;
+  private final String bio;
+  private final String phone;
+  private final boolean active;
 
   public TeacherProfile(long id, String name, String email, String academy, List<String> careers,
       List<String> subjects, String bio, String phone, boolean active) {
@@ -27,10 +20,10 @@ public class TeacherProfile {
     this.name = name;
     this.email = email;
     this.academy = academy;
-    setCareers(careers);
-    setSubjects(subjects);
-    setBio(bio);
-    setPhone(phone);
+    this.careers = careers == null ? List.of() : List.copyOf(careers);
+    this.subjects = subjects == null ? List.of() : List.copyOf(subjects);
+    this.bio = bio == null ? "" : bio;
+    this.phone = phone == null ? "" : phone;
     this.active = active;
   }
 
@@ -38,71 +31,35 @@ public class TeacherProfile {
     return id;
   }
 
-  public void setId(long id) {
-    this.id = id;
-  }
-
   public String getName() {
     return name;
-  }
-
-  public void setName(String name) {
-    this.name = name;
   }
 
   public String getEmail() {
     return email;
   }
 
-  public void setEmail(String email) {
-    this.email = email;
-  }
-
   public String getAcademy() {
     return academy;
-  }
-
-  public void setAcademy(String academy) {
-    this.academy = academy;
   }
 
   public List<String> getCareers() {
     return careers;
   }
 
-  public void setCareers(List<String> careers) {
-    this.careers = careers == null ? List.of() : List.copyOf(careers);
-  }
-
   public List<String> getSubjects() {
     return subjects;
-  }
-
-  public void setSubjects(List<String> subjects) {
-    this.subjects = subjects == null ? List.of() : List.copyOf(subjects);
   }
 
   public String getBio() {
     return bio;
   }
 
-  public void setBio(String bio) {
-    this.bio = bio == null ? "" : bio;
-  }
-
   public String getPhone() {
     return phone;
   }
 
-  public void setPhone(String phone) {
-    this.phone = phone == null ? "" : phone;
-  }
-
   public boolean isActive() {
     return active;
-  }
-
-  public void setActive(boolean active) {
-    this.active = active;
   }
 }
