@@ -75,4 +75,11 @@ class SecurityHardeningTests {
         "server.servlet.session.cookie.secure=true",
         "server.servlet.session.cookie.same-site=lax");
   }
+
+  @Test
+  void visualComparisonChecklistDocumentsMigratedRoutes() throws IOException {
+    String checklist = Files.readString(Path.of("docs/visual-comparison-checklist.md"));
+    assertThat(checklist).contains("/login", "/home", "/teachers", "/subjects", "/calendar",
+        "/notifications", "/admin/users", "/admin/faculties", "/admin/settings", "/profile");
+  }
 }

@@ -281,11 +281,11 @@ Rules for `legacy/`:
 - [x] Inventory the actions available to each role.
 - [x] Record existing JSON routes and their consumers.
 - [x] Identify rules duplicated between Java and JavaScript.
-- [x] Preserve screenshots or visual references for the main screens.
+- [x] Preserve screenshots or visual references for the main screens during the migration.
 
 ### Completion Criteria
 
-- [x] A verifiable reference of current appearance and behavior exists.
+- [x] A verifiable reference of the previous appearance and behavior existed during reconstruction.
 - [x] The initial test suite passes.
 - [x] Previous pending work is neither lost nor accidentally mixed into the reconstruction.
 
@@ -403,22 +403,11 @@ The client's single access point is `legacy/frontend/js/data/api-client.js`. Its
 
 ### Visual References
 
-Screenshots are documented in `docs/baseline/screenshots/README.md` and were generated from the previous application with mock data.
-
-| Reference | File |
-|---|---|
-| Login | `docs/baseline/screenshots/auth-login.png` |
-| Student home | `docs/baseline/screenshots/student-home.png` |
-| Teacher home | `docs/baseline/screenshots/teacher-home.png` |
-| Administrator home | `docs/baseline/screenshots/admin-home.png` |
-| Teachers | `docs/baseline/screenshots/admin-teachers.png` |
-| Subjects | `docs/baseline/screenshots/admin-subjects.png` |
-| Calendar | `docs/baseline/screenshots/admin-calendar.png` |
-| Notifications | `docs/baseline/screenshots/admin-notifications.png` |
-| Users | `docs/baseline/screenshots/admin-users.png` |
-| Faculties | `docs/baseline/screenshots/admin-faculties.png` |
-| Settings | `docs/baseline/screenshots/admin-settings.png` |
-| My account | `docs/baseline/screenshots/admin-profile.png` |
+Temporary screenshots of the previous application were captured with mock data and used while
+migrating each view. After the comparison was completed, the project owner requested their
+removal because they were migration aids rather than production assets. The completed comparison
+is recorded in `docs/visual-comparison-checklist.md`, and the original files remain recoverable
+from Git history.
 
 ## Phase 1 — Isolate Legacy Code and Establish the Boundary
 
@@ -960,7 +949,7 @@ Execution date: **2026-07-16**.
 | Writes | Verified representative public, profile, academic, administrative, notification, calendar, and schedule writes reject requests without CSRF |
 | Privacy | Verified owner-scoped JDBC queries, generic recovery responses, and rendered pages that never contain stored password hashes |
 | Uploads | Limited multipart requests to 15 MB files and 16 MB requests; PDF extension, signature, parser, and safe-error behavior are tested |
-| Visual review | Added `docs/visual-comparison-checklist.md` against every screenshot in the recorded baseline |
+| Visual review | Completed `docs/visual-comparison-checklist.md` using the temporary legacy screenshots; those source images were removed after migration |
 | Deployment | Added `DEPLOYMENT.md`, a complete environment matrix, migration order, HTTPS guidance, smoke checks, backup, and rollback steps |
 | MariaDB | Initialized MariaDB 11.8.8, applied `schema.sql`, test fixtures, and every versioned migration, then started the packaged production-profile JAR against it |
 | JAR smoke test | `/login` returned 200 with CSRF, `/home` redirected to login, CSS returned 200, and the JAR contained 35 templates plus 34 static entries |
@@ -1054,7 +1043,25 @@ The reconstruction is complete when:
 - [x] Previous code is clearly isolated or removed from the active tree.
 - [x] Implementation code and technical documentation are in English; Spanish is limited to intentional user-facing copy and Spanish source data.
 
-## 11. Next Step
+## 11. Current Reverification
+
+Reverification date: **2026-08-02**.
+
+| Item | Result |
+|---|---|
+| Branch and baseline | Audited clean commit `a9c8d3d` on `refactor` before applying the verification-artifact repair |
+| Full Gradle gate | `./gradlew clean test bootJar --rerun-tasks` completed successfully |
+| Automated tests | 55 tests, 0 failures, 0 errors, and 0 skipped across 17 test suites, including a regression check for the visual comparison checklist |
+| Packaged web resources | The executable JAR contains all 35 Thymeleaf templates and all 26 static files |
+| Browser boundary | No REST controller, JWT, CORS configuration, `/bootstrap` consumer, `fetch`, `XMLHttpRequest`, global `DB`, `render.js`, or `page-loader.js` remains in production code |
+| Remaining JavaScript | `app-shell.js` remains limited to theme preference, mobile sidebar state, and optional destructive-action confirmation |
+| Visual evidence | Kept the completed comparison checklist and removed the temporary screenshots from the active tree at the project owner's request |
+| MariaDB migration smoke test | MariaDB 11.8.8 accepted `schema.sql`, the test fixture, and every versioned migration in filename order |
+| Production JAR smoke test | With Java 21 and the `prod` profile, `/login` returned 200 with a CSRF field, `/home` redirected to `/login`, and `/css/styles.css` returned 200 |
+| Production cookie | `JSESSIONID` was emitted with `Secure`, `HttpOnly`, and `SameSite=Lax` when the forwarded scheme was HTTPS |
+| Runtime documentation | `DEPLOYMENT.md` now states the Java 21 runtime prerequisite explicitly after a Java 17 launch was correctly rejected |
+
+## 12. Next Step
 
 **Phases 0 through 11 are complete.** The reconstruction is ready for a release candidate:
 

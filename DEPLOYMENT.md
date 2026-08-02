@@ -4,6 +4,18 @@ Daino is deployed as one Spring Boot JAR containing Java classes, Thymeleaf temp
 assets, and the PDF parser. MariaDB is the only required external runtime service. Terminate TLS
 at the reverse proxy and forward the original scheme so secure session cookies are honored.
 
+## Runtime prerequisite
+
+Daino is compiled for Java 21. The production host must run the packaged JAR with a Java 21 (or
+newer compatible) runtime. Verify the selected executable before deployment:
+
+```sh
+java -version
+```
+
+If the host has multiple JDKs, set `JAVA_HOME` and place `$JAVA_HOME/bin` first in `PATH` before
+starting the service. A Java 17 runtime cannot launch this JAR.
+
 ## Required environment
 
 | Variable | Required | Purpose |
@@ -48,6 +60,7 @@ and `SameSite=Lax` on the session cookie.
 ## Build and release
 
 ```sh
+java -version # must report Java 21 or a newer compatible runtime
 ./gradlew clean test bootJar
 java -jar build/libs/daino-0.0.1-SNAPSHOT.jar --spring.profiles.active=prod
 ```
