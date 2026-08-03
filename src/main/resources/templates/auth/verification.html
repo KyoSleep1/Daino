@@ -6,7 +6,8 @@
   <section class="auth-card small">
     <div aria-hidden="true" class="verify-icon">✉️</div>
     <h1 class="auth-title">Verifica tu correo</h1>
-    <p class="auth-desc">Escribe el código de 5 dígitos que enviamos a tu correo institucional.</p>
+    <p class="auth-desc" th:if="${mailEnabled}">Escribe el código de 5 dígitos que enviamos a tu correo institucional.</p>
+    <p class="auth-desc" th:unless="${mailEnabled}">El correo está desactivado. Escribe cualquier código para continuar.</p>
     <form method="post" novalidate th:action="@{/verification}" th:object="${verificationForm}">
       <div class="auth-message error" th:if="${#fields.hasGlobalErrors()}">
         <p th:each="error : ${#fields.globalErrors()}" th:text="${error}">Código inválido.</p>
@@ -19,7 +20,7 @@
       </div>
       <div class="field">
         <label for="code">Código de verificación</label>
-        <input autocomplete="one-time-code" class="single-code" id="code" inputmode="numeric" maxlength="5"
+        <input autocomplete="one-time-code" class="single-code" id="code"
                th:classappend="${#fields.hasErrors('code')} ? 'invalid'" th:field="*{code}"
                type="text">
         <span class="field-error" th:errors="*{code}"></span>

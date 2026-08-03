@@ -32,7 +32,9 @@ starting the service. A Java 17 runtime cannot launch this JAR.
 
 Do not place database or mail secrets in Git. In production, set `SPRING_PROFILES_ACTIVE=prod`
 and serve the application only behind HTTPS. The production profile sets `HttpOnly`, `Secure`,
-and `SameSite=Lax` on the session cookie.
+and `SameSite=Lax` on the session cookie. When `APP_MAIL_ENABLED=false`, email verification is
+disabled intentionally and any non-empty verification value is accepted; enable SMTP before using
+this mode for a public deployment.
 
 ## Database preparation and migrations
 

@@ -39,12 +39,14 @@ public class AuthService {
   private final ApplicationSettingsRepository settings;
   private final VerificationCodeNotifier notifier;
   private final Duration codeValidity;
+  private final boolean mailEnabled;
   private final SecureRandom random = new SecureRandom();
 
   public AuthService(AuthenticationRepository authentication, UserRepository users,
       PasswordEncoder passwords, AcademicCatalogRepository academicCatalog,
       ApplicationSettingsRepository settings, VerificationCodeNotifier notifier,
-      @Value("${daino.auth.code-validity:15m}") Duration codeValidity) {
+      @Value("${daino.auth.code-validity:15m}") Duration codeValidity,
+      @Value("${daino.auth.mail-enabled:false}") boolean mailEnabled) {
     this.authentication = authentication;
     this.users = users;
     this.passwords = passwords;
@@ -52,6 +54,11 @@ public class AuthService {
     this.settings = settings;
     this.notifier = notifier;
     this.codeValidity = codeValidity;
+    this.mailEnabled = mailEnabled;
+  }
+
+  public boolean mailEnabled() {
+    return mailEnabled;
   }
 
   public UserAccount login(String rawEmail, String password) {
@@ -106,11 +113,12 @@ public class AuthService {
     String code = validCode(rawCode);
     PendingRegistration pending = authentication.findPendingRegistration(email)
         .orElseThrow(this::invalidCode);
-    if (!codesMatch(code, pending.verificationCode())
+    if ((mailEnabled && !codesMatch(code, pending.verificationCode()))
         || !pending.expiresAt().isAfter(LocalDateTime.now())) {
       throw invalidCode();
     }
-    if (!authentication.consumePendingRegistration(email, code, LocalDateTime.now())) {
+    String codeToConsume = mailEnabled ? code : pending.verificationCode();
+    if (!authentication.consumePendingRegistration(email, codeToConsume, LocalDateTime.now())) {
       throw invalidCode();
     }
     users.createStudent(pending.name(), pending.email(), pending.passwordHash(),
@@ -144,12 +152,13 @@ public class AuthService {
     }
     RecoveryRequest request = authentication.findActiveRecovery(email)
         .orElseThrow(this::invalidCode);
-    if (!codesMatch(code, request.verificationCode())
+    if ((mailEnabled && !codesMatch(code, request.verificationCode()))
         || !request.expiresAt().isAfter(LocalDateTime.now())) {
       throw invalidCode();
     }
     LocalDateTime now = LocalDateTime.now();
-    if (!authentication.consumeRecovery(request.id(), code, now)) {
+    String codeToConsume = mailEnabled ? code : request.verificationCode();
+    if (!authentication.consumeRecovery(request.id(), codeToConsume, now)) {
       throw invalidCode();
     }
     users.updatePasswordHash(request.userId(), passwords.encode(newPassword));
@@ -166,7 +175,7 @@ public class AuthService {
 
   private String validCode(String rawCode) {
     String code = required(rawCode, "Escribe el código de verificación.");
-    if (!code.matches("^\\d{5}$")) {
+    if (mailEnabled && !code.matches("^\\d{5}$")) {
       throw new DomainValidationException("El código de verificación debe tener 5 dígitos.");
     }
     return code;

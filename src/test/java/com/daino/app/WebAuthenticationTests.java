@@ -19,12 +19,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
-@SpringBootTest
+@SpringBootTest(properties = "daino.auth.mail-enabled=true")
 @AutoConfigureMockMvc
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 class WebAuthenticationTests {
@@ -38,6 +40,9 @@ class WebAuthenticationTests {
   JdbcTemplate jdbc;
   @Autowired
   PasswordEncoder passwords;
+
+  @MockitoBean
+  JavaMailSender mailSender;
 
   @Test
   void publicPagesRenderWithCsrfAndPrivatePagesRedirectToLogin() throws Exception {

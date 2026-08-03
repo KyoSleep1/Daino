@@ -25,6 +25,11 @@ public class WebAuthController {
     this.registrationCatalog = registrationCatalog;
   }
 
+  @ModelAttribute("mailEnabled")
+  boolean mailEnabled() {
+    return auth.mailEnabled();
+  }
+
   @GetMapping("/login")
   String login(Authentication authentication) {
     return authentication != null && authentication.isAuthenticated()
