@@ -1,0 +1,9 @@
+<nav aria-label="Paginacion" class="pagination"
+     th:fragment="pagination(page, totalPages, baseUrl)" th:if="${totalPages != null and totalPages > 1}">
+  <a class="btn btn-outline btn-sm" th:classappend="${page <= 1} ? ' disabled'"
+     th:href="@{${baseUrl}(page=${page - 1})}">Anterior</a>
+  <span class="pagination-status">Pagina <strong th:text="${page}">1</strong> de <strong
+      th:text="${totalPages}">1</strong></span>
+  <a class="btn btn-outline btn-sm" th:classappend="${page >= totalPages} ? ' disabled'"
+     th:href="@{${baseUrl}(page=${page + 1})}">Siguiente</a>
+</nav>

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es" th:replace="~{fragments/layout :: shell(${pageTitle}, 'subjects', ~{::section})}"
+      xmlns:th="http://www.thymeleaf.org">
+<body>
+<section class="view-fade form-page">
+  <div class="view-header">
+    <div>
+      <a class="back-link" th:href="${editing} ? @{/subjects/{id}(id=${subjectId})} : @{/subjects}">←
+        Cancelar</a>
+      <h1 th:text="${editing ? 'Editar materia' : 'Nueva materia'}">Materia</h1>
+      <p>Los cambios se validan y guardan en el servidor.</p>
+    </div>
+  </div>
+
+  <form class="card entity-form" method="post" th:action="${editing} ? @{/admin/subjects/{id}(id=${subjectId})} : @{/admin/subjects}"
+        th:object="${subjectForm}">
+    <div class="auth-message error" th:if="${#fields.hasGlobalErrors()}">
+      <p th:each="error : ${#fields.globalErrors()}" th:text="${error}">Error</p>
+    </div>
+    <div class="form-grid">
+      <div class="field">
+        <label for="name">Nombre</label>
+        <input id="name" maxlength="120" th:field="*{name}" type="text">
+        <span class="field-error" th:errors="*{name}"></span>
+      </div>
+      <div class="field">
+        <label for="code">Código</label>
+        <input id="code" maxlength="50" placeholder="TI-401" th:field="*{code}" type="text">
+        <span class="field-error" th:errors="*{code}"></span>
+      </div>
+      <div class="field">
+        <label for="credits">Créditos</label>
+        <input id="credits" max="100" min="0" th:field="*{credits}" type="number">
+        <span class="field-error" th:errors="*{credits}"></span>
+      </div>
+      <label class="toggle-row" th:if="${editing}">
+        <span><strong>Materia activa</strong><small>Permite usarla en nuevas ofertas académicas.</small></span>
+        <input th:field="*{active}" type="checkbox">
+      </label>
+      <div class="field form-full">
+        <label for="description">Descripción</label>
+        <textarea id="description" maxlength="500" rows="5" th:field="*{description}"></textarea>
+        <span class="field-error" th:errors="*{description}"></span>
+      </div>
+    </div>
+    <div class="form-actions">
+      <a class="btn btn-ghost" th:href="@{/subjects}">Cancelar</a>
+      <button class="btn btn-primary" th:text="${editing ? 'Guardar cambios' : 'Crear materia'}"
+              type="submit">Guardar
+      </button>
+    </div>
+  </form>
+</section>
+</body>
+</html>

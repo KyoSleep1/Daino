@@ -1,0 +1,64 @@
+<aside class="sidebar" id="sidebar" th:fragment="sidebar(activePage)">
+  <div>
+    <div class="sidebar-top">
+      <div class="sidebar-brand">
+        <img alt="Daino" th:src="@{/assets/logo.png}">
+        <span class="brand-name">Daino</span>
+        <button aria-label="Cerrar menu" class="sidebar-close" id="sidebar-close" type="button">
+          <svg class="app-icon">
+            <use href="#icon-x"></use>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <nav aria-label="Navegacion principal" class="sidebar-nav">
+      <a class="nav-item" th:classappend="${activePage == 'home'} ? ' active'" th:href="@{/home}">
+        <span class="nav-ico"><svg class="app-icon"><use href="#icon-house"></use></svg></span>
+        Inicio
+      </a>
+      <a class="nav-item" th:classappend="${activePage == 'teachers'} ? ' active'"
+         th:href="@{/teachers}">
+        <span class="nav-ico"><svg class="app-icon"><use href="#icon-users"></use></svg></span>
+        Profesores
+      </a>
+      <a class="nav-item" th:classappend="${activePage == 'subjects'} ? ' active'"
+         th:href="@{/subjects}">
+        <span class="nav-ico"><svg class="app-icon"><use href="#icon-book"></use></svg></span>
+        Materias
+      </a>
+      <a class="nav-item" th:classappend="${activePage == 'calendar'} ? ' active'"
+         th:href="@{/calendar}">
+        <span class="nav-ico"><svg class="app-icon"><use href="#icon-calendar"></use></svg></span>
+        Calendario
+      </a>
+      <a class="nav-item" th:classappend="${activePage == 'notifications'} ? ' active'"
+         th:href="@{/notifications}">Notificaciones</a>
+      <a class="nav-item" th:classappend="${activePage == 'users'} ? ' active'" th:href="@{/admin/users}"
+         th:if="${isAdmin}">Usuarios</a>
+      <a class="nav-item" th:classappend="${activePage == 'faculties'} ? ' active'"
+         th:href="@{/admin/faculties}" th:if="${isAdmin}">Facultades</a>
+      <a class="nav-item" th:classappend="${activePage == 'settings'} ? ' active'"
+         th:href="@{/admin/settings}" th:if="${isAdmin}">Configuración</a>
+      <a class="nav-item" th:classappend="${activePage == 'schedules'} ? ' active'"
+         th:href="@{/admin/schedules/upload}"
+         th:if="${isAdmin}">Importar horarios</a>
+    </nav>
+  </div>
+
+  <div class="sidebar-bottom">
+    <a aria-label="Ir a mi cuenta" class="sidebar-user" th:href="@{/profile}">
+      <span class="avatar" th:text="${currentUserInitials ?: 'DA'}">DA</span>
+      <span class="sidebar-user-info">
+        <strong th:text="${currentUserName ?: 'Daino'}">Daino</strong>
+        <span th:text="${currentUserRole ?: 'Usuario'}">Usuario</span>
+      </span>
+    </a>
+    <form method="post" th:action="@{/logout}">
+      <button class="nav-item logout" type="submit">
+        <span class="nav-ico"><svg class="app-icon"><use href="#icon-log-out"></use></svg></span>
+        Cerrar sesion
+      </button>
+    </form>
+  </div>
+</aside>

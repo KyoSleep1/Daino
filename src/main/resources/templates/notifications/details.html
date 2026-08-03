@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="es"
+      th:replace="~{fragments/layout :: shell(${pageTitle}, 'notifications', ~{::section})}"
+      xmlns:th="http://www.thymeleaf.org">
+<body>
+<section class="view-fade">
+  <div class="view-header">
+    <div><a class="back-link" th:href="@{/notifications}">← Volver</a>
+      <h1 th:text="${notification.title}">Notificación</h1>
+      <p th:text="${'Enviada por '+notification.sender}">Remitente</p></div>
+    <form method="post" th:action="@{/notifications/{id}/read(id=${notification.id})}"
+          th:if="${!notification.read}">
+      <button class="btn btn-primary">Marcar como leída</button>
+    </form>
+  </div>
+  <article class="card notification-detail">
+    <div class="entity-tags"><span class="badge badge-blue"
+                                   th:text="${notification.type}">Tipo</span>
+      <time th:text="${#temporals.format(notification.createdAt,'dd/MM/yyyy HH:mm')}">Fecha</time>
+    </div>
+    <p class="notification-message" th:text="${notification.message}">Mensaje</p></article>
+</section>
+</body>
+</html>

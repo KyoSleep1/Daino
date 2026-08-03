@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es" th:replace="~{fragments/layout :: shell(${pageTitle}, 'home', ~{::section})}"
+      xmlns:th="http://www.thymeleaf.org">
+<body>
+<section class="view-fade">
+  <div class="view-header">
+    <div>
+      <h1 th:text="${home.heading}">Inicio</h1>
+      <p th:text="${home.description}">Resumen de actividad.</p>
+    </div>
+    <a class="btn btn-primary" th:href="@{/admin/subjects/new}" th:if="${isAdmin}">Nueva materia</a>
+  </div>
+
+  <div class="grid grid-4">
+    <article class="card stat-card" th:each="metric : ${home.metrics}">
+      <span class="stat-label" th:text="${metric.label}">Métrica</span>
+      <strong class="stat-value" th:text="${metric.value}">0</strong>
+      <span th:class="${'badge badge-' + metric.tone}">Actualizado</span>
+    </article>
+  </div>
+
+  <div class="widget-grid home-widgets">
+    <article class="widget-card">
+      <h3 th:text="${home.primaryTitle}">Actividad</h3>
+      <div class="list-row" th:each="item : ${home.primaryItems}">
+        <span class="avatar small" th:text="${#strings.substring(item.title, 0, 1)}">A</span>
+        <span class="list-row-main">
+          <strong th:text="${item.title}">Título</strong>
+          <span th:text="${item.subtitle}">Descripción</span>
+        </span>
+        <span class="badge badge-blue" th:text="${item.meta}">Dato</span>
+      </div>
+      <div class="widget-empty" th:if="${#lists.isEmpty(home.primaryItems)}">
+        <span class="widget-empty-ico">📚</span>
+        No hay actividad para mostrar.
+      </div>
+    </article>
+
+    <article class="widget-card">
+      <h3 th:text="${home.secondaryTitle}">Avisos</h3>
+      <div class="list-row" th:each="item : ${home.secondaryItems}">
+        <span class="avatar small">!</span>
+        <span class="list-row-main">
+          <strong th:text="${item.title}">Título</strong>
+          <span th:text="${item.subtitle}">Descripción</span>
+        </span>
+        <span class="badge badge-amber" th:text="${item.meta}">Dato</span>
+      </div>
+      <div class="widget-empty" th:if="${#lists.isEmpty(home.secondaryItems)}">
+        <span class="widget-empty-ico">🔔</span>
+        No tienes avisos recientes.
+      </div>
+    </article>
+  </div>
+</section>
+</body>
+</html>

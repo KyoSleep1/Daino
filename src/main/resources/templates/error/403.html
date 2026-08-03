@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="es" th:replace="~{fragments/layout :: shell('Acceso denegado', 'status', ~{::section})}"
+      xmlns:th="http://www.thymeleaf.org">
+<body>
+<section class="empty-state">
+  <strong>Acceso denegado</strong>
+  <p>No tienes permiso para ver esta pagina.</p>
+  <a class="btn btn-primary" th:href="@{/}">Volver al inicio</a>
+</section>
+</body>
+</html>

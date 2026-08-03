@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es" th:replace="~{fragments/layout :: shell(${pageTitle}, 'calendar', ~{::section})}"
+      xmlns:th="http://www.thymeleaf.org">
+<body>
+<section class="view-fade">
+  <div class="view-header">
+    <div><h1>Calendario</h1>
+      <p>Tus notas y horarios oficiales en una sola vista.</p></div>
+  </div>
+
+  <div class="card schedule-card">
+    <div class="cal-toolbar">
+      <a class="btn btn-outline btn-sm"
+         th:href="@{/calendar(year=${calendar.previousYear},month=${calendar.previousMonth})}">←
+        Anterior</a>
+      <strong th:text="${calendar.title}">Julio 2026</strong>
+      <a class="btn btn-outline btn-sm"
+         th:href="@{/calendar(year=${calendar.nextYear},month=${calendar.nextMonth})}">Siguiente
+        →</a>
+    </div>
+    <div class="cal-grid">
+      <span class="cal-dow">Lun</span><span class="cal-dow">Mar</span><span
+        class="cal-dow">Mié</span>
+      <span class="cal-dow">Jue</span><span class="cal-dow">Vie</span><span
+        class="cal-dow">Sáb</span><span class="cal-dow">Dom</span>
+      <article class="cal-cell" th:classappend="${!day.currentMonth} ? ' empty' : (${day.today} ? ' today' : '')"
+               th:each="day : ${calendar.days}">
+        <a class="cal-daynum" th:href="@{/calendar/day/{date}(date=${day.date})}"
+           th:if="${day.currentMonth}" th:text="${day.number}">1</a>
+        <div class="cal-evt type-note" th:each="note : ${day.notes}"
+             th:text="${#temporals.format(note.time,'HH:mm')} + ' · ' + ${note.title}">Nota
+        </div>
+        <div class="cal-evt" th:each="event : ${day.schedules}"
+             th:text="${#temporals.format(event.start,'HH:mm')} + ' · ' + ${event.subject} + (${#strings.isEmpty(event.room)} ? '' : ' · ' + ${event.room})"
+             th:title="${event.subject} + ' · ' + ${event.teacher} + (${#strings.isEmpty(event.room)} ? '' : ' · ' + ${event.room})">Clase
+        </div>
+      </article>
+    </div>
+  </div>
+
+  <div class="card form-card">
+    <div class="schedule-head">
+      <div><h2 th:text="${editingNoteId == null ? 'Nueva nota' : 'Editar nota'}">Nueva nota</h2>
+        <p>La fecha y hora se validan en el servidor.</p></div>
+      <a class="btn btn-outline btn-sm" th:href="@{/calendar(year=${calendar.year},month=${calendar.month})}"
+         th:if="${editingNoteId != null}">Cancelar edición</a>
+    </div>
+    <form method="post" th:action="${editingNoteId == null ? '/notes' : '/notes/' + editingNoteId}"
+          th:object="${noteForm}">
+      <div class="form-errors" th:if="${#fields.hasAnyErrors()}"><p
+          th:each="error : ${#fields.allErrors()}" th:text="${error}">Error</p></div>
+      <div class="form-grid">
+        <label>Título<input maxlength="150" required th:field="*{title}" type="text"></label>
+        <label>Fecha<input required th:field="*{date}" type="date"></label>
+        <label>Hora<input required th:field="*{time}" type="time"></label>
+        <label class="field-wide">Descripción<textarea maxlength="1000" rows="3"
+                                                       th:field="*{info}"></textarea></label>
+      </div>
+      <button class="btn btn-primary" th:text="${editingNoteId == null ? 'Crear nota' : 'Guardar cambios'}"
+              type="submit">Crear nota
+      </button>
+    </form>
+  </div>
+</section>
+</body>
+</html>

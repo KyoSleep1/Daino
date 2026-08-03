@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es" th:replace="~{fragments/layout :: shell(${pageTitle}, 'subjects', ~{::section})}"
+      xmlns:th="http://www.thymeleaf.org">
+<body>
+<section class="view-fade">
+  <div class="view-header">
+    <div>
+      <h1>Materias</h1>
+      <p>Consulta el catálogo académico y las ofertas relacionadas.</p>
+    </div>
+    <a class="btn btn-primary" th:href="@{/admin/subjects/new}" th:if="${isAdmin}">Nueva materia</a>
+  </div>
+
+  <form class="filter-bar" method="get" th:action="@{/subjects}">
+    <input name="q" placeholder="Buscar por nombre o código" th:value="${filter.query}" type="text">
+    <select aria-label="Filtrar por facultad" name="facultyId">
+      <option value="">Todas las facultades</option>
+      <option th:each="faculty : ${faculties}" th:selected="${filter.facultyId == faculty.id}"
+              th:text="${faculty.acronym + ' · ' + faculty.name}"
+              th:value="${faculty.id}">Facultad
+      </option>
+    </select>
+    <label class="filter-check">
+      <input name="mine" th:checked="${filter.mineOnly}" type="checkbox" value="true">
+      Mis materias
+    </label>
+    <button class="btn btn-outline" type="submit">Filtrar</button>
+    <a class="btn btn-ghost" th:href="@{/subjects}">Limpiar</a>
+  </form>
+
+  <p class="result-count" th:text="${subjects.totalItems + ' materias encontradas'}">0 materias
+    encontradas</p>
+
+  <div class="grid grid-3" th:if="${!#lists.isEmpty(subjects.items)}">
+    <article class="entity-card" th:each="subject : ${subjects.items}">
+      <div class="entity-top">
+        <span class="avatar-lg" th:text="${#strings.substring(subject.name, 0, 1)}">M</span>
+        <div>
+          <strong th:text="${subject.name}">Materia</strong>
+          <span
+              th:text="${#strings.isEmpty(subject.code) ? 'Sin código' : subject.code}">Código</span>
+        </div>
+      </div>
+      <p class="entity-description"
+         th:text="${#strings.isEmpty(subject.description) ? 'Sin descripción.' : subject.description}">
+        Descripción</p>
+      <div class="entity-tags">
+        <span class="badge badge-blue" th:text="${subject.credits + ' créditos'}">0 créditos</span>
+        <span class="badge badge-green"
+              th:text="${subject.offeringCount + ' ofertas'}">0 ofertas</span>
+        <span th:class="${subject.active ? 'badge badge-green' : 'badge badge-red'}"
+              th:text="${subject.active ? 'Activa' : 'Inactiva'}">Activa</span>
+      </div>
+      <div class="entity-actions">
+        <a class="btn btn-outline btn-sm" th:href="@{/subjects/{id}(id=${subject.id})}">Ver
+          detalle</a>
+        <a class="btn btn-ghost btn-sm" th:href="@{/admin/subjects/{id}/edit(id=${subject.id})}"
+           th:if="${isAdmin}">Editar</a>
+      </div>
+    </article>
+  </div>
+
+  <div class="empty-state card" th:if="${#lists.isEmpty(subjects.items)}">
+    <div class="empty-ico">📚</div>
+    <strong>No encontramos materias</strong>
+    <span>Prueba con otros filtros o registra una nueva materia.</span>
+  </div>
+
+  <nav aria-label="Paginación" class="pagination" th:if="${subjects.totalPages > 1}">
+    <a class="btn btn-outline btn-sm" th:classappend="${subjects.page <= 1} ? ' disabled'"
+       th:href="@{/subjects(q=${filter.query},facultyId=${filter.facultyId},mine=${filter.mineOnly},page=${subjects.page - 1})}">Anterior</a>
+    <span class="pagination-status">Página <strong th:text="${subjects.page}">1</strong> de <strong
+        th:text="${subjects.totalPages}">1</strong></span>
+    <a class="btn btn-outline btn-sm"
+       th:classappend="${subjects.page >= subjects.totalPages} ? ' disabled'"
+       th:href="@{/subjects(q=${filter.query},facultyId=${filter.facultyId},mine=${filter.mineOnly},page=${subjects.page + 1})}">Siguiente</a>
+  </nav>
+</section>
+</body>
+</html>

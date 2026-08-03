@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es" th:replace="~{fragments/layout :: shell(${pageTitle}, 'schedules', ~{::section})}"
+      xmlns:th="http://www.thymeleaf.org">
+<body>
+<section class="view-fade">
+  <div class="view-header">
+    <div><h1>Importar horarios oficiales</h1>
+      <p>El PDF se analiza y cada horario queda en borrador hasta terminar su revisión.</p></div>
+  </div>
+  <div class="card form-card">
+    <form enctype="multipart/form-data" method="post" th:action="@{/admin/schedules/upload}">
+      <div class="form-grid">
+        <label>Periodo académico
+          <select name="periodId">
+            <option value="">Detectar desde el PDF</option>
+            <option th:each="period : ${periods}" th:text="${period.label}" th:value="${period.id}">
+              Periodo
+            </option>
+          </select>
+        </label>
+        <label>Archivo PDF<input accept="application/pdf,.pdf" name="file" required
+                                 type="file"></label>
+      </div>
+      <p class="field-help">Máximo 15 MB. El nombre, la firma y el contenido PDF se validan en el
+        servidor.</p>
+      <button class="btn btn-primary" type="submit">Analizar e importar</button>
+    </form>
+    <div class="schedule-warnings" th:if="${importWarnings != null}"><span
+        th:each="warning : ${importWarnings}" th:text="${warning}">Advertencia</span></div>
+    <div class="header-actions" th:if="${importedIds != null}"><a class="btn btn-outline btn-sm"
+                                                                  th:each="id : ${importedIds}"
+                                                                  th:href="@{/admin/schedules/{id}/review(id=${id})}"
+                                                                  th:text="'Revisar horario ' + ${id}">Revisar</a>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Importaciones recientes</h2>
+    <div class="entity-list"><a class="entity-row" th:each="item : ${recentSchedules}"
+                                th:href="@{/admin/schedules/{id}/review(id=${item.id})}"><strong
+        th:text="${item.group} + ' · ' + ${item.period}">Horario</strong><span
+        th:text="${item.sourceFilename}">archivo.pdf</span><small
+        th:text="${item.status}">DRAFT</small></a></div>
+    <div class="empty-state" th:if="${#lists.isEmpty(recentSchedules)}">Todavía no hay horarios
+      importados.
+    </div>
+  </div>
+</section>
+</body>
+</html>
