@@ -37,7 +37,12 @@ public class JdbcCalendarRepository implements CalendarRepository {
       case STUDENT ->
           " AND os.student_group_id=(SELECT active_group_id FROM student_profile WHERE user_id=?)";
       case TEACHER ->
-          " AND ss.course_offering_id IN (SELECT id FROM course_offering WHERE teacher_user_id=?)";
+          """
+               AND (ss.course_offering_id IN
+                    (SELECT id FROM course_offering WHERE teacher_user_id=?)
+                    OR LOWER(COALESCE(ss.teacher_text, '')) LIKE CONCAT('%', LOWER(
+                       (SELECT full_name FROM app_user WHERE id=?)), '%'))
+              """;
     };
     String sql = """
         SELECT os.id schedule_id,ss.day_of_week,ss.start_time,ss.end_time,ss.subject_text,
@@ -47,8 +52,11 @@ public class JdbcCalendarRepository implements CalendarRepository {
           JOIN academic_period ap ON ap.id=os.academic_period_id
          WHERE UPPER(os.status)='PUBLISHED'
         """ + visibility + " ORDER BY ss.start_time,ss.id";
-    Object[] arguments = user.role().name().equals("ADMIN") ? new Object[0]
-        : new Object[]{user.id()};
+    Object[] arguments = switch (user.role()) {
+      case ADMIN -> new Object[0];
+      case STUDENT -> new Object[]{user.id()};
+      case TEACHER -> new Object[]{user.id(), user.id()};
+    };
     return jdbc.query(sql, (rs, row) -> new SchedulePattern(rs.getLong("schedule_id"),
             day(rs.getString("day_of_week")), rs.getObject("start_time", LocalTime.class),
             rs.getObject("end_time", LocalTime.class), rs.getString("subject_text"),

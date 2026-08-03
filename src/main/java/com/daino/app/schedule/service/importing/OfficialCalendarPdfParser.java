@@ -40,8 +40,10 @@ public final class OfficialCalendarPdfParser {
       "(\\d{1,2}:\\d{2})\\s*-\\s*(\\d{1,2}:\\d{2})");
   private static final Pattern LEGEND_CODE_PATTERN = Pattern.compile(
       "^([A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+|TUTOR[IÍ]A)\\s+(.+)$");
-  private static final Pattern TEACHER_START_PATTERN = Pattern.compile(
-      "\\s+(Ing\\.|MC\\.|M\\.C\\.|Lcda\\.|Lic\\.|Dr\\.|Dra\\.|Gustavo\\b|[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+\\s+[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+)\\s+");
+  private static final Pattern TITLED_TEACHER_PATTERN = Pattern.compile(
+      "(Ing\\.|MC\\.|M\\.C\\.|Lcda\\.|Lcdo\\.|Lic\\.|Dr\\.|Dra\\.|Mtro\\.|Mtra\\.)\\s+");
+  private static final Pattern UNTITLED_TEACHER_PATTERN = Pattern.compile(
+      "\\s+(Gustavo\\b|[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+\\s+[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+)\\s+");
 
   public List<ParsedCalendar> parseAll(byte[] bytes) {
     try (PDDocument document = Loader.loadPDF(bytes)) {
@@ -55,6 +57,8 @@ public final class OfficialCalendarPdfParser {
       List<ParsedCalendar> calendars = new ArrayList<>();
       PDFTextStripper stripper = new PDFTextStripper();
       stripper.setSortByPosition(true);
+      PDFTextStripper legendStripper = new PDFTextStripper();
+      legendStripper.setSortByPosition(false);
       for (int pageIndex = 0; pageIndex < document.getNumberOfPages(); pageIndex++) {
         stripper.setStartPage(pageIndex + 1);
         stripper.setEndPage(pageIndex + 1);
@@ -64,7 +68,9 @@ public final class OfficialCalendarPdfParser {
         }
         String officialGroup = detectGroup(text);
         PageCandidate candidate = new PageCandidate(pageIndex, text, officialGroup);
-        Map<String, LegendEntry> legend = parseLegend(candidate.text());
+        legendStripper.setStartPage(pageIndex + 1);
+        legendStripper.setEndPage(pageIndex + 1);
+        Map<String, LegendEntry> legend = parseLegend(legendStripper.getText(document));
         List<String> warnings = new ArrayList<>();
           if (officialGroup.isBlank()) {
               warnings.add("No se pudo detectar el grupo de esta pagina.");
@@ -180,16 +186,34 @@ public final class OfficialCalendarPdfParser {
       String remainder = matcher.group(2).replaceAll("\\s+\\d+$", "").trim();
       String subjectName = remainder;
       String teacher = "";
-      Matcher teacherMatcher = TEACHER_START_PATTERN.matcher(" " + remainder + " ");
-      if (teacherMatcher.find()) {
-        int start = Math.max(0, teacherMatcher.start(1) - 1);
+      int start = teacherStart(remainder);
+      if (start >= 0) {
         subjectName = remainder.substring(0, start).trim();
         teacher = remainder.substring(start).trim();
       }
+      subjectName = canonicalSubjectName(code, subjectName);
       legend.put(normalizeForCode(code),
           new LegendEntry(code, subjectName, teacher, normalizeForCode(code)));
     }
     return legend;
+  }
+
+  private String canonicalSubjectName(String code, String extracted) {
+    return switch (normalizeForCode(code)) {
+      case "tdptd1" -> "DESARROLLO DEL PENSAMIENTO Y TOMA DE DECISIONES";
+      case "dntft" -> "DESARROLLO DE NEGOCIOS PARA TECNOLOGÍAS DE LA INFORMACIÓN";
+      case "prmft" -> "PROGRAMACIÓN MÓVIL";
+      default -> extracted;
+    };
+  }
+
+  private int teacherStart(String remainder) {
+    Matcher titled = TITLED_TEACHER_PATTERN.matcher(remainder);
+    if (titled.find()) {
+      return titled.start(1);
+    }
+    Matcher untitled = UNTITLED_TEACHER_PATTERN.matcher(" " + remainder + " ");
+    return untitled.find() ? Math.max(0, untitled.start(1) - 1) : -1;
   }
 
   private LocalTime[] parseTimes(String raw) {
@@ -273,6 +297,9 @@ public final class OfficialCalendarPdfParser {
       subjectName = cleanValue(subjectName);
       teacher = cleanValue(teacher);
       room = cleanValue(room);
+      if (subjectName.isBlank()) {
+        subjectName = subjectCode;
+      }
       if (day == null || startTime == null || endTime == null || !endTime.isAfter(startTime)) {
         throw new DomainValidationException("El bloque extraido del horario no es valido.");
       }

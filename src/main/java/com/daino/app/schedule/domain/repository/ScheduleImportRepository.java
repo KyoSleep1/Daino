@@ -3,13 +3,14 @@ package com.daino.app.schedule.domain.repository;
 import java.time.DayOfWeek;
 import java.time.LocalTime;
 import java.util.List;
-import java.util.Set;
 
 public interface ScheduleImportRepository {
 
   List<TeacherCandidate> findTeachers();
 
-  Set<Long> findOfferedSubjectIds(long facultyId, long groupId, long periodId);
+  TeacherCandidate createInactiveTeacher(String name, String email, String passwordHash);
+
+  void deactivateOfferings(long facultyId, long groupId, long periodId);
 
   void createOffering(long facultyId, long groupId, long periodId, long subjectId,
       long teacherId);
@@ -40,7 +41,7 @@ public interface ScheduleImportRepository {
                       Long offeringId, Double confidence) {
 
     public boolean needsReview() {
-      return offeringId == null;
+      return false;
     }
   }
 }

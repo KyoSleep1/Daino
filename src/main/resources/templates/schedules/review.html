@@ -10,7 +10,7 @@
   <div class="card schedule-card">
     <div class="schedule-head">
       <div><h2>Estado de revisión</h2>
-        <p th:text="${schedule.hasPendingReview() ? 'Hay elementos pendientes.' : 'Listo para publicar.'}">
+        <p th:text="${schedule.hasPendingReview() ? 'Hay elementos pendientes.' : 'Listo para publicar desde el PDF oficial.'}">
           Estado</p></div>
       <span class="status-pill" th:text="${schedule.status}">DRAFT</span></div>
     <div class="schedule-warnings" th:if="${!#lists.isEmpty(schedule.warnings)}">
@@ -35,7 +35,7 @@
         <form class="inline-form" method="post" th:action="@{/admin/schedules/{id}/blocks/{slotId}(id=${schedule.id},slotId=${slot.id})}"
               th:if="${schedule.status.name() == 'DRAFT'}">
           <select name="courseOfferingId" required>
-            <option value="">Selecciona oferta</option>
+            <option value="">Sin oferta relacionada</option>
             <option th:each="offering : ${offerings}" th:selected="${offering.id == slot.courseOfferingId}"
                     th:text="${offering.label}"
                     th:value="${offering.id}">Oferta

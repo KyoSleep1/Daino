@@ -43,6 +43,19 @@ class ScheduleDomainTests {
     assertThat(schedule.status()).isEqualTo(ScheduleStatus.ARCHIVED);
   }
 
+  @Test
+  void authoritativePdfSlotCanBePublishedWithoutAnOfferingLink() {
+    OfficialSchedule schedule = new OfficialSchedule(1, 2, "3-1", 1,
+        "May - August 2026", ScheduleStatus.DRAFT, "horario.pdf", null,
+        List.of(new ScheduleSlot(10, DayOfWeek.MONDAY, LocalTime.of(8, 0),
+            LocalTime.of(9, 0), "BDD-1", "Bases De Datos", "Luis Garcia Lopez",
+            "LAB-1", null, null, false)), List.of());
+
+    schedule.publish(LocalDateTime.parse("2026-07-16T12:00"));
+
+    assertThat(schedule.status()).isEqualTo(ScheduleStatus.PUBLISHED);
+  }
+
   private OfficialSchedule schedule() {
     return new OfficialSchedule(1, 2, "3-1", 1, "May - August 2026",
         ScheduleStatus.DRAFT, "horario.pdf", null,

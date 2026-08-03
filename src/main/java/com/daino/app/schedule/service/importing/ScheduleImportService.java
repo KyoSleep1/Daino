@@ -16,17 +16,22 @@ import com.daino.app.schedule.domain.repository.ScheduleImportRepository.Teacher
 import com.daino.app.schedule.service.importing.OfficialCalendarPdfParser.ParsedCalendar;
 import com.daino.app.schedule.service.importing.OfficialCalendarPdfParser.ParsedScheduleSlot;
 import com.daino.app.shared.domain.DomainValidationException;
+import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.HexFormat;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -39,16 +44,19 @@ public class ScheduleImportService {
   private final ScheduleImportRepository imports;
   private final ScheduleBlockMatcher blockMatcher;
   private final OfficialCalendarPdfParser calendarParser;
+  private final PasswordEncoder passwords;
 
   public ScheduleImportService(AcademicCatalogRepository academicCatalog,
       FacultyRepository faculties, SubjectRepository subjects, ScheduleImportRepository imports,
-      ScheduleBlockMatcher blockMatcher, OfficialCalendarPdfParser calendarParser) {
+      ScheduleBlockMatcher blockMatcher, OfficialCalendarPdfParser calendarParser,
+      PasswordEncoder passwords) {
     this.academicCatalog = academicCatalog;
     this.faculties = faculties;
     this.subjects = subjects;
     this.imports = imports;
     this.blockMatcher = blockMatcher;
     this.calendarParser = calendarParser;
+    this.passwords = passwords;
   }
 
   @Transactional
@@ -88,20 +96,11 @@ public class ScheduleImportService {
         parsed.sourcePageCount(), actorId));
     ensureOfferings(parsed.slots(), facultyId, groupId, periodId);
     List<OfferingCandidate> offerings = imports.findOfferings(facultyId, groupId, periodId);
-    int unmatchedSlots = 0;
     for (ParsedScheduleSlot slot : parsed.slots()) {
       ScheduleBlockMatcher.Match match = blockMatcher.closest(slot, offerings);
       imports.addSlot(scheduleId, new ImportedSlot(slot.day(), slot.startTime(), slot.endTime(),
           slot.subjectCode(), slot.subjectName(), slot.teacher(), slot.room(),
           match.offeringId(), match.confidence()));
-      if (match.offeringId() == null) {
-        unmatchedSlots++;
-      }
-    }
-    if (unmatchedSlots > 0) {
-      imports.addWarning(scheduleId, "unmatched_slots",
-          unmatchedSlots + " bloques quedaron sin oferta académica relacionada.",
-          "Revisar bloques marcados en el horario.");
     }
     for (String warning : parsed.warnings()) {
       imports.addWarning(scheduleId, "parser", warning, null);
@@ -211,49 +210,139 @@ public class ScheduleImportService {
 
   private void ensureOfferings(List<ParsedScheduleSlot> slots, long facultyId, long groupId,
       long periodId) {
-    List<Subject> availableSubjects = subjects.findAll();
-    List<TeacherCandidate> availableTeachers = imports.findTeachers();
-    Set<Long> offeredSubjectIds = new HashSet<>(
-        imports.findOfferedSubjectIds(facultyId, groupId, periodId));
+    List<Subject> availableSubjects = new ArrayList<>(subjects.findAll());
+    List<TeacherCandidate> availableTeachers = new ArrayList<>(imports.findTeachers());
+    Map<String, Subject> synchronizedSubjects = new LinkedHashMap<>();
+    Map<String, TeacherCandidate> synchronizedTeachers = new LinkedHashMap<>();
+    Set<Long> offeredSubjectIds = new HashSet<>();
+    imports.deactivateOfferings(facultyId, groupId, periodId);
     for (ParsedScheduleSlot slot : slots) {
-      Subject subject = findSubject(slot, availableSubjects);
-      TeacherCandidate teacher = findTeacher(slot, availableTeachers);
+      String subjectKey = subjectKey(slot);
+      Subject subject = synchronizedSubjects.get(subjectKey);
+      if (subject == null) {
+        subject = synchronizeSubject(slot, availableSubjects);
+        if (subject != null) {
+          synchronizedSubjects.put(subjectKey, subject);
+        }
+      }
+      String teacherName = canonicalTeacherName(slot.teacher());
+      String teacherKey = normalize(teacherName);
+      TeacherCandidate teacher = synchronizedTeachers.get(teacherKey);
+      if (teacher == null && !teacherKey.isBlank()) {
+        teacher = synchronizeTeacher(teacherName, availableTeachers);
+        synchronizedTeachers.put(teacherKey, teacher);
+      }
       if (subject == null || teacher == null) {
         continue;
       }
-      addDetectedCode(subject, slot.subjectCode());
       if (offeredSubjectIds.add(subject.id())) {
         imports.createOffering(facultyId, groupId, periodId, subject.id(), teacher.id());
       }
     }
   }
 
-  private Subject findSubject(ParsedScheduleSlot slot, List<Subject> available) {
-    return available.stream()
-        .filter(item -> item.code() != null && !normalize(slot.subjectCode()).isBlank()
-            && normalize(slot.subjectCode()).equals(normalize(item.code().value())))
-        .findFirst()
-        .orElseGet(() -> available.stream()
-            .filter(item -> !normalize(slot.subjectName()).isBlank()
-                && (normalize(item.name()).contains(normalize(slot.subjectName()))
-                || normalize(slot.subjectName()).contains(normalize(item.name()))))
-            .findFirst().orElse(null));
-  }
-
-  private TeacherCandidate findTeacher(ParsedScheduleSlot slot, List<TeacherCandidate> available) {
-    return available.stream()
-        .filter(item -> !normalize(slot.teacher()).isBlank()
-            && normalize(slot.teacher()).contains(normalize(item.name())))
-        .findFirst().orElse(null);
-  }
-
-  private void addDetectedCode(Subject subject, String detectedCode) {
-    if (subject.code() != null || detectedCode == null
-        || !detectedCode.strip().matches("[A-Za-z0-9._-]+")) {
-      return;
+  private Subject synchronizeSubject(ParsedScheduleSlot slot, List<Subject> available) {
+    String officialName = catalogSubjectName(slot.subjectName());
+    String code = catalogCode(slot.subjectCode());
+    if (officialName.isBlank() && code.isBlank()) {
+      return null;
     }
-    subjects.save(subject.update(subject.name(), SubjectCode.of(detectedCode), subject.credits(),
-        subject.description()));
+    Subject byName = available.stream()
+        .filter(item -> !officialName.isBlank()
+            && normalize(item.name()).equals(normalize(officialName)))
+        .findFirst().orElse(null);
+    Subject byCode = available.stream()
+        .filter(item -> item.code() != null && !code.isBlank()
+            && normalize(item.code().value()).equals(normalize(code)))
+        .findFirst().orElse(null);
+    SubjectCode officialCode = code.isBlank() ? null : SubjectCode.of(code);
+    if (byName != null) {
+      if (byCode != null && byCode.id() != byName.id()) {
+        Subject cleared = subjects.save(byCode.update(byCode.name(), null, byCode.credits(),
+            byCode.description()));
+        replaceSubject(available, cleared);
+      }
+      if (officialCode != null && (byName.code() == null
+          || !byName.code().value().equalsIgnoreCase(officialCode.value()))) {
+        byName = subjects.save(byName.update(byName.name(), officialCode, byName.credits(),
+            byName.description()));
+        replaceSubject(available, byName);
+      }
+      return byName;
+    }
+    if (byCode != null) {
+      if (!officialName.isBlank() && !normalize(byCode.name()).equals(normalize(officialName))) {
+        byCode = subjects.save(byCode.update(officialName, officialCode, byCode.credits(),
+            byCode.description()));
+        replaceSubject(available, byCode);
+      }
+      return byCode;
+    }
+    Subject created = subjects.save(Subject.create(officialName.isBlank() ? code : officialName,
+        officialCode, 0, "Importada del horario oficial."));
+    available.add(created);
+    return created;
+  }
+
+  private TeacherCandidate synchronizeTeacher(String teacherName,
+      List<TeacherCandidate> available) {
+    TeacherCandidate existing = available.stream()
+        .filter(item -> normalize(canonicalTeacherName(item.name())).equals(normalize(teacherName)))
+        .findFirst().orElse(null);
+    if (existing != null) {
+      return existing;
+    }
+    String email = "horario." + checksum(normalize(teacherName)
+        .getBytes(StandardCharsets.UTF_8)).substring(0, 16) + "@upsin.edu.mx";
+    TeacherCandidate created = imports.createInactiveTeacher(teacherName, email,
+        passwords.encode(UUID.randomUUID().toString()));
+    available.add(created);
+    return created;
+  }
+
+  private void replaceSubject(List<Subject> available, Subject replacement) {
+    for (int index = 0; index < available.size(); index++) {
+      if (available.get(index).id() == replacement.id()) {
+        available.set(index, replacement);
+        return;
+      }
+    }
+    available.add(replacement);
+  }
+
+  private String subjectKey(ParsedScheduleSlot slot) {
+    String code = catalogCode(slot.subjectCode());
+    return code.isBlank() ? normalize(slot.subjectName()) : code;
+  }
+
+  private String catalogCode(String value) {
+    return ScheduleTextNormalizer.withoutAccents(value).toUpperCase(Locale.ROOT)
+        .replaceAll("[^A-Z0-9._-]", "");
+  }
+
+  private String catalogSubjectName(String value) {
+    String clean = value == null ? "" : value.strip().replaceAll("\\s+", " ");
+    if (clean.isBlank()) {
+      return "";
+    }
+    String[] words = clean.toLowerCase(Locale.forLanguageTag("es-MX")).split(" ");
+    Set<String> connectors = Set.of("de", "del", "el", "la", "las", "los", "para", "y",
+        "en");
+    for (int index = 0; index < words.length; index++) {
+      String word = words[index];
+      if (word.matches("[ivxlcdm]+")) {
+        words[index] = word.toUpperCase(Locale.ROOT);
+      } else if (index == 0 || !connectors.contains(word)) {
+        words[index] = Character.toUpperCase(word.charAt(0)) + word.substring(1);
+      }
+    }
+    return String.join(" ", words);
+  }
+
+  private String canonicalTeacherName(String value) {
+    String clean = value == null ? "" : value.strip().replaceAll("\\s+", " ");
+    return clean.replaceFirst(
+        "(?i)^(ing|mc|m\\.c|lcda|lcdo|lic|dr|dra|mtro|mtra)\\.\\s+", "").strip();
   }
 
   private StudentGroup requireGroup(long id) {

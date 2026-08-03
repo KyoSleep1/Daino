@@ -2,9 +2,7 @@ package com.daino.app.schedule.db.importing;
 
 import com.daino.app.schedule.domain.repository.ScheduleImportRepository;
 import java.sql.PreparedStatement;
-import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Set;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.jdbc.support.KeyHolder;
@@ -23,18 +21,43 @@ public class JdbcScheduleImportRepository implements ScheduleImportRepository {
   public List<TeacherCandidate> findTeachers() {
     return jdbc.query("""
         SELECT id, full_name FROM app_user
-         WHERE active = TRUE AND UPPER(role) = 'TEACHER'
+         WHERE UPPER(role) = 'TEACHER'
          ORDER BY full_name
         """, (rs, row) -> new TeacherCandidate(rs.getLong("id"),
         rs.getString("full_name")));
   }
 
   @Override
-  public Set<Long> findOfferedSubjectIds(long facultyId, long groupId, long periodId) {
-    return new LinkedHashSet<>(jdbc.query("""
-        SELECT subject_id FROM course_offering
+  public TeacherCandidate createInactiveTeacher(String name, String email, String passwordHash) {
+    KeyHolder key = new GeneratedKeyHolder();
+    jdbc.update(connection -> {
+      PreparedStatement statement = connection.prepareStatement("""
+          INSERT INTO app_user (full_name, email, password_hash, role, active)
+          VALUES (?, ?, ?, 'TEACHER', FALSE)
+          """, new String[]{"id"});
+      statement.setString(1, name);
+      statement.setString(2, email);
+      statement.setString(3, passwordHash);
+      return statement;
+    }, key);
+    Number id = key.getKey();
+    if (id == null) {
+      throw new IllegalStateException("The database did not return the teacher identifier.");
+    }
+    jdbc.update("""
+        INSERT INTO teacher_profile (user_id, academic_area, biography)
+        VALUES (?, 'Importado del horario oficial',
+                'Identidad académica pendiente de activación por un administrador.')
+        """, id.longValue());
+    return new TeacherCandidate(id.longValue(), name);
+  }
+
+  @Override
+  public void deactivateOfferings(long facultyId, long groupId, long periodId) {
+    jdbc.update("""
+        UPDATE course_offering SET active = FALSE
          WHERE faculty_id = ? AND student_group_id = ? AND academic_period_id = ?
-        """, (rs, row) -> rs.getLong("subject_id"), facultyId, groupId, periodId));
+        """, facultyId, groupId, periodId);
   }
 
   @Override
@@ -44,6 +67,7 @@ public class JdbcScheduleImportRepository implements ScheduleImportRepository {
         INSERT INTO course_offering
             (faculty_id, student_group_id, academic_period_id, subject_id, teacher_user_id)
         VALUES (?, ?, ?, ?, ?)
+        ON DUPLICATE KEY UPDATE teacher_user_id = VALUES(teacher_user_id), active = TRUE
         """, facultyId, groupId, periodId, subjectId, teacherId);
   }
 

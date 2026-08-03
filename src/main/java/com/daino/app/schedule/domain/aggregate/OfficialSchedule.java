@@ -35,8 +35,7 @@ public final class OfficialSchedule {
   }
 
   public boolean hasPendingReview() {
-    return slots.isEmpty() || slots.stream().anyMatch(slot -> slot.needsReview()
-        || slot.courseOfferingId() == null)
+    return slots.isEmpty() || slots.stream().anyMatch(ScheduleSlot::needsReview)
         || warnings.stream().anyMatch(warning -> !warning.resolved());
   }
 

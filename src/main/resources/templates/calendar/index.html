@@ -31,7 +31,8 @@
              th:text="${#temporals.format(note.time,'HH:mm')} + ' · ' + ${note.title}">Nota
         </div>
         <div class="cal-evt" th:each="event : ${day.schedules}"
-             th:text="${#temporals.format(event.start,'HH:mm')} + ' · ' + ${event.subject}">Clase
+             th:text="${#temporals.format(event.start,'HH:mm')} + ' · ' + ${event.subject} + (${#strings.isEmpty(event.room)} ? '' : ' · ' + ${event.room})"
+             th:title="${event.subject} + ' · ' + ${event.teacher} + (${#strings.isEmpty(event.room)} ? '' : ' · ' + ${event.room})">Clase
         </div>
       </article>
     </div>
