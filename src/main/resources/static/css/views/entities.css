@@ -59,6 +59,26 @@
   flex-shrink: 0;
 }
 
+.avatar-lg.avatar-tone-0 {
+  background: var(--primary-blue);
+  color: #fff;
+}
+
+.avatar-lg.avatar-tone-1 {
+  background: #154FC2;
+  color: #fff;
+}
+
+.avatar-lg.avatar-tone-2 {
+  background: #146C43;
+  color: #fff;
+}
+
+.avatar-lg.avatar-tone-3 {
+  background: #7A4900;
+  color: #fff;
+}
+
 .entity-description {
   font-size: 12.5px;
   line-height: 1.5;

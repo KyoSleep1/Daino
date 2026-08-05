@@ -21,7 +21,7 @@ public record FullName(String value) {
           "El nombre solo puede contener letras, espacios, guiones y apóstrofes.");
     }
     if (candidate.split(" ").length < 3) {
-      throw new DomainValidationException("Escribe tu nombre completo, mínimo 3 palabras.");
+      throw new DomainValidationException("Escribe al menos 3 partes de tu nombre.");
     }
     value = normalize(candidate);
   }

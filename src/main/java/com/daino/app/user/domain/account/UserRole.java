@@ -12,4 +12,12 @@ public enum UserRole {
   public String persistenceValue() {
     return name();
   }
+
+  public String label() {
+    return switch (this) {
+      case STUDENT -> "Alumno";
+      case TEACHER -> "Profesor";
+      case ADMIN -> "Administrador";
+    };
+  }
 }

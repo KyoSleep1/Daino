@@ -6,10 +6,10 @@
 <section class="view-fade">
   <div class="view-header">
     <div><a class="back-link" th:href="@{/notifications}">← Cancelar</a>
-      <h1>Nueva notificación</h1>
-      <p>El servidor calculará y validará los destinatarios.</p></div>
+      <h1>Nuevo aviso</h1>
+      <p>Elige con claridad quién recibirá el mensaje.</p></div>
   </div>
-  <form class="card entity-form" method="post" th:action="@{/admin/notifications}"
+  <form class="card entity-form" data-recipient-form method="post" th:action="@{/notifications}"
         th:object="${notificationForm}">
     <div class="auth-message error" th:if="${#fields.hasGlobalErrors()}"><p
         th:each="e:${#fields.globalErrors()}" th:text="${e}">Error</p></div>
@@ -25,33 +25,33 @@
       <div class="field form-full"><label>Mensaje</label><textarea rows="7"
                                                                    th:field="*{message}"></textarea><span
           class="field-error" th:errors="*{message}"></span></div>
-      <div class="field"><label>Tipo de destinatario</label><select th:field="*{targetType}">
-        <option value="all">Todos</option>
-        <option value="role">Rol</option>
-        <option value="faculty">Facultad</option>
-        <option value="group">Grupo</option>
-        <option value="user">Usuario</option>
+      <div class="field form-full"><label for="targetType">Destinatarios</label><select id="targetType" th:field="*{targetType}">
+        <option value="all">Todas las personas</option>
+        <option th:if="${publisherIsAdmin}" value="role">Todas las personas de un rol</option>
+        <option th:if="${publisherIsAdmin}" value="faculty">Todos los alumnos de una facultad</option>
+        <option value="group" th:text="${publisherIsAdmin ? 'Todos los alumnos de un grupo' : 'Uno de mis grupos'}">Grupo</option>
+        <option th:if="${publisherIsAdmin}" value="user">Una persona específica</option>
       </select></div>
-      <div class="field"><label>Rol (si elegiste rol)</label><select th:field="*{roleValue}">
+      <div class="field form-full recipient-field" data-target-field="role" hidden><label for="roleValue">Rol</label><select id="roleValue" th:field="*{roleValue}">
         <option value="STUDENT">Alumnos</option>
         <option value="TEACHER">Profesores</option>
         <option value="ADMIN">Administradores</option>
       </select></div>
-      <div class="field"><label>Facultad (si corresponde)</label><select th:field="*{facultyId}">
-        <option value="">Selecciona</option>
+      <div class="field form-full recipient-field" data-target-field="faculty" hidden><label for="facultyId">Facultad</label><select id="facultyId" th:field="*{facultyId}">
+        <option value="">Selecciona una facultad</option>
         <option th:each="o:${faculties}" th:text="${o.label}" th:value="${o.id}">F</option>
       </select></div>
-      <div class="field"><label>Grupo (si corresponde)</label><select th:field="*{groupId}">
-        <option value="">Selecciona</option>
+      <div class="field form-full recipient-field" data-target-field="group" hidden><label for="groupId">Grupo</label><select id="groupId" th:field="*{groupId}">
+        <option value="">Selecciona un grupo</option>
         <option th:each="o:${groups}" th:text="${o.label}" th:value="${o.id}">G</option>
       </select></div>
-      <div class="field"><label>Usuario (si corresponde)</label><select th:field="*{userId}">
-        <option value="">Selecciona</option>
+      <div class="field form-full recipient-field" data-target-field="user" hidden><label for="userId">Persona</label><select id="userId" th:field="*{userId}">
+        <option value="">Selecciona una persona</option>
         <option th:each="o:${users}" th:text="${o.label}" th:value="${o.id}">U</option>
       </select></div>
     </div>
     <div class="form-actions"><a class="btn btn-ghost" th:href="@{/notifications}">Cancelar</a>
-      <button class="btn btn-primary">Enviar</button>
+      <button class="btn btn-primary">Enviar aviso</button>
     </div>
   </form>
 </section>

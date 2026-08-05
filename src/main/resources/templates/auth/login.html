@@ -9,13 +9,12 @@
     <p class="brand-tag">Comunidad universitaria inteligente</p>
     <h2 class="auth-title">Inicia sesión para continuar</h2>
 
-    <div class="auth-message error" th:if="${param.error}">Correo o contraseña incorrectos.</div>
     <div class="auth-message success" th:if="${param.logout}">Tu sesión se cerró correctamente.
     </div>
     <div class="auth-message success" th:if="${successMessage}" th:text="${successMessage}"></div>
     <div class="auth-message info" th:if="${infoMessage}" th:text="${infoMessage}"></div>
 
-    <form data-login-form method="post" th:action="@{/login}">
+    <form data-persist-form="inicio-sesion" method="post" th:action="@{/login}">
       <div class="field">
         <label for="email">Correo institucional</label>
         <input autocomplete="username" autofocus id="email" name="email"
@@ -25,7 +24,9 @@
       <div class="field">
         <label for="password">Contraseña</label>
         <input autocomplete="current-password" id="password" name="password" placeholder="••••••••"
-               required type="password">
+               required th:classappend="${loginError} ? 'invalid'" type="password"
+               th:attr="aria-describedby=${loginError} ? 'password-error' : null,aria-invalid=${loginError}">
+        <span class="field-error" id="password-error" th:if="${loginError}">Correo o contraseña incorrectos.</span>
       </div>
       <button class="btn btn-primary btn-block" type="submit">Iniciar sesión</button>
       <div class="auth-links">

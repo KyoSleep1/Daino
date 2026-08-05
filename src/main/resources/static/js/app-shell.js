@@ -47,4 +47,26 @@
       event.preventDefault();
     }
   });
+
+  const dismissToast = (toast) => {
+    if (toast.dataset.closing === "true") {
+      return;
+    }
+    toast.dataset.closing = "true";
+    toast.classList.add("hide");
+    window.setTimeout(() => toast.remove(), 260);
+  };
+
+  document.querySelectorAll(".flash-stack .toast").forEach((toast, index) => {
+    let timer = window.setTimeout(() => dismissToast(toast), 4800 + index * 300);
+    toast.querySelector(".toast-close")?.addEventListener("click", () => dismissToast(toast));
+    toast.addEventListener("mouseenter", () => window.clearTimeout(timer));
+    toast.addEventListener("mouseleave", () => {
+      timer = window.setTimeout(() => dismissToast(toast), 1800);
+    });
+    toast.addEventListener("focusin", () => window.clearTimeout(timer));
+    toast.addEventListener("focusout", () => {
+      timer = window.setTimeout(() => dismissToast(toast), 1800);
+    });
+  });
 })();

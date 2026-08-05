@@ -1,14 +1,17 @@
 <div aria-live="polite" class="flash-stack" th:fragment="messages">
   <div class="toast success" th:if="${successMessage}">
-    <strong>Operacion completada</strong>
-    <span th:text="${successMessage}">Los cambios se guardaron correctamente.</span>
+    <span class="toast-content"><strong>Operación completada</strong>
+    <span th:text="${successMessage}">Los cambios se guardaron correctamente.</span></span>
+    <button aria-label="Cerrar notificación" class="toast-close" type="button">×</button>
   </div>
   <div class="toast error" th:if="${errorMessage}">
-    <strong>No se pudo completar</strong>
-    <span th:text="${errorMessage}">Revisa la informacion e intenta de nuevo.</span>
+    <span class="toast-content"><strong>No se pudo completar</strong>
+    <span th:text="${errorMessage}">Revisa la información e intenta de nuevo.</span></span>
+    <button aria-label="Cerrar notificación" class="toast-close" type="button">×</button>
   </div>
   <div class="toast" th:if="${infoMessage}">
-    <strong>Informacion</strong>
-    <span th:text="${infoMessage}">Mensaje informativo.</span>
+    <span class="toast-content"><strong>Información</strong>
+    <span th:text="${infoMessage}">Mensaje informativo.</span></span>
+    <button aria-label="Cerrar notificación" class="toast-close" type="button">×</button>
   </div>
 </div>

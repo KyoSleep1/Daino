@@ -8,10 +8,10 @@
       <p>Consulta y actualiza tu información personal.</p></div>
   </div>
   <div class="grid grid-2 profile-grid">
-    <article class="card teacher-profile-card"><span class="avatar-lg teacher-avatar"
+    <article class="card teacher-profile-card"><span class="avatar-lg teacher-avatar" th:classappend="${' avatar-tone-' + (profile.id % 4)}"
                                                      th:text="${#strings.substring(profile.name,0,1)}">U</span>
       <h2 th:text="${profile.name}">Nombre</h2>
-      <p th:text="${profile.role}">Rol</p>
+      <p th:text="${profile.role.label()}">Rol</p>
       <dl class="detail-list">
         <div>
           <dt>Correo</dt>
@@ -41,7 +41,7 @@
       </form>
     </article>
     <article class="card"><h2 class="section-title">Seguridad</h2>
-      <form method="post" th:action="@{/profile/password}" th:object="${passwordChangeForm}">
+      <form data-persist-form="cambiar-contrasena" method="post" th:action="@{/profile/password}" th:object="${passwordChangeForm}">
         <div class="auth-message error" th:if="${#fields.hasGlobalErrors()}"><p
             th:each="e:${#fields.globalErrors()}" th:text="${e}">Error</p></div>
         <div class="field"><label>Contraseña actual</label><input th:field="*{currentPassword}"

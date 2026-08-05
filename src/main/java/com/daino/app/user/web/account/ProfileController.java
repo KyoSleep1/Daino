@@ -72,7 +72,14 @@ public class ProfileController {
         redirect.addFlashAttribute("successMessage", "Contraseña actualizada.");
         return "redirect:/profile";
       } catch (DomainException ex) {
-        errors.reject("password", ex.getMessage());
+        String message = ex.getMessage();
+        if (message != null && message.contains("actual")) {
+          errors.rejectValue("currentPassword", "password.current", message);
+        } else if (message != null && message.contains("no coinciden")) {
+          errors.rejectValue("confirmation", "password.confirmation", message);
+        } else {
+          errors.rejectValue("password", "password.new", message);
+        }
       }
     }
     model.addAttribute("pageTitle", "Mi cuenta");

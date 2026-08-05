@@ -326,18 +326,6 @@
     padding: 0 16px 16px;
   }
 
-  .dt-popover {
-    left: 0;
-    width: min(300px, calc(100vw - 44px));
-    max-width: none;
-    padding: 14px;
-    transform: translateY(-8px);
-  }
-
-  .dt-popover.show {
-    transform: translateY(0);
-  }
-
   .dt-popover-footer .btn {
     padding: 8px 12px;
   }

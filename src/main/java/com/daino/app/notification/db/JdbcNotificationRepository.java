@@ -140,10 +140,30 @@ public class JdbcNotificationRepository implements NotificationRepository {
   }
 
   @Override
-  public List<RecipientOption> groups() {
-    return jdbc.query(
-        "SELECT sg.id,CONCAT(f.acronym,' · Grupo ',sg.label) label FROM student_group sg JOIN faculty f ON f.id=sg.faculty_id WHERE sg.active=TRUE ORDER BY f.acronym,sg.term_number,sg.section_number",
-        (rs, row) -> new RecipientOption(rs.getLong(1), rs.getString(2)));
+  public List<RecipientOption> groups(Long teacherId) {
+    if (teacherId == null) {
+      return jdbc.query(
+          "SELECT sg.id,CONCAT(f.acronym,' · Grupo ',sg.label) label FROM student_group sg JOIN faculty f ON f.id=sg.faculty_id WHERE sg.active=TRUE ORDER BY f.acronym,sg.term_number,sg.section_number",
+          (rs, row) -> new RecipientOption(rs.getLong(1), rs.getString(2)));
+    }
+    return jdbc.query("""
+        SELECT DISTINCT sg.id, CONCAT(f.acronym,' · Grupo ',sg.label) label,
+               sg.term_number, sg.section_number
+          FROM course_offering co
+          JOIN student_group sg ON sg.id=co.student_group_id
+          JOIN faculty f ON f.id=sg.faculty_id
+         WHERE co.teacher_user_id=? AND co.active=TRUE AND sg.active=TRUE
+         ORDER BY f.acronym,sg.term_number,sg.section_number
+        """, (rs, row) -> new RecipientOption(rs.getLong(1), rs.getString(2)), teacherId);
+  }
+
+  @Override
+  public boolean isGroupAssignedToTeacher(long groupId, long teacherId) {
+    Long count = jdbc.queryForObject("""
+        SELECT COUNT(*) FROM course_offering
+         WHERE student_group_id=? AND teacher_user_id=? AND active=TRUE
+        """, Long.class, groupId, teacherId);
+    return count != null && count > 0;
   }
 
   private Set<Long> ids(String sql, Object... args) {

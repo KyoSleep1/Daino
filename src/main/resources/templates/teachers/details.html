@@ -15,7 +15,7 @@
 
   <div class="grid grid-2 teacher-detail-grid">
     <article class="card teacher-profile-card">
-      <span class="avatar-lg teacher-avatar"
+        <span class="avatar-lg teacher-avatar" th:classappend="${' avatar-tone-' + (teacher.id % 4)}"
             th:text="${#strings.substring(teacher.name, 0, 1)}">P</span>
       <dl class="detail-list">
         <div>

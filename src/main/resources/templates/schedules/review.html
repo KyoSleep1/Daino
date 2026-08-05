@@ -12,7 +12,7 @@
       <div><h2>Estado de revisión</h2>
         <p th:text="${schedule.hasPendingReview() ? 'Hay elementos pendientes.' : 'Listo para publicar desde el PDF oficial.'}">
           Estado</p></div>
-      <span class="status-pill" th:text="${schedule.status}">DRAFT</span></div>
+      <span class="status-pill" th:text="${schedule.status.label()}">Borrador</span></div>
     <div class="schedule-warnings" th:if="${!#lists.isEmpty(schedule.warnings)}">
       <div th:each="warning : ${schedule.warnings}">
         <span th:text="${warning.message}">Advertencia</span>
@@ -29,7 +29,7 @@
     <div class="entity-list">
       <article class="entity-row" th:each="slot : ${schedule.slots}">
         <strong
-            th:text="${slot.day} + ' · ' + ${#temporals.format(slot.startTime,'HH:mm')} + '–' + ${#temporals.format(slot.endTime,'HH:mm')}">Bloque</strong>
+            th:text="${slot.dayLabel()} + ' · ' + ${#temporals.format(slot.startTime,'HH:mm')} + '–' + ${#temporals.format(slot.endTime,'HH:mm')}">Bloque</strong>
         <span th:text="${slot.subjectCode} + ' · ' + ${slot.subjectName}">Materia</span><small
           th:text="${slot.teacher} + (${#strings.isEmpty(slot.room)} ? '' : ' · ' + ${slot.room})">Profesor</small>
         <form class="inline-form" method="post" th:action="@{/admin/schedules/{id}/blocks/{slotId}(id=${schedule.id},slotId=${slot.id})}"

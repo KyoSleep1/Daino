@@ -28,6 +28,8 @@ public class SecurityConfig {
                 "/reset-password", "/css/**", "/js/**", "/assets/**", "/favicon.ico",
                 "/error", "/error/**")
             .permitAll()
+            .requestMatchers("/admin/notifications", "/admin/notifications/**")
+            .hasAnyRole("ADMIN", "TEACHER")
             .requestMatchers("/admin/**").hasRole("ADMIN")
             .anyRequest().authenticated())
         .formLogin(form -> form

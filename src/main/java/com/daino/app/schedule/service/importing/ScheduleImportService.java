@@ -12,26 +12,20 @@ import com.daino.app.schedule.domain.repository.ScheduleImportRepository;
 import com.daino.app.schedule.domain.repository.ScheduleImportRepository.DraftSource;
 import com.daino.app.schedule.domain.repository.ScheduleImportRepository.ImportedSlot;
 import com.daino.app.schedule.domain.repository.ScheduleImportRepository.OfferingCandidate;
-import com.daino.app.schedule.domain.repository.ScheduleImportRepository.TeacherCandidate;
 import com.daino.app.schedule.service.importing.OfficialCalendarPdfParser.ParsedCalendar;
 import com.daino.app.schedule.service.importing.OfficialCalendarPdfParser.ParsedScheduleSlot;
 import com.daino.app.shared.domain.DomainValidationException;
-import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.HashSet;
 import java.util.HexFormat;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
+import java.util.HashSet;
 import java.util.Set;
-import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -44,19 +38,16 @@ public class ScheduleImportService {
   private final ScheduleImportRepository imports;
   private final ScheduleBlockMatcher blockMatcher;
   private final OfficialCalendarPdfParser calendarParser;
-  private final PasswordEncoder passwords;
 
   public ScheduleImportService(AcademicCatalogRepository academicCatalog,
       FacultyRepository faculties, SubjectRepository subjects, ScheduleImportRepository imports,
-      ScheduleBlockMatcher blockMatcher, OfficialCalendarPdfParser calendarParser,
-      PasswordEncoder passwords) {
+      ScheduleBlockMatcher blockMatcher, OfficialCalendarPdfParser calendarParser) {
     this.academicCatalog = academicCatalog;
     this.faculties = faculties;
     this.subjects = subjects;
     this.imports = imports;
     this.blockMatcher = blockMatcher;
     this.calendarParser = calendarParser;
-    this.passwords = passwords;
   }
 
   @Transactional
@@ -94,7 +85,7 @@ public class ScheduleImportService {
     long scheduleId = imports.replaceDraft(new DraftSource(groupId, periodId,
         cleanFilename(filename), checksum(pdfBytes), parsed.sourcePage(),
         parsed.sourcePageCount(), actorId));
-    ensureOfferings(parsed.slots(), facultyId, groupId, periodId);
+    synchronizeSubjects(parsed.slots());
     List<OfferingCandidate> offerings = imports.findOfferings(facultyId, groupId, periodId);
     for (ParsedScheduleSlot slot : parsed.slots()) {
       ScheduleBlockMatcher.Match match = blockMatcher.closest(slot, offerings);
@@ -208,35 +199,13 @@ public class ScheduleImportService {
     return faculty;
   }
 
-  private void ensureOfferings(List<ParsedScheduleSlot> slots, long facultyId, long groupId,
-      long periodId) {
+  private void synchronizeSubjects(List<ParsedScheduleSlot> slots) {
     List<Subject> availableSubjects = new ArrayList<>(subjects.findAll());
-    List<TeacherCandidate> availableTeachers = new ArrayList<>(imports.findTeachers());
-    Map<String, Subject> synchronizedSubjects = new LinkedHashMap<>();
-    Map<String, TeacherCandidate> synchronizedTeachers = new LinkedHashMap<>();
-    Set<Long> offeredSubjectIds = new HashSet<>();
-    imports.deactivateOfferings(facultyId, groupId, periodId);
+    Set<String> synchronizedSubjects = new HashSet<>();
     for (ParsedScheduleSlot slot : slots) {
       String subjectKey = subjectKey(slot);
-      Subject subject = synchronizedSubjects.get(subjectKey);
-      if (subject == null) {
-        subject = synchronizeSubject(slot, availableSubjects);
-        if (subject != null) {
-          synchronizedSubjects.put(subjectKey, subject);
-        }
-      }
-      String teacherName = canonicalTeacherName(slot.teacher());
-      String teacherKey = normalize(teacherName);
-      TeacherCandidate teacher = synchronizedTeachers.get(teacherKey);
-      if (teacher == null && !teacherKey.isBlank()) {
-        teacher = synchronizeTeacher(teacherName, availableTeachers);
-        synchronizedTeachers.put(teacherKey, teacher);
-      }
-      if (subject == null || teacher == null) {
-        continue;
-      }
-      if (offeredSubjectIds.add(subject.id())) {
-        imports.createOffering(facultyId, groupId, periodId, subject.id(), teacher.id());
+      if (!subjectKey.isBlank() && synchronizedSubjects.add(subjectKey)) {
+        synchronizeSubject(slot, availableSubjects);
       }
     }
   }
@@ -284,22 +253,6 @@ public class ScheduleImportService {
     return created;
   }
 
-  private TeacherCandidate synchronizeTeacher(String teacherName,
-      List<TeacherCandidate> available) {
-    TeacherCandidate existing = available.stream()
-        .filter(item -> normalize(canonicalTeacherName(item.name())).equals(normalize(teacherName)))
-        .findFirst().orElse(null);
-    if (existing != null) {
-      return existing;
-    }
-    String email = "horario." + checksum(normalize(teacherName)
-        .getBytes(StandardCharsets.UTF_8)).substring(0, 16) + "@upsin.edu.mx";
-    TeacherCandidate created = imports.createInactiveTeacher(teacherName, email,
-        passwords.encode(UUID.randomUUID().toString()));
-    available.add(created);
-    return created;
-  }
-
   private void replaceSubject(List<Subject> available, Subject replacement) {
     for (int index = 0; index < available.size(); index++) {
       if (available.get(index).id() == replacement.id()) {
@@ -337,12 +290,6 @@ public class ScheduleImportService {
       }
     }
     return String.join(" ", words);
-  }
-
-  private String canonicalTeacherName(String value) {
-    String clean = value == null ? "" : value.strip().replaceAll("\\s+", " ");
-    return clean.replaceFirst(
-        "(?i)^(ing|mc|m\\.c|lcda|lcdo|lic|dr|dra|mtro|mtra)\\.\\s+", "").strip();
   }
 
   private StudentGroup requireGroup(long id) {

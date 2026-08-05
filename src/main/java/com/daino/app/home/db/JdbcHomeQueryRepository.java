@@ -3,6 +3,8 @@ package com.daino.app.home.db;
 import com.daino.app.home.domain.HomeQueryRepository;
 import com.daino.app.user.domain.account.UserAccount;
 import java.time.LocalTime;
+import java.time.DayOfWeek;
+import java.util.Locale;
 import java.util.List;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
@@ -112,7 +114,8 @@ public class JdbcHomeQueryRepository implements HomeQueryRepository {
          ORDER BY ss.day_of_week, ss.start_time
          LIMIT 6
         """, (rs, row) -> new HomeItem(rs.getString("subject_text"),
-        rs.getString("day_of_week") + " · " + time(rs.getObject("start_time", LocalTime.class)),
+        dayLabel(rs.getString("day_of_week")) + " · "
+            + time(rs.getObject("start_time", LocalTime.class)),
         rs.getString("room") == null ? "Sin aula" : rs.getString("room")), userId);
     return new HomeSnapshot("Inicio del alumno", "Tu actividad académica en un solo lugar.",
         metrics, "Horario", schedule, "Avisos recientes", recentNotices(userId));
@@ -162,5 +165,28 @@ public class JdbcHomeQueryRepository implements HomeQueryRepository {
 
   private String time(LocalTime value) {
     return value == null ? "" : value.toString();
+  }
+
+  private String dayLabel(String value) {
+    if (value == null || value.isBlank()) {
+      return "Día sin definir";
+    }
+    String normalized = value.strip().toLowerCase(Locale.ROOT);
+    DayOfWeek day = switch (normalized) {
+      case "lunes", "monday" -> DayOfWeek.MONDAY;
+      case "martes", "tuesday" -> DayOfWeek.TUESDAY;
+      case "miercoles", "miércoles", "wednesday" -> DayOfWeek.WEDNESDAY;
+      case "jueves", "thursday" -> DayOfWeek.THURSDAY;
+      case "viernes", "friday" -> DayOfWeek.FRIDAY;
+      case "sabado", "sábado", "saturday" -> DayOfWeek.SATURDAY;
+      case "domingo", "sunday" -> DayOfWeek.SUNDAY;
+      default -> null;
+    };
+    if (day == null) {
+      return "Día sin definir";
+    }
+    String label = day.getDisplayName(java.time.format.TextStyle.FULL,
+        Locale.forLanguageTag("es-MX"));
+    return Character.toUpperCase(label.charAt(0)) + label.substring(1);
   }
 }

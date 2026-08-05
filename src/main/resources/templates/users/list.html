@@ -38,7 +38,7 @@
       <tr th:each="user : ${users.items}">
         <td th:text="${user.name}">Nombre</td>
         <td th:text="${user.email}">Correo</td>
-        <td th:text="${user.role}">Rol</td>
+        <td th:text="${user.role.label()}">Rol</td>
         <td th:text="${user.detail}">Detalle</td>
         <td><span th:class="${user.active ? 'badge badge-green':'badge badge-red'}"
                   th:text="${user.active?'Activo':'Inactivo'}">Estado</span></td>

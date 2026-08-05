@@ -31,7 +31,7 @@ class ScheduleSourceOfTruthTests {
   JdbcTemplate jdbc;
 
   @Test
-  void officialPdfSynchronizesCatalogAndCanPublishWithoutManualMapping() throws Exception {
+  void officialPdfNeverCreatesLoginAccountsAndCanPublishWithoutManualMapping() throws Exception {
     var administrator = users.findByEmail(InstitutionalEmail.of("admin@upsin.edu.mx"))
         .orElseThrow();
 
@@ -43,15 +43,15 @@ class ScheduleSourceOfTruthTests {
       assertThat(slot.subjectCode()).isEqualTo("SRC-1");
       assertThat(slot.subjectName()).isEqualTo("MATERIA FUENTE OFICIAL");
       assertThat(slot.teacher()).isEqualTo("Dra. Nueva Docente Prueba");
-      assertThat(slot.courseOfferingId()).isNotNull();
+      assertThat(slot.courseOfferingId()).isNull();
     });
     assertThat(schedule.hasPendingReview()).isFalse();
     assertThat(jdbc.queryForObject("SELECT name FROM subject WHERE code='SRC-1'", String.class))
         .isEqualTo("Materia Fuente Oficial");
     assertThat(jdbc.queryForObject("""
-        SELECT active FROM app_user
-         WHERE full_name='Nueva Docente Prueba' AND role='TEACHER'
-        """, Boolean.class)).isFalse();
+        SELECT COUNT(*) FROM app_user
+         WHERE full_name='Nueva Docente Prueba' OR email LIKE 'horario.%@upsin.edu.mx'
+        """, Long.class)).isZero();
 
     schedules.publish(scheduleId, administrator);
 

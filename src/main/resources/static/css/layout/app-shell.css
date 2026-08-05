@@ -268,6 +268,66 @@ html[data-theme="dark"] .theme-icon-sun {
   position: relative;
 }
 
+.topbar-search input {
+  width: 100%;
+  padding: 10px 16px;
+  border: 1.5px solid var(--border-subtle);
+  border-radius: 999px;
+  background: var(--bg-input);
+  color: var(--text-body);
+  font-size: 13.5px;
+}
+
+.topbar-search input:focus {
+  border-color: var(--secondary-blue);
+  background: var(--bg-surface-2);
+  outline: none;
+}
+
+.topbar-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.icon-btn {
+  width: 38px;
+  height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  padding: 0;
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  background: var(--bg-surface);
+  color: var(--text-heading);
+}
+
+.icon-btn:hover {
+  border-color: rgba(31, 107, 255, .3);
+  background: var(--bg-surface-2);
+}
+
+.icon-btn .dot {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--red);
+}
+
+.view-area {
+  width: 100%;
+  max-width: 1300px;
+  flex: 1;
+  margin: 0 auto;
+  padding: 26px 30px 60px;
+}
+
 .search-results {
   position: absolute;
   top: calc(100% + 8px);

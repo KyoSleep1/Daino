@@ -10,7 +10,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.YearMonth;
 import java.time.format.TextStyle;
-import java.time.temporal.TemporalAdjusters;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -22,6 +22,8 @@ import org.springframework.transaction.annotation.Transactional;
 public class CalendarApplicationService {
 
   private static final Locale SPANISH = Locale.forLanguageTag("es-MX");
+  private static final DateTimeFormatter FULL_DATE =
+      DateTimeFormatter.ofPattern("EEEE d 'de' MMMM", SPANISH);
   private final CalendarRepository calendar;
   private final Clock clock;
 
@@ -37,13 +39,16 @@ public class CalendarApplicationService {
 
   public MonthView month(Integer year, Integer month, UserAccount user) {
     YearMonth selected = selectedMonth(year, month);
-    LocalDate first = selected.atDay(1).with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
-    LocalDate last = selected.atEndOfMonth().with(TemporalAdjusters.nextOrSame(DayOfWeek.SUNDAY));
+    LocalDate first = selected.atDay(1);
+    LocalDate last = selected.atEndOfMonth();
     List<CalendarRepository.NoteItem> notes = calendar.notes(user.id(), first, last);
     List<CalendarRepository.SchedulePattern> patterns = calendar.schedulePatterns(user);
     List<DayView> days = new ArrayList<>();
     for (LocalDate date = first; !date.isAfter(last); date = date.plusDays(1)) {
-      days.add(day(date, selected, notes, patterns));
+      DayView current = day(date, selected, notes, patterns);
+      if (!current.notes().isEmpty() || !current.schedules().isEmpty()) {
+        days.add(current);
+      }
     }
     YearMonth previous = selected.minusMonths(1);
     YearMonth next = selected.plusMonths(1);
@@ -97,8 +102,10 @@ public class CalendarApplicationService {
         .map(pattern -> new ScheduleEvent(pattern.scheduleId(), pattern.start(), pattern.end(),
             pattern.subject(), pattern.teacher(), pattern.room(), pattern.group()))
         .toList();
-    return new DayView(date, date.getDayOfMonth(), YearMonth.from(date).equals(selected),
-        date.equals(LocalDate.now(clock)), dayNotes, events);
+    String weekday = capitalize(date.getDayOfWeek().getDisplayName(TextStyle.FULL, SPANISH));
+    String fullDate = capitalize(date.format(FULL_DATE));
+    return new DayView(date, date.getDayOfMonth(), weekday, fullDate,
+        YearMonth.from(date).equals(selected), date.equals(LocalDate.now(clock)), dayNotes, events);
   }
 
   private CalendarRepository.NoteDraft draft(String title, LocalDate date, LocalTime time,
@@ -145,7 +152,8 @@ public class CalendarApplicationService {
 
   }
 
-  public record DayView(LocalDate date, int number, boolean currentMonth, boolean today,
+  public record DayView(LocalDate date, int number, String weekdayLabel, String fullDateLabel,
+                        boolean currentMonth, boolean today,
                         List<CalendarRepository.NoteItem> notes, List<ScheduleEvent> schedules) {
 
   }

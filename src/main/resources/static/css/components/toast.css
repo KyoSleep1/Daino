@@ -42,6 +42,35 @@
   color: var(--text-heading);
 }
 
+.toast-content {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+  flex: 1;
+}
+
+.toast-close {
+  width: 26px;
+  height: 26px;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 19px;
+  line-height: 1;
+}
+
+.toast-close:hover,
+.toast-close:focus-visible {
+  background: var(--bg-surface-2);
+  color: var(--text-heading);
+  outline: none;
+}
+
 .toast span {
   font-size: 12px;
   color: var(--text-muted);

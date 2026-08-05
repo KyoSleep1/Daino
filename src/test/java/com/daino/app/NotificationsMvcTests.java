@@ -91,6 +91,31 @@ class NotificationsMvcTests {
         .andExpect(status().isForbidden());
   }
 
+  @Test
+  void teachersCanPublishToEveryoneOrOnlyTheirAssignedGroups() throws Exception {
+    mockMvc.perform(post("/notifications").with(csrf())
+            .with(user("luis.garcia@upsin.edu.mx").roles("TEACHER"))
+            .param("title", "Aviso general del profesor")
+            .param("message", "Mensaje dirigido a toda la comunidad")
+            .param("type", "general").param("targetType", "all"))
+        .andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/notifications"));
+
+    mockMvc.perform(post("/notifications").with(csrf())
+            .with(user("luis.garcia@upsin.edu.mx").roles("TEACHER"))
+            .param("title", "Aviso para mi grupo")
+            .param("message", "Mensaje dirigido al grupo asignado")
+            .param("type", "academic").param("targetType", "group").param("groupId", "2"))
+        .andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/notifications"));
+
+    mockMvc.perform(post("/notifications").with(csrf())
+            .with(user("luis.garcia@upsin.edu.mx").roles("TEACHER"))
+            .param("title", "Aviso para grupo ajeno")
+            .param("message", "Este aviso debe rechazarse")
+            .param("type", "academic").param("targetType", "group").param("groupId", "3"))
+        .andExpect(status().isOk())
+        .andExpect(content().string(containsString("Solo puedes enviar avisos")));
+  }
+
   private void create(String title, String targetType, String field, String value)
       throws Exception {
     mockMvc.perform(

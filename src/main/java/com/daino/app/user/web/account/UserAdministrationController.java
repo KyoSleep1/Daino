@@ -58,7 +58,7 @@ public class UserAdministrationController {
         redirect.addFlashAttribute("successMessage", "Usuario creado correctamente.");
         return "redirect:/admin/users/" + id + "/edit";
       } catch (DomainException ex) {
-        errors.reject("user", ex.getMessage());
+        rejectUser(errors, ex.getMessage());
       }
     }
     addFormModel(model, actor, form, false, null);
@@ -84,7 +84,7 @@ public class UserAdministrationController {
         redirect.addFlashAttribute("successMessage", "Usuario actualizado correctamente.");
         return "redirect:/admin/users";
       } catch (DomainException ex) {
-        errors.reject("user", ex.getMessage());
+        rejectUser(errors, ex.getMessage());
       }
     }
     addFormModel(model, actor, form, true, id);
@@ -110,5 +110,25 @@ public class UserAdministrationController {
     model.addAttribute("userId", id);
     model.addAttribute("faculties", users.faculties(actor));
     model.addAttribute("groups", users.groups(actor));
+  }
+
+  private void rejectUser(BindingResult errors, String message) {
+    String value = message == null ? "No se pudo guardar el usuario." : message;
+    String lower = value.toLowerCase(java.util.Locale.forLanguageTag("es-MX"));
+    if (lower.contains("contraseña")) {
+      errors.rejectValue("password", "user.password", value);
+    } else if (lower.contains("correo")) {
+      errors.rejectValue("email", "user.email", value);
+    } else if (lower.contains("nombre")) {
+      errors.rejectValue("name", "user.name", value);
+    } else if (lower.contains("grupo")) {
+      errors.rejectValue("groupId", "user.group", value);
+    } else if (lower.contains("facultad")) {
+      errors.rejectValue("facultyId", "user.faculty", value);
+    } else if (lower.contains("área")) {
+      errors.rejectValue("academicArea", "user.academicArea", value);
+    } else {
+      errors.reject("user", value);
+    }
   }
 }

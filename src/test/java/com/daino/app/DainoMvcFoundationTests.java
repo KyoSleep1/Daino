@@ -45,4 +45,13 @@ class DainoMvcFoundationTests {
     mockMvc.perform(get("/assets/logo.png"))
         .andExpect(status().isOk());
   }
+
+  @Test
+  void studentHomeTranslatesPersistedWeekdaysToSpanish() throws Exception {
+    mockMvc.perform(get("/home")
+            .with(user("2023500378@upsin.edu.mx").roles("STUDENT")))
+        .andExpect(status().isOk())
+        .andExpect(content().string(not(containsString("Friday"))))
+        .andExpect(content().string(not(containsString("Monday"))));
+  }
 }

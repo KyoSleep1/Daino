@@ -30,8 +30,10 @@ public class NotificationWebController {
 
   @GetMapping("/notifications")
   String list(@RequestParam(defaultValue = "1") int page, Authentication auth, Model model) {
+    var actor = current.require(auth);
     model.addAttribute("pageTitle", "Notificaciones");
-    model.addAttribute("notifications", notifications.list(current.require(auth), page));
+    model.addAttribute("notifications", notifications.list(actor, page));
+    model.addAttribute("canPublishNotifications", notifications.canPublish(actor));
     return "notifications/list";
   }
 
@@ -56,13 +58,13 @@ public class NotificationWebController {
     return "redirect:/notifications";
   }
 
-  @GetMapping("/admin/notifications/new")
+  @GetMapping({"/notifications/new", "/admin/notifications/new"})
   String createForm(Authentication auth, Model model) {
     addFormModel(model, current.require(auth), new NotificationForm());
     return "notifications/form";
   }
 
-  @PostMapping("/admin/notifications")
+  @PostMapping({"/notifications", "/admin/notifications"})
   String create(@Valid @ModelAttribute NotificationForm notificationForm, BindingResult errors,
       Authentication auth, Model model, RedirectAttributes redirect) {
     var actor = current.require(auth);
@@ -100,8 +102,12 @@ public class NotificationWebController {
       NotificationForm form) {
     model.addAttribute("pageTitle", "Nueva notificación");
     model.addAttribute("notificationForm", form);
-    model.addAttribute("users", notifications.users(actor));
-    model.addAttribute("faculties", notifications.faculties(actor));
+    boolean administrator = actor.role()
+        == com.daino.app.user.domain.account.UserRole.ADMIN;
+    model.addAttribute("publisherIsAdmin", administrator);
+    model.addAttribute("users", administrator ? notifications.users(actor) : java.util.List.of());
+    model.addAttribute("faculties",
+        administrator ? notifications.faculties(actor) : java.util.List.of());
     model.addAttribute("groups", notifications.groups(actor));
   }
 }

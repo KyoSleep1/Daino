@@ -8,15 +8,16 @@
     <h1 class="brand-name">Daino</h1>
     <h2 class="auth-title">Crear cuenta</h2>
 
-    <form method="post" novalidate th:action="@{/register}" th:object="${registrationForm}">
+    <form data-persist-form="crear-cuenta" method="post" novalidate th:action="@{/register}" th:object="${registrationForm}">
       <div class="auth-message error" th:if="${#fields.hasGlobalErrors()}">
         <p th:each="error : ${#fields.globalErrors()}" th:text="${error}">No fue posible crear la
           cuenta.</p>
       </div>
       <div class="field">
         <label for="name">Nombre completo</label>
-        <input autocomplete="name" id="name" placeholder="Ana Pérez García" th:classappend="${#fields.hasErrors('name')} ? 'invalid'"
+        <input autocomplete="name" id="name" placeholder="Nombre, apellido paterno y apellido materno" th:classappend="${#fields.hasErrors('name')} ? 'invalid'"
                th:field="*{name}" type="text">
+        <span class="field-hint">Escribe al menos 3 partes de tu nombre.</span>
         <span class="field-error" th:errors="*{name}"></span>
       </div>
       <div class="field">

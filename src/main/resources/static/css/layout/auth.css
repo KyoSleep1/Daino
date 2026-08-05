@@ -184,6 +184,16 @@
   background: var(--light-gray);
 }
 
+.pass-toggle:focus-visible {
+  background: var(--light-gray);
+  outline: 2px solid var(--secondary-blue);
+  outline-offset: 1px;
+}
+
+.pass-toggle .app-icon {
+  color: var(--secondary-blue-dark);
+}
+
 .role-select .role-pills {
   display: flex;
   gap: 8px;

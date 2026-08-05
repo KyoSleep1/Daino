@@ -4,7 +4,7 @@
 <body>
 <section class="view-fade">
   <div class="view-header">
-    <div><h1 th:text="${#temporals.format(day.date,'dd MMMM yyyy')}">Día</h1>
+    <div><h1 th:text="${day.fullDateLabel + ' de ' + day.date.year}">Día</h1>
       <p>Actividades visibles para tu cuenta.</p></div>
     <a class="btn btn-outline"
        th:href="@{/calendar(year=${day.date.year},month=${day.date.monthValue})}">Volver al mes</a>

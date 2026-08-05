@@ -43,7 +43,7 @@
                                 th:href="@{/admin/schedules/{id}/review(id=${item.id})}"><strong
         th:text="${item.group} + ' · ' + ${item.period}">Horario</strong><span
         th:text="${item.sourceFilename}">archivo.pdf</span><small
-        th:text="${item.status}">DRAFT</small></a></div>
+        th:text="${item.status.label()}">Borrador</small></a></div>
     <div class="empty-state" th:if="${#lists.isEmpty(recentSchedules)}">Todavía no hay horarios
       importados.
     </div>

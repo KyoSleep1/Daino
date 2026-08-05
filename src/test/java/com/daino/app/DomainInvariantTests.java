@@ -29,7 +29,7 @@ class DomainInvariantTests {
   void fullNameRejectsIncompleteNamesWithoutDependingOnHttp() {
     assertThatThrownBy(() -> FullName.of("Solo Nombre"))
         .isInstanceOf(DomainValidationException.class)
-        .hasMessageContaining("mínimo 3 palabras");
+        .hasMessageContaining("3 partes de tu nombre");
   }
 
   @Test

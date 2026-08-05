@@ -12,4 +12,12 @@ public enum ScheduleStatus {
   public String persistenceValue() {
     return name();
   }
+
+  public String label() {
+    return switch (this) {
+      case DRAFT -> "Borrador";
+      case PUBLISHED -> "Publicado";
+      case ARCHIVED -> "Archivado";
+    };
+  }
 }

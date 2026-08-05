@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="es"
-      th:replace="~{fragments/layout :: shell('Pagina no encontrada', 'status', ~{::section})}"
+      th:replace="~{fragments/layout :: shell('Página no encontrada', 'status', ~{::section})}"
       xmlns:th="http://www.thymeleaf.org">
 <body>
 <section class="empty-state">
-  <strong>Pagina no encontrada</strong>
+  <strong>Página no encontrada</strong>
   <p>La ruta solicitada no existe o fue movida.</p>
   <a class="btn btn-primary" th:href="@{/}">Volver al inicio</a>
 </section>

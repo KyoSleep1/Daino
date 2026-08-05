@@ -11,46 +11,48 @@
     <a class="btn btn-primary" th:href="@{/admin/subjects/new}" th:if="${isAdmin}">Nueva materia</a>
   </div>
 
-  <div class="grid grid-4">
-    <article class="card stat-card" th:classappend="${' stat-' + metric.tone}"
-             th:each="metric : ${home.metrics}">
-      <span class="stat-label" th:text="${metric.label}">Métrica</span>
-      <strong class="stat-value" th:text="${metric.value}">0</strong>
-    </article>
-  </div>
+  <section class="home-overview" aria-labelledby="overview-title">
+    <h2 id="overview-title">Resumen</h2>
+    <dl class="home-metrics">
+      <div th:each="metric : ${home.metrics}">
+        <dt th:text="${metric.label}">Métrica</dt>
+        <dd th:text="${metric.value}">0</dd>
+      </div>
+    </dl>
+  </section>
 
-  <div class="widget-grid home-widgets">
-    <article class="widget-card">
-      <h3 th:text="${home.primaryTitle}">Actividad</h3>
-      <div class="list-row" th:each="item : ${home.primaryItems}">
-        <span class="home-list-icon"><svg aria-hidden="true" class="app-icon"><use href="#icon-book"></use></svg></span>
-        <span class="list-row-main">
+  <div class="home-sections">
+    <section class="home-section">
+      <h2 th:text="${home.primaryTitle}">Actividad</h2>
+      <div class="home-activity-list" th:if="${!#lists.isEmpty(home.primaryItems)}">
+        <article class="home-activity-row" th:each="item : ${home.primaryItems}">
+          <span class="home-activity-main">
           <strong th:text="${item.title}">Título</strong>
           <span th:text="${item.subtitle}">Descripción</span>
-        </span>
-        <span class="badge badge-blue" th:text="${item.meta}">Dato</span>
+          </span>
+          <small th:text="${item.meta}">Dato</small>
+        </article>
       </div>
-      <div class="widget-empty" th:if="${#lists.isEmpty(home.primaryItems)}">
-        <span class="widget-empty-ico"><svg aria-hidden="true" class="app-icon"><use href="#icon-book"></use></svg></span>
-        No hay actividad para mostrar.
+      <div class="home-empty" th:if="${#lists.isEmpty(home.primaryItems)}">
+        No hay actividad pendiente.
       </div>
-    </article>
+    </section>
 
-    <article class="widget-card">
-      <h3 th:text="${home.secondaryTitle}">Avisos</h3>
-      <div class="list-row" th:each="item : ${home.secondaryItems}">
-        <span class="home-list-icon notice"><svg aria-hidden="true" class="app-icon"><use href="#icon-bell"></use></svg></span>
-        <span class="list-row-main">
+    <section class="home-section">
+      <h2 th:text="${home.secondaryTitle}">Avisos</h2>
+      <div class="home-activity-list" th:if="${!#lists.isEmpty(home.secondaryItems)}">
+        <article class="home-activity-row" th:each="item : ${home.secondaryItems}">
+          <span class="home-activity-main">
           <strong th:text="${item.title}">Título</strong>
           <span th:text="${item.subtitle}">Descripción</span>
-        </span>
-        <span class="badge badge-amber" th:text="${item.meta}">Dato</span>
+          </span>
+          <small th:text="${item.meta}">Dato</small>
+        </article>
       </div>
-      <div class="widget-empty" th:if="${#lists.isEmpty(home.secondaryItems)}">
-        <span class="widget-empty-ico"><svg aria-hidden="true" class="app-icon"><use href="#icon-bell"></use></svg></span>
+      <div class="home-empty" th:if="${#lists.isEmpty(home.secondaryItems)}">
         No tienes avisos recientes.
       </div>
-    </article>
+    </section>
   </div>
 </section>
 </body>

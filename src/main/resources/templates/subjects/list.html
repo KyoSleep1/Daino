@@ -28,8 +28,9 @@
     <a class="btn btn-ghost" th:href="@{/subjects}">Limpiar</a>
   </form>
 
-  <p class="result-count" th:text="${subjects.totalItems + ' materias encontradas'}">0 materias
-    encontradas</p>
+  <p class="result-count"
+     th:text="${subjects.totalItems == 1 ? '1 materia encontrada' : subjects.totalItems + ' materias encontradas'}">
+    0 materias encontradas</p>
 
   <div class="grid grid-3" th:if="${!#lists.isEmpty(subjects.items)}">
     <article class="entity-card" th:each="subject : ${subjects.items}">
@@ -45,7 +46,8 @@
          th:text="${#strings.isEmpty(subject.description) ? 'Sin descripción.' : subject.description}">
         Descripción</p>
       <div class="entity-tags">
-        <span class="badge badge-blue" th:text="${subject.credits + ' créditos'}">0 créditos</span>
+        <span class="badge badge-blue"
+              th:text="${subject.credits == 1 ? '1 crédito' : subject.credits + ' créditos'}">0 créditos</span>
         <span th:class="${subject.active ? 'badge badge-green' : 'badge badge-red'}"
               th:text="${subject.active ? 'Activa' : 'Inactiva'}">Activa</span>
       </div>

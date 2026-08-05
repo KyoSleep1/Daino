@@ -34,12 +34,14 @@
     <a class="btn btn-ghost" th:href="@{/teachers}">Limpiar</a>
   </form>
 
-  <p class="result-count" th:text="${teachers.totalItems + ' profesores encontrados'}">0
-    profesores</p>
+  <p class="result-count"
+     th:text="${teachers.totalItems == 1 ? '1 profesor encontrado' : teachers.totalItems + ' profesores encontrados'}">
+    0 profesores</p>
   <div class="grid grid-3" th:if="${!#lists.isEmpty(teachers.items)}">
     <article class="entity-card" th:each="teacher : ${teachers.items}">
       <div class="entity-top">
-        <span class="avatar-lg" th:text="${#strings.substring(teacher.name, 0, 1)}">P</span>
+        <span class="avatar-lg" th:classappend="${' avatar-tone-' + (teacher.id % 4)}"
+              th:text="${#strings.substring(teacher.name, 0, 1)}">P</span>
         <div>
           <strong th:text="${teacher.name}">Profesor</strong>
           <span th:text="${teacher.academicArea}">Academia</span>
@@ -49,7 +51,8 @@
          th:text="${#strings.isEmpty(teacher.subjects) ? 'Sin materias asignadas.' : teacher.subjects}">
         Materias</p>
       <div class="entity-tags">
-        <span class="badge badge-blue" th:text="${teacher.groupCount + ' grupos'}">0 grupos</span>
+        <span class="badge badge-blue"
+              th:text="${teacher.groupCount == 1 ? '1 grupo' : teacher.groupCount + ' grupos'}">0 grupos</span>
         <span th:class="${teacher.active ? 'badge badge-green' : 'badge badge-red'}"
               th:text="${teacher.active ? 'Activo' : 'Inactivo'}">Activo</span>
       </div>

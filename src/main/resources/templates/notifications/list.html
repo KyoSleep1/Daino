@@ -11,8 +11,8 @@
       <form method="post" th:action="@{/notifications/read-all}">
         <button class="btn btn-outline">Marcar todas como leídas</button>
       </form>
-      <a class="btn btn-primary" th:href="@{/admin/notifications/new}" th:if="${isAdmin}">Nueva
-        notificación</a></div>
+      <a class="btn btn-primary" th:href="@{/notifications/new}" th:if="${canPublishNotifications}">Nuevo
+        aviso</a></div>
   </div>
   <div class="card mail-list"><a class="mail-item" th:classappend="${!item.read}?' unread'"
                                  th:each="item:${notifications.items}"

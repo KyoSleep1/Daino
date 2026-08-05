@@ -32,7 +32,9 @@ public class WebAuthController {
   }
 
   @GetMapping("/login")
-  String login(Authentication authentication, HttpSession session, Model model) {
+  String login(Authentication authentication, HttpSession session, Model model,
+      @RequestParam(required = false) String error) {
+    model.addAttribute("loginError", error != null);
     return authentication != null && authentication.isAuthenticated()
         ? "redirect:/"
         : loginView(session, model);
@@ -65,7 +67,7 @@ public class WebAuthController {
             registrationForm.getPassword(), registrationForm.getConfirmPassword(),
             registrationForm.getFacultyId(), registrationForm.getGroup());
       } catch (DomainException ex) {
-        errors.reject("registration", ex.getMessage());
+        rejectRegistration(errors, ex.getMessage());
       }
     }
     if (errors.hasErrors()) {
@@ -147,7 +149,7 @@ public class WebAuthController {
         auth.resetPassword(resetPasswordForm.getEmail(), resetPasswordForm.getCode(),
             resetPasswordForm.getPassword(), resetPasswordForm.getConfirmPassword());
       } catch (DomainException ex) {
-        errors.reject("reset", ex.getMessage());
+        rejectPasswordReset(errors, ex.getMessage());
       }
     }
     if (errors.hasErrors()) {
@@ -161,5 +163,41 @@ public class WebAuthController {
   private void addRegistrationCatalogs(Model model) {
     model.addAttribute("faculties", registrationCatalog.activeFaculties());
     model.addAttribute("groups", registrationCatalog.activeGroups());
+  }
+
+  private void rejectRegistration(BindingResult errors, String message) {
+    String value = message == null ? "No fue posible crear la cuenta." : message;
+    String lower = value.toLowerCase(java.util.Locale.forLanguageTag("es-MX"));
+    if (lower.contains("no coinciden")) {
+      errors.rejectValue("confirmPassword", "registration.confirmPassword", value);
+    } else if (lower.contains("contraseña")) {
+      errors.rejectValue("password", "registration.password", value);
+    } else if (lower.contains("nombre")) {
+      errors.rejectValue("name", "registration.name", value);
+    } else if (lower.contains("correo") || lower.contains("matrícula")) {
+      errors.rejectValue("email", "registration.email", value);
+    } else if (lower.contains("carrera")) {
+      errors.rejectValue("facultyId", "registration.faculty", value);
+    } else if (lower.contains("grupo")) {
+      errors.rejectValue("group", "registration.group", value);
+    } else {
+      errors.reject("registration", value);
+    }
+  }
+
+  private void rejectPasswordReset(BindingResult errors, String message) {
+    String value = message == null ? "No fue posible restablecer la contraseña." : message;
+    String lower = value.toLowerCase(java.util.Locale.forLanguageTag("es-MX"));
+    if (lower.contains("no coinciden")) {
+      errors.rejectValue("confirmPassword", "reset.confirmPassword", value);
+    } else if (lower.contains("contraseña")) {
+      errors.rejectValue("password", "reset.password", value);
+    } else if (lower.contains("código")) {
+      errors.rejectValue("code", "reset.code", value);
+    } else if (lower.contains("correo")) {
+      errors.rejectValue("email", "reset.email", value);
+    } else {
+      errors.reject("reset", value);
+    }
   }
 }

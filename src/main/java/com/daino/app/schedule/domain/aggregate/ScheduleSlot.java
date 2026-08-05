@@ -3,6 +3,8 @@ package com.daino.app.schedule.domain.aggregate;
 import com.daino.app.shared.domain.DomainValidationException;
 import java.time.DayOfWeek;
 import java.time.LocalTime;
+import java.time.format.TextStyle;
+import java.util.Locale;
 
 public final class ScheduleSlot {
 
@@ -65,6 +67,11 @@ public final class ScheduleSlot {
 
   public DayOfWeek day() {
     return day;
+  }
+
+  public String dayLabel() {
+    String label = day.getDisplayName(TextStyle.FULL, Locale.forLanguageTag("es-MX"));
+    return Character.toUpperCase(label.charAt(0)) + label.substring(1);
   }
 
   public LocalTime startTime() {

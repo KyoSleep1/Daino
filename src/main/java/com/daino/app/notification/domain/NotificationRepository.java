@@ -27,7 +27,9 @@ public interface NotificationRepository {
 
   List<RecipientOption> faculties();
 
-  List<RecipientOption> groups();
+  List<RecipientOption> groups(Long teacherId);
+
+  boolean isGroupAssignedToTeacher(long groupId, long teacherId);
 
   record NotificationItem(long id, String type, String sender, String title, String preview,
                           boolean read, LocalDateTime createdAt) {
