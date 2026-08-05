@@ -12,6 +12,8 @@ import org.springframework.security.web.SecurityFilterChain;
 @EnableWebSecurity
 public class SecurityConfig {
 
+  public static final String LOGIN_EMAIL_ATTRIBUTE = "daino.login.email";
+
   @Bean
   PasswordEncoder passwordEncoder() {
     return new BCryptPasswordEncoder();
@@ -34,7 +36,13 @@ public class SecurityConfig {
             .usernameParameter("email")
             .passwordParameter("password")
             .defaultSuccessUrl("/", true)
-            .failureUrl("/login?error")
+            .failureHandler((request, response, exception) -> {
+              String email = request.getParameter("email");
+              if (email != null && !email.isBlank()) {
+                request.getSession(true).setAttribute(LOGIN_EMAIL_ATTRIBUTE, email.strip());
+              }
+              response.sendRedirect(request.getContextPath() + "/login?error");
+            })
             .permitAll())
         .logout(logout -> logout
             .logoutUrl("/logout")

@@ -49,6 +49,7 @@ class WebAuthenticationTests {
     mockMvc.perform(get("/login"))
         .andExpect(status().isOk())
         .andExpect(content().string(containsString("Inicia sesión para continuar")))
+        .andExpect(content().string(containsString("/js/auth.js")))
         .andExpect(content().string(containsString("name=\"_csrf\"")));
     mockMvc.perform(get("/register"))
         .andExpect(status().isOk())
@@ -94,6 +95,27 @@ class WebAuthenticationTests {
         .andExpect(status().is3xxRedirection())
         .andExpect(redirectedUrl("/login?logout"))
         .andExpect(unauthenticated());
+  }
+
+  @Test
+  void failedLoginKeepsTheEmailButNeverRepopulatesThePassword() throws Exception {
+    String email = "fallo.login@upsin.edu.mx";
+    insertUser(email, "Correcta123");
+
+    MvcResult failedLogin = mockMvc.perform(post("/login").with(csrf())
+            .param("email", email)
+            .param("password", "Incorrecta123"))
+        .andExpect(status().is3xxRedirection())
+        .andExpect(redirectedUrl("/login?error"))
+        .andReturn();
+
+    mockMvc.perform(get("/login?error").session(
+            (org.springframework.mock.web.MockHttpSession) failedLogin.getRequest()
+                .getSession(false)))
+        .andExpect(status().isOk())
+        .andExpect(content().string(containsString("value=\"" + email + "\"")))
+        .andExpect(content().string(org.hamcrest.Matchers.not(
+            containsString("Incorrecta123"))));
   }
 
   @Test

@@ -230,8 +230,8 @@
 .topbar {
   height: var(--topbar-h);
   flex-shrink: 0;
-  background: #fff;
-  border-bottom: 1px solid #e8ecf1;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-subtle);
   display: flex;
   align-items: center;
   gap: 14px;
@@ -273,7 +273,7 @@ html[data-theme="dark"] .theme-icon-sun {
   top: calc(100% + 8px);
   left: 0;
   right: 0;
-  background: #fff;
+  background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-m);
   box-shadow: var(--shadow-modal);
@@ -291,7 +291,7 @@ html[data-theme="dark"] .theme-icon-sun {
   font-size: 10.5px;
   text-transform: uppercase;
   letter-spacing: .4px;
-  color: var(--muted-gray);
+  color: var(--text-muted);
   font-weight: 700;
   padding: 4px 10px;
 }
@@ -312,13 +312,13 @@ html[data-theme="dark"] .theme-icon-sun {
 }
 
 .search-result-item span.res-sub {
-  color: var(--muted-gray);
+  color: var(--text-muted);
   font-size: 11.5px;
 }
 
 .search-empty {
   padding: 18px;
   text-align: center;
-  color: var(--muted-gray);
+  color: var(--text-muted);
   font-size: 13px;
 }

@@ -3,6 +3,7 @@ package com.daino.app.auth.web;
 import com.daino.app.auth.service.AuthService;
 import com.daino.app.auth.service.RegistrationCatalogService;
 import com.daino.app.shared.domain.DomainException;
+import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
@@ -31,10 +32,19 @@ public class WebAuthController {
   }
 
   @GetMapping("/login")
-  String login(Authentication authentication) {
+  String login(Authentication authentication, HttpSession session, Model model) {
     return authentication != null && authentication.isAuthenticated()
         ? "redirect:/"
-        : "auth/login";
+        : loginView(session, model);
+  }
+
+  private String loginView(HttpSession session, Model model) {
+    Object email = session.getAttribute(com.daino.app.config.SecurityConfig.LOGIN_EMAIL_ATTRIBUTE);
+    if (email instanceof String value && !value.isBlank()) {
+      model.addAttribute("loginEmail", value);
+      session.removeAttribute(com.daino.app.config.SecurityConfig.LOGIN_EMAIL_ATTRIBUTE);
+    }
+    return "auth/login";
   }
 
   @GetMapping("/register")

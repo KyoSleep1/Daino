@@ -15,7 +15,7 @@
 }
 
 .cal-nav button {
-  background: var(--light-gray);
+  background: var(--bg-surface-2);
   border: none;
   width: 34px;
   height: 34px;
@@ -28,7 +28,7 @@
 }
 
 .cal-nav button:hover {
-  background: #e5eaf1;
+  background: rgba(31, 107, 255, .12);
 }
 
 .cal-nav strong {
@@ -49,18 +49,18 @@
   text-align: center;
   font-size: 11px;
   font-weight: 700;
-  color: var(--muted-gray);
+  color: var(--text-muted);
   padding-bottom: 6px;
   text-transform: uppercase;
 }
 
 .cal-cell {
-  background: #fff;
+  background: var(--bg-surface);
   border-radius: 10px;
   min-height: 90px;
   padding: 8px 6px;
   font-size: 12px;
-  color: var(--muted-gray);
+  color: var(--text-muted);
   border: 1.5px solid transparent;
   position: relative;
   cursor: pointer;
@@ -129,7 +129,7 @@
 
 .schedule-head p {
   font-size: 12.5px;
-  color: var(--muted-gray);
+  color: var(--text-muted);
   margin-top: 3px;
 }
 
@@ -158,13 +158,13 @@
   grid-template-columns:86px repeat(5, minmax(132px, 1fr));
   gap: 1px;
   overflow: auto;
-  background: #dce3ed;
-  border: 1px solid #dce3ed;
+  background: var(--border-subtle);
+  border: 1px solid var(--border-subtle);
   border-radius: 8px;
 }
 
 .schedule-corner, .schedule-day, .schedule-time, .schedule-slot {
-  background: #fff;
+  background: var(--bg-surface);
   min-width: 0;
 }
 
@@ -196,7 +196,7 @@
 
 .schedule-time span {
   font-weight: 600;
-  color: var(--muted-gray);
+  color: var(--text-muted);
 }
 
 .schedule-slot {
@@ -224,7 +224,7 @@
 
 .schedule-slot small {
   font-size: 10.5px;
-  color: var(--muted-gray);
+  color: var(--text-muted);
   line-height: 1.15;
   display: -webkit-box;
   -webkit-line-clamp: 2;

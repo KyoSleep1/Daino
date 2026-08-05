@@ -20,7 +20,8 @@
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%) scale(.94);
-  background: #fff;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-l);
   box-shadow: var(--shadow-modal);
   z-index: 101;
@@ -63,11 +64,11 @@
   height: 30px;
   border-radius: 50%;
   font-size: 14px;
-  color: var(--muted-gray);
+  color: var(--text-muted);
 }
 
 .modal-close:hover {
-  background: #e5eaf1;
+  background: var(--bg-surface-2);
 }
 
 .modal-body {

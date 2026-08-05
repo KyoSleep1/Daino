@@ -68,19 +68,6 @@ html[data-theme="dark"] .mail-item:hover {
   background: var(--bg-surface);
 }
 
-html[data-theme="dark"] .toast {
-  background: #fff;
-  border-color: #fff;
-}
-
-html[data-theme="dark"] .toast strong {
-  color: var(--primary-blue);
-}
-
-html[data-theme="dark"] .toast span {
-  color: var(--muted-gray);
-}
-
 html[data-theme="dark"] .topbar {
   border-bottom-color: var(--border-subtle);
 }

@@ -25,7 +25,8 @@
               th:text="${faculty.label}" th:value="${faculty.id}">Facultad
       </option>
     </select>
-    <label class="filter-check" th:if="${isStudent}">
+    <label class="filter-check" th:classappend="${filter.mineOnly} ? ' active-filter'"
+           th:if="${isStudent}">
       <input name="mine" th:checked="${filter.mineOnly}" type="checkbox" value="true">
       Mis profesores
     </label>

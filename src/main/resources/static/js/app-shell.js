@@ -1,4 +1,6 @@
 (() => {
+  sessionStorage.removeItem("daino.login.pending-password");
+
   const sidebar = document.getElementById("sidebar");
   const overlay = document.getElementById("sidebar-overlay");
   const openButton = document.getElementById("menu-btn");

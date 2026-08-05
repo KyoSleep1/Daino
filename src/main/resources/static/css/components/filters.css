@@ -12,8 +12,9 @@
   min-width: 180px;
   padding: 10px 16px;
   border-radius: 999px;
-  border: 1.5px solid #e3e7ee;
-  background: #fff;
+  border: 1.5px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-body);
   font-size: 13.5px;
 }
 
@@ -25,10 +26,10 @@
 .filter-bar select {
   padding: 10px 14px;
   border-radius: 999px;
-  border: 1.5px solid #e3e7ee;
-  background: #fff;
+  border: 1.5px solid var(--border-subtle);
+  background: var(--bg-surface);
   font-size: 13px;
-  color: var(--muted-gray);
+  color: var(--text-muted);
   font-weight: 600;
 }
 

@@ -32,6 +32,7 @@ class DainoMvcFoundationTests {
         .andExpect(content().string(containsString("/assets/logo.png")))
         .andExpect(content().string(containsString("sidebar")))
         .andExpect(content().string(containsString("topbar")))
+        .andExpect(content().string(not(containsString(">Actualizado</span>"))))
         .andExpect(content().string(not(containsString("page-loader.js"))));
   }
 

@@ -20,7 +20,7 @@
               th:value="${faculty.id}">Facultad
       </option>
     </select>
-    <label class="filter-check">
+    <label class="filter-check" th:classappend="${filter.mineOnly} ? ' active-filter'">
       <input name="mine" th:checked="${filter.mineOnly}" type="checkbox" value="true">
       Mis materias
     </label>

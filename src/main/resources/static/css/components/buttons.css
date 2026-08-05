@@ -52,7 +52,7 @@
 
 .btn-ghost {
   background: transparent;
-  color: var(--muted-gray);
+  color: var(--text-muted);
 }
 
 .btn-ghost:hover {

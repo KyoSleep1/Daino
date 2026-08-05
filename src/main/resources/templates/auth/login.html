@@ -15,11 +15,12 @@
     <div class="auth-message success" th:if="${successMessage}" th:text="${successMessage}"></div>
     <div class="auth-message info" th:if="${infoMessage}" th:text="${infoMessage}"></div>
 
-    <form method="post" th:action="@{/login}">
+    <form data-login-form method="post" th:action="@{/login}">
       <div class="field">
         <label for="email">Correo institucional</label>
         <input autocomplete="username" autofocus id="email" name="email"
-               placeholder="ana.perez@upsin.edu.mx" required type="email">
+               placeholder="ana.perez@upsin.edu.mx" required th:value="${loginEmail ?: ''}"
+               type="email">
       </div>
       <div class="field">
         <label for="password">Contraseña</label>

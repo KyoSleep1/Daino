@@ -10,7 +10,7 @@
 }
 
 .toast {
-  background: #fff;
+  background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-s);
   box-shadow: var(--shadow-card);
@@ -112,6 +112,6 @@
 }
 
 .status-view p {
-  color: var(--muted-gray);
+  color: var(--text-muted);
   margin: 0 0 20px;
 }

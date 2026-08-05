@@ -36,7 +36,7 @@
   display: inline-block;
   transition: transform .2s var(--ease);
   font-size: 11px;
-  color: var(--muted-gray);
+  color: var(--text-muted);
 }
 
 .dsel.open .dsel-chevron {
