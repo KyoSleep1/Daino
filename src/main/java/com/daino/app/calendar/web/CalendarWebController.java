@@ -31,15 +31,19 @@ public class CalendarWebController {
   }
 
   @GetMapping("/calendar")
-  String month(@RequestParam(required = false) Integer year,
-      @RequestParam(required = false) Integer month,
-      @RequestParam(required = false) Long editNote,
+  String week(Authentication authentication, Model model) {
+    model.addAttribute("pageTitle", "Horario");
+    model.addAttribute("calendar", calendar.week(current.require(authentication)));
+    return "calendar/index";
+  }
+
+  @GetMapping("/calendar/notes")
+  String notes(@RequestParam(required = false) Long editNote,
       Authentication authentication, Model model) {
     UserAccount user = current.require(authentication);
-    NoteForm form =
-        editNote == null ? new NoteForm() : NoteForm.from(calendar.note(editNote, user));
-    addMonthModel(model, year, month, editNote, form, user);
-    return "calendar/index";
+    addNotesModel(model, editNote, editNote == null ? new NoteForm()
+        : NoteForm.from(calendar.note(editNote, user)), user);
+    return "calendar/notes";
   }
 
   @GetMapping("/calendar/day/{date}")
@@ -58,14 +62,13 @@ public class CalendarWebController {
       try {
         calendar.createNote(form.getTitle(), form.getDate(), form.getTime(), form.getInfo(), user);
         redirect.addFlashAttribute("successMessage", "Nota creada correctamente.");
-        return redirectToMonth(form.getDate());
+        return "redirect:/calendar/notes";
       } catch (DomainValidationException exception) {
         errors.reject("note", exception.getMessage());
       }
     }
-    LocalDate selected = form.getDate() == null ? LocalDate.now() : form.getDate();
-    addMonthModel(model, selected.getYear(), selected.getMonthValue(), null, form, user);
-    return "calendar/index";
+    addNotesModel(model, null, form, user);
+    return "calendar/notes";
   }
 
   @PostMapping("/notes/{id}")
@@ -78,14 +81,13 @@ public class CalendarWebController {
         calendar.updateNote(id, form.getTitle(), form.getDate(), form.getTime(),
             form.getInfo(), user);
         redirect.addFlashAttribute("successMessage", "Nota actualizada correctamente.");
-        return redirectToMonth(form.getDate());
+        return "redirect:/calendar/notes";
       } catch (DomainValidationException exception) {
         errors.reject("note", exception.getMessage());
       }
     }
-    LocalDate selected = form.getDate() == null ? LocalDate.now() : form.getDate();
-    addMonthModel(model, selected.getYear(), selected.getMonthValue(), id, form, user);
-    return "calendar/index";
+    addNotesModel(model, id, form, user);
+    return "calendar/notes";
   }
 
   @PostMapping("/notes/{id}/delete")
@@ -93,20 +95,15 @@ public class CalendarWebController {
       RedirectAttributes redirect) {
     calendar.deleteNote(id, current.require(authentication));
     redirect.addFlashAttribute("successMessage", "Nota eliminada correctamente.");
-    return "redirect:/calendar";
+    return "redirect:/calendar/notes";
   }
 
-  private void addMonthModel(Model model, Integer year, Integer month, Long editingNoteId,
-      NoteForm form, UserAccount user) {
-    model.addAttribute("pageTitle", "Calendario");
-    model.addAttribute("calendar", calendar.month(year, month, user));
+  private void addNotesModel(Model model, Long editingNoteId, NoteForm form, UserAccount user) {
+    model.addAttribute("pageTitle", "Notas personales");
+    model.addAttribute("notes", calendar.notes(user));
     if (!model.containsAttribute("noteForm")) {
       model.addAttribute("noteForm", form);
     }
     model.addAttribute("editingNoteId", editingNoteId);
-  }
-
-  private String redirectToMonth(LocalDate date) {
-    return "redirect:/calendar?year=" + date.getYear() + "&month=" + date.getMonthValue();
   }
 }

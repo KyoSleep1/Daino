@@ -48,17 +48,25 @@ class CalendarMvcTests {
   }
 
   @Test
-  void monthIsGeneratedForQueryAndShowsOnlyVisibleNotesAndSchedule() throws Exception {
+  void weeklyScheduleShowsOnlyClassDaysAndNotesStaySeparate() throws Exception {
     jdbc.update(
         "INSERT INTO user_note (user_id,title,note_date,note_time,info) VALUES (3,'Nota privada de Ana','2026-07-06','10:00','Propia')");
     jdbc.update(
         "INSERT INTO user_note (user_id,title,note_date,note_time,info) VALUES (2,'Nota privada del profesor','2026-07-06','11:00','Ajena')");
 
-    mockMvc.perform(get("/calendar?year=2026&month=7")
+    mockMvc.perform(get("/calendar")
             .with(user("2023500378@upsin.edu.mx").roles("STUDENT")))
-        .andExpect(status().isOk()).andExpect(content().string(containsString("Julio 2026")))
-        .andExpect(content().string(containsString("Nota privada de Ana")))
+        .andExpect(status().isOk()).andExpect(content().string(containsString("Horario de clases")))
         .andExpect(content().string(containsString("Bases De Datos")))
+        .andExpect(content().string(containsString("Lunes")))
+        .andExpect(content().string(not(containsString("Sábado"))))
+        .andExpect(content().string(not(containsString("Siguiente"))))
+        .andExpect(content().string(not(containsString("Nota privada de Ana"))))
+        .andExpect(content().string(not(containsString("Nota privada del profesor"))));
+    mockMvc.perform(get("/calendar/notes")
+            .with(user("2023500378@upsin.edu.mx").roles("STUDENT")))
+        .andExpect(status().isOk())
+        .andExpect(content().string(containsString("Nota privada de Ana")))
         .andExpect(content().string(not(containsString("Nota privada del profesor"))));
     mockMvc.perform(get("/calendar/day/2026-07-06")
             .with(user("2023500378@upsin.edu.mx").roles("STUDENT")))
@@ -75,7 +83,7 @@ class CalendarMvcTests {
             .param("title", "Preparar exposición").param("date", "2026-07-12")
             .param("time", "14:30").param("info", "Revisar rúbrica"))
         .andExpect(status().is3xxRedirection())
-        .andExpect(redirectedUrl("/calendar?year=2026&month=7"));
+        .andExpect(redirectedUrl("/calendar/notes"));
     Long id = jdbc.queryForObject("SELECT id FROM user_note WHERE title='Preparar exposición'",
         Long.class);
     mockMvc.perform(post("/notes/{id}", id).with(csrf())

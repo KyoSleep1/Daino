@@ -30,7 +30,12 @@
       <a class="nav-item" th:classappend="${activePage == 'calendar'} ? ' active'"
          th:href="@{/calendar}">
         <span class="nav-ico"><svg class="app-icon"><use href="#icon-calendar"></use></svg></span>
-        Calendario
+        Horario
+      </a>
+      <a class="nav-item" th:classappend="${activePage == 'notes'} ? ' active'"
+         th:href="@{/calendar/notes}">
+        <span class="nav-ico"><svg class="app-icon"><use href="#icon-clipboard"></use></svg></span>
+        Notas
       </a>
       <a class="nav-item" th:classappend="${activePage == 'notifications'} ? ' active'"
          th:href="@{/notifications}">

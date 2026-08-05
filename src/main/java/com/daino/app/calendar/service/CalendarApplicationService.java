@@ -12,9 +12,11 @@ import java.time.YearMonth;
 import java.time.format.TextStyle;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
-import java.util.stream.IntStream;
+import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -38,26 +40,39 @@ public class CalendarApplicationService {
     this.clock = clock;
   }
 
-  public MonthView month(Integer year, Integer month, UserAccount user) {
-    YearMonth selected = selectedMonth(year, month);
-    LocalDate first = selected.atDay(1);
-    LocalDate last = selected.atEndOfMonth();
-    List<CalendarRepository.NoteItem> notes = calendar.notes(user.id(), first, last);
-    List<CalendarRepository.SchedulePattern> patterns = calendar.schedulePatterns(user);
-    List<DayView> days = new ArrayList<>();
-    for (LocalDate date = first; !date.isAfter(last); date = date.plusDays(1)) {
-      days.add(day(date, selected, notes, patterns));
-    }
-    int leadingBlankDays = (first.getDayOfWeek().getValue() + 6) % 7;
-    int trailingBlankDays = (7 - ((leadingBlankDays + days.size()) % 7)) % 7;
-    YearMonth previous = selected.minusMonths(1);
-    YearMonth next = selected.plusMonths(1);
-    String title = capitalize(selected.getMonth().getDisplayName(TextStyle.FULL, SPANISH))
-        + " " + selected.getYear();
-    return new MonthView(selected.getYear(), selected.getMonthValue(), title,
-        previous.getYear(), previous.getMonthValue(), next.getYear(), next.getMonthValue(),
-        !days.stream().noneMatch(DayView::hasActivity), blankCells(leadingBlankDays),
-        blankCells(trailingBlankDays), days);
+  public WeeklyView week(UserAccount user) {
+    LocalDate today = LocalDate.now(clock);
+    List<ScheduleEvent> events = calendar.schedulePatterns(user).stream()
+        .filter(pattern -> pattern.day().getValue() <= DayOfWeek.FRIDAY.getValue())
+        .filter(pattern -> activeOn(pattern, today))
+        .map(this::event)
+        .sorted(Comparator.comparing(ScheduleEvent::start)
+            .thenComparing(ScheduleEvent::day)
+            .thenComparing(ScheduleEvent::subject))
+        .toList();
+
+    List<DayColumn> days = List.of(DayOfWeek.MONDAY, DayOfWeek.TUESDAY,
+            DayOfWeek.WEDNESDAY, DayOfWeek.THURSDAY, DayOfWeek.FRIDAY).stream()
+        .filter(day -> events.stream().anyMatch(event -> event.day() == day))
+        .map(day -> new DayColumn(day,
+            capitalize(day.getDisplayName(TextStyle.FULL, SPANISH)),
+            capitalize(day.getDisplayName(TextStyle.SHORT, SPANISH))))
+        .toList();
+
+    Map<TimeSlotKey, List<ScheduleEvent>> grouped = new LinkedHashMap<>();
+    events.stream().sorted(Comparator.comparing(ScheduleEvent::start)
+        .thenComparing(ScheduleEvent::end)).forEach(event ->
+        grouped.computeIfAbsent(new TimeSlotKey(event.start(), event.end()), key -> new ArrayList<>())
+            .add(event));
+    List<TimeSlot> slots = grouped.entrySet().stream()
+        .map(entry -> new TimeSlot(entry.getKey().start(), entry.getKey().end(), entry.getValue()))
+        .toList();
+    return new WeeklyView("Horario de clases", days, slots, !events.isEmpty());
+  }
+
+  public List<CalendarRepository.NoteItem> notes(UserAccount user) {
+    LocalDate today = LocalDate.now(clock);
+    return calendar.notes(user.id(), today.minusYears(1), today.plusYears(1));
   }
 
   public DayView day(LocalDate date, UserAccount user) {
@@ -98,10 +113,8 @@ public class CalendarApplicationService {
         .filter(note -> note.date().equals(date)).toList();
     List<ScheduleEvent> events = patterns.stream()
         .filter(pattern -> pattern.day() == date.getDayOfWeek())
-        .filter(pattern -> !date.isBefore(pattern.periodStart())
-            && !date.isAfter(pattern.periodEnd()))
-        .map(pattern -> new ScheduleEvent(pattern.scheduleId(), pattern.start(), pattern.end(),
-            pattern.subject(), pattern.teacher(), pattern.room(), pattern.group()))
+        .filter(pattern -> activeOn(pattern, date))
+        .map(this::event)
         .toList();
     String weekday = capitalize(date.getDayOfWeek().getDisplayName(TextStyle.FULL, SPANISH));
     String fullDate = capitalize(date.format(FULL_DATE));
@@ -131,32 +144,41 @@ public class CalendarApplicationService {
     return new CalendarRepository.NoteDraft(cleanTitle, date, time, cleanInfo);
   }
 
-  private YearMonth selectedMonth(Integer year, Integer month) {
-    YearMonth now = YearMonth.now(clock);
-      if (year == null && month == null) {
-          return now;
-      }
-    try {
-      return YearMonth.of(year == null ? now.getYear() : year,
-          month == null ? now.getMonthValue() : month);
-    } catch (RuntimeException exception) {
-      throw new DomainValidationException("El mes seleccionado no es válido.");
-    }
+  private ScheduleEvent event(CalendarRepository.SchedulePattern pattern) {
+    String toneKey = (pattern.subject() == null ? "" : pattern.subject())
+        + "|" + (pattern.group() == null ? "" : pattern.group());
+    return new ScheduleEvent(pattern.scheduleId(), pattern.day(), pattern.start(), pattern.end(),
+        pattern.subject(), pattern.teacher(), pattern.room(), pattern.group(),
+        Math.floorMod(toneKey.hashCode(), 5));
+  }
+
+  private boolean activeOn(CalendarRepository.SchedulePattern pattern, LocalDate date) {
+    return (pattern.periodStart() == null || !date.isBefore(pattern.periodStart()))
+        && (pattern.periodEnd() == null || !date.isAfter(pattern.periodEnd()));
   }
 
   private String capitalize(String value) {
     return Character.toUpperCase(value.charAt(0)) + value.substring(1);
   }
 
-  private List<Integer> blankCells(int count) {
-    return IntStream.range(0, count).boxed().toList();
+  public record WeeklyView(String title, List<DayColumn> days, List<TimeSlot> slots,
+                           boolean hasClasses) {
+
   }
 
-  public record MonthView(int year, int month, String title, int previousYear,
-                          int previousMonth, int nextYear, int nextMonth,
-                          boolean hasActivities, List<Integer> leadingBlanks,
-                          List<Integer> trailingBlanks, List<DayView> days) {
+  public record DayColumn(DayOfWeek day, String label, String shortLabel) {
 
+  }
+
+  private record TimeSlotKey(LocalTime start, LocalTime end) {
+
+  }
+
+  public record TimeSlot(LocalTime start, LocalTime end, List<ScheduleEvent> events) {
+
+    public List<ScheduleEvent> eventsFor(DayOfWeek day) {
+      return events.stream().filter(event -> event.day() == day).toList();
+    }
   }
 
   public record DayView(LocalDate date, int number, String weekdayLabel, String fullDateLabel,
@@ -168,8 +190,20 @@ public class CalendarApplicationService {
     }
   }
 
-  public record ScheduleEvent(long scheduleId, LocalTime start, LocalTime end, String subject,
-                              String teacher, String room, String group) {
+  public record ScheduleEvent(long scheduleId, DayOfWeek day, LocalTime start, LocalTime end,
+                              String subject, String teacher, String room, String group, int tone) {
+
+    public String groupLabel() {
+      return group == null || group.isBlank() ? "" : "Grupo " + group;
+    }
+
+    public String roomLabel() {
+      return room == null || room.isBlank() ? "Aula sin definir" : room;
+    }
+
+    public String teacherLabel() {
+      return teacher == null || teacher.isBlank() ? "Docente sin asignar" : teacher;
+    }
 
   }
 }

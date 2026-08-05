@@ -51,7 +51,7 @@ class SecurityHardeningTests {
             .param("title", payload).param("date", "2026-07-22")
             .param("time", "09:30").param("info", payload))
         .andExpect(status().is3xxRedirection());
-    mockMvc.perform(get("/calendar?year=2026&month=7")
+    mockMvc.perform(get("/calendar/notes")
             .with(user("2023500378@upsin.edu.mx").roles("STUDENT")))
         .andExpect(status().isOk())
         .andExpect(content().string(containsString("&lt;script&gt;")))

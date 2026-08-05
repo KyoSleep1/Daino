@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="es" th:replace="~{fragments/layout :: shell(${pageTitle}, 'notes', ~{::section})}"
+      xmlns:th="http://www.thymeleaf.org">
+<body>
+<section class="view-fade notes-view">
+  <div class="view-header">
+    <div>
+      <h1>Notas personales</h1>
+      <p>Organiza recordatorios y actividades sin mezclarlos con tu horario de clases.</p>
+    </div>
+  </div>
+
+  <nav aria-label="Secciones académicas" class="calendar-tabs">
+    <a class="calendar-tab" th:href="@{/calendar}">
+      <svg aria-hidden="true" class="app-icon"><use href="#icon-calendar"></use></svg>
+      Horario de clases
+    </a>
+    <a class="calendar-tab active" th:href="@{/calendar/notes}">
+      <svg aria-hidden="true" class="app-icon"><use href="#icon-clipboard"></use></svg>
+      Notas personales
+    </a>
+    <a class="calendar-tab" th:href="@{/notifications}">
+      <svg aria-hidden="true" class="app-icon"><use href="#icon-bell"></use></svg>
+      Avisos
+    </a>
+  </nav>
+
+  <div class="notes-layout">
+    <section aria-labelledby="notes-list-title" class="card notes-list-card">
+      <div class="schedule-head">
+        <div>
+          <span class="eyebrow">Tu agenda</span>
+          <h2 id="notes-list-title">Recordatorios</h2>
+        </div>
+        <span class="notes-count" th:text="${notes.size() == 1 ? '1 nota' : notes.size() + ' notas'}">0 notas</span>
+      </div>
+      <div class="notes-list" th:if="${!#lists.isEmpty(notes)}">
+        <article class="note-card" th:each="note : ${notes}">
+          <div class="note-card-date">
+            <strong th:text="${#temporals.format(note.date, 'dd')}">05</strong>
+            <span th:text="${#temporals.format(note.date, 'MMM')}">ago</span>
+          </div>
+          <div class="note-card-body">
+            <h3 th:text="${note.title}">Nota</h3>
+            <p th:if="${!#strings.isEmpty(note.info)}" th:text="${note.info}">Descripción</p>
+            <time th:text="${#temporals.format(note.time, 'HH:mm')}">10:00</time>
+          </div>
+          <div class="note-card-actions">
+            <a class="btn btn-outline btn-sm" th:href="@{/calendar/notes(editNote=${note.id})}">Editar</a>
+            <form data-confirm="¿Eliminar esta nota?" method="post"
+                  th:action="@{/notes/{id}/delete(id=${note.id})}">
+              <button class="btn btn-ghost btn-sm" type="submit">Eliminar</button>
+            </form>
+          </div>
+        </article>
+      </div>
+      <div class="schedule-empty compact" th:if="${#lists.isEmpty(notes)}">
+        <svg aria-hidden="true" class="app-icon"><use href="#icon-clipboard"></use></svg>
+        <strong>No tienes notas guardadas</strong>
+        <span>Agrega un recordatorio desde el formulario.</span>
+      </div>
+    </section>
+
+    <section aria-labelledby="note-form-title" class="card form-card note-form-card">
+      <div class="schedule-head">
+        <div>
+          <span class="eyebrow">Recordatorio</span>
+          <h2 id="note-form-title" th:text="${editingNoteId == null ? 'Nueva nota' : 'Editar nota'}">Nueva nota</h2>
+          <p>Selecciona fecha y hora desde sus controles.</p>
+        </div>
+        <a class="btn btn-ghost btn-sm" th:href="@{/calendar/notes}" th:if="${editingNoteId != null}">
+          Cancelar
+        </a>
+      </div>
+      <form class="note-form" method="post"
+            th:action="${editingNoteId == null ? '/notes' : '/notes/' + editingNoteId}"
+            th:object="${noteForm}">
+        <div class="form-errors" th:if="${#fields.hasGlobalErrors()}">
+          <p th:each="error : ${#fields.globalErrors()}" th:text="${error}">Error</p>
+        </div>
+        <div class="form-grid">
+          <div class="field form-full">
+            <label for="note-title">Título</label>
+            <input id="note-title" maxlength="150" required
+                   th:classappend="${#fields.hasErrors('title')} ? 'invalid'"
+                   th:field="*{title}" type="text">
+            <span class="field-error" th:errors="*{title}"></span>
+          </div>
+          <div class="field">
+            <label for="note-date">Fecha</label>
+            <input data-date-picker id="note-date" required th:field="*{date}" type="date">
+            <span class="field-error" th:errors="*{date}"></span>
+          </div>
+          <div class="field">
+            <label for="note-time">Hora</label>
+            <input data-time-picker id="note-time" required th:field="*{time}" type="time">
+            <span class="field-error" th:errors="*{time}"></span>
+          </div>
+          <div class="field form-full">
+            <label for="note-info">Descripción</label>
+            <textarea id="note-info" maxlength="1000" rows="4"
+                      th:classappend="${#fields.hasErrors('info')} ? 'invalid'"
+                      th:field="*{info}"></textarea>
+            <span class="field-error" th:errors="*{info}"></span>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-primary" th:text="${editingNoteId == null ? 'Crear nota' : 'Guardar cambios'}"
+                  type="submit">Crear nota</button>
+        </div>
+      </form>
+    </section>
+  </div>
+</section>
+</body>
+</html>
