@@ -4,7 +4,7 @@
 <body>
 <main class="auth-screen">
   <section class="auth-card small">
-    <div aria-hidden="true" class="verify-icon">✉️</div>
+    <div aria-hidden="true" class="verify-icon"><svg class="app-icon"><use href="#icon-mail"></use></svg></div>
     <h1 class="auth-title">Verifica tu correo</h1>
     <p class="auth-desc" th:if="${mailEnabled}">Escribe el código de 5 dígitos que enviamos a tu correo institucional.</p>
     <p class="auth-desc" th:unless="${mailEnabled}">El correo está desactivado. Escribe cualquier código para continuar.</p>

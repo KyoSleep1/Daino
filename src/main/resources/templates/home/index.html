@@ -31,7 +31,7 @@
         <span class="badge badge-blue" th:text="${item.meta}">Dato</span>
       </div>
       <div class="widget-empty" th:if="${#lists.isEmpty(home.primaryItems)}">
-        <span class="widget-empty-ico">📚</span>
+        <span class="widget-empty-ico"><svg aria-hidden="true" class="app-icon"><use href="#icon-book"></use></svg></span>
         No hay actividad para mostrar.
       </div>
     </article>
@@ -47,7 +47,7 @@
         <span class="badge badge-amber" th:text="${item.meta}">Dato</span>
       </div>
       <div class="widget-empty" th:if="${#lists.isEmpty(home.secondaryItems)}">
-        <span class="widget-empty-ico">🔔</span>
+        <span class="widget-empty-ico"><svg aria-hidden="true" class="app-icon"><use href="#icon-bell"></use></svg></span>
         No tienes avisos recientes.
       </div>
     </article>

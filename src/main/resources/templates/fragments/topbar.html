@@ -1,5 +1,5 @@
 <header class="topbar" th:fragment="topbar">
-  <button aria-label="Abrir menu" class="menu-btn" id="menu-btn" type="button">
+  <button aria-label="Abrir menú" class="menu-btn" id="menu-btn" type="button">
     <svg class="app-icon">
       <use href="#icon-menu"></use>
     </svg>
@@ -11,7 +11,12 @@
   <div class="topbar-actions">
     <button aria-label="Cambiar tema" aria-pressed="false" class="icon-btn" id="theme-toggle"
             type="button">
-      <span aria-hidden="true">◐</span>
+      <svg aria-hidden="true" class="app-icon theme-icon theme-icon-moon">
+        <use href="#icon-moon"></use>
+      </svg>
+      <svg aria-hidden="true" class="app-icon theme-icon theme-icon-sun">
+        <use href="#icon-sun"></use>
+      </svg>
     </button>
     <a aria-label="Notificaciones" class="icon-btn" th:href="@{/notifications}">
       <svg class="app-icon">

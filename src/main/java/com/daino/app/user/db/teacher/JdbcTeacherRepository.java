@@ -66,10 +66,10 @@ public class JdbcTeacherRepository implements TeacherRepository, TeacherQueryRep
     try {
       if (jdbc.update("UPDATE course_offering SET teacher_user_id = ? WHERE id = ?",
           teacherId, offeringId) != 1) {
-        throw new DomainNotFoundException("La oferta académica no existe.");
+        throw new DomainNotFoundException("La asignación académica no existe.");
       }
     } catch (DataIntegrityViolationException exception) {
-      throw new DomainConflictException("No se pudo asignar la oferta académica.");
+      throw new DomainConflictException("No se pudo guardar la asignación académica.");
     }
   }
 

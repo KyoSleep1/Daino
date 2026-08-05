@@ -133,6 +133,22 @@
   margin-top: 3px;
 }
 
+.schedule-head h2,
+.form-card h2 {
+  margin: 0;
+  color: var(--text-heading);
+  font-size: 16px;
+}
+
+.note-form .form-grid {
+  gap: 0 18px;
+}
+
+.note-form .form-actions {
+  justify-content: flex-end;
+  padding-top: 4px;
+}
+
 .schedule-select {
   min-width: 190px;
 }
@@ -235,6 +251,16 @@
   border-radius: 6px;
   padding: 6px 8px;
   line-height: 1.35;
+}
+
+.schedule-warnings > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.schedule-warnings > div > span {
+  flex: 1;
 }
 
 .list-row-icon {

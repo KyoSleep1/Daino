@@ -45,20 +45,33 @@
       <a class="btn btn-outline btn-sm" th:href="@{/calendar(year=${calendar.year},month=${calendar.month})}"
          th:if="${editingNoteId != null}">Cancelar edición</a>
     </div>
-    <form method="post" th:action="${editingNoteId == null ? '/notes' : '/notes/' + editingNoteId}"
+    <form class="note-form" method="post" th:action="${editingNoteId == null ? '/notes' : '/notes/' + editingNoteId}"
           th:object="${noteForm}">
       <div class="form-errors" th:if="${#fields.hasAnyErrors()}"><p
           th:each="error : ${#fields.allErrors()}" th:text="${error}">Error</p></div>
       <div class="form-grid">
-        <label>Título<input maxlength="150" required th:field="*{title}" type="text"></label>
-        <label>Fecha<input required th:field="*{date}" type="date"></label>
-        <label>Hora<input required th:field="*{time}" type="time"></label>
-        <label class="field-wide">Descripción<textarea maxlength="1000" rows="3"
-                                                       th:field="*{info}"></textarea></label>
+        <div class="field form-full">
+          <label for="note-title">Título</label>
+          <input id="note-title" maxlength="150" required th:field="*{title}" type="text">
+        </div>
+        <div class="field">
+          <label for="note-date">Fecha</label>
+          <input id="note-date" required th:field="*{date}" type="date">
+        </div>
+        <div class="field">
+          <label for="note-time">Hora</label>
+          <input id="note-time" required th:field="*{time}" type="time">
+        </div>
+        <div class="field form-full">
+          <label for="note-info">Descripción</label>
+          <textarea id="note-info" maxlength="1000" rows="4" th:field="*{info}"></textarea>
+        </div>
       </div>
-      <button class="btn btn-primary" th:text="${editingNoteId == null ? 'Crear nota' : 'Guardar cambios'}"
-              type="submit">Crear nota
-      </button>
+      <div class="form-actions">
+        <button class="btn btn-primary" th:text="${editingNoteId == null ? 'Crear nota' : 'Guardar cambios'}"
+                type="submit">Crear nota
+        </button>
+      </div>
     </form>
   </div>
 </section>

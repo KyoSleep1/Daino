@@ -45,12 +45,12 @@ FROM faculty f
                      SELECT 9) terms;
 
 INSERT INTO academic_period (id, year_value, code, name, start_date, end_date)
-VALUES (1, 2026, 'JAN_APR', 'January - April 2026', '2026-01-07', '2026-04-30'),
-       (2, 2026, 'MAY_AUG', 'May - August 2026', '2026-05-04', '2026-08-28'),
-       (3, 2026, 'SEP_DEC', 'September - December 2026', '2026-09-02', '2026-12-19'),
-       (4, 2027, 'JAN_APR', 'January - April 2027', '2027-01-07', '2027-04-30'),
-       (5, 2027, 'MAY_AUG', 'May - August 2027', '2027-05-04', '2027-08-28'),
-       (6, 2027, 'SEP_DEC', 'September - December 2027', '2027-09-02', '2027-12-19');
+VALUES (1, 2026, 'JAN_APR', 'Enero - Abril 2026', '2026-01-07', '2026-04-30'),
+       (2, 2026, 'MAY_AUG', 'Mayo - Agosto 2026', '2026-05-04', '2026-08-28'),
+       (3, 2026, 'SEP_DEC', 'Septiembre - Diciembre 2026', '2026-09-02', '2026-12-19'),
+       (4, 2027, 'JAN_APR', 'Enero - Abril 2027', '2027-01-07', '2027-04-30'),
+       (5, 2027, 'MAY_AUG', 'Mayo - Agosto 2027', '2027-05-04', '2027-08-28'),
+       (6, 2027, 'SEP_DEC', 'Septiembre - Diciembre 2027', '2027-09-02', '2027-12-19');
 
 INSERT INTO app_user (id, full_name, email, password_hash, role)
 VALUES (1, 'Eduardo Adán Sarabia Herrera', 'eduardo.sarabia@upsin.edu.mx',

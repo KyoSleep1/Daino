@@ -41,15 +41,15 @@
     </article>
 
     <article class="card" th:if="${isAdmin}">
-      <h2 class="section-title">Asignar oferta académica</h2>
+      <h2 class="section-title">Asignar materia y grupo</h2>
       <form method="post" th:action="@{/admin/teachers/{id}/offerings(id=${teacher.id})}">
         <div class="field">
-          <label for="offeringId">Oferta</label>
+          <label for="offeringId">Asignación académica</label>
           <select id="offeringId" name="offeringId" required>
-            <option value="">Selecciona una oferta</option>
+            <option value="">Selecciona una materia y grupo</option>
             <option th:each="offering : ${offeringOptions}" th:text="${offering.label + (offering.teacherId == teacher.id ? ' · asignada actualmente' : '')}"
                     th:value="${offering.id}">
-              Oferta
+              Asignación
             </option>
           </select>
         </div>
@@ -83,9 +83,9 @@
       </table>
     </div>
     <div class="empty-state" th:if="${#lists.isEmpty(teacher.assignments)}">
-      <div class="empty-ico">📘</div>
+      <div class="empty-ico"><svg aria-hidden="true" class="app-icon"><use href="#icon-book"></use></svg></div>
       <strong>Sin asignaciones</strong>
-      <span>Este profesor todavía no tiene ofertas académicas asignadas.</span>
+      <span>Este profesor todavía no tiene materias y grupos asignados.</span>
     </div>
   </article>
 </section>

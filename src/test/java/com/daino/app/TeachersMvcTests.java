@@ -68,7 +68,7 @@ class TeachersMvcTests {
         .andExpect(status().isOk())
         .andExpect(content().string(containsString("Tecnologia")))
         .andExpect(content().string(containsString("Grupo")))
-        .andExpect(content().string(containsString("May - August 2026")));
+        .andExpect(content().string(containsString("Mayo - Agosto 2026")));
   }
 
   @Test

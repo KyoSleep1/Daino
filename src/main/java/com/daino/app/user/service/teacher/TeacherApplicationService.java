@@ -81,7 +81,7 @@ public class TeacherApplicationService {
   private void requireAdministrator(UserAccount actor) {
     if (actor.role() != UserRole.ADMIN) {
       throw new DomainAccessDeniedException(
-          "Solo un administrador puede asignar ofertas académicas.");
+          "Solo un administrador puede gestionar asignaciones académicas.");
     }
   }
 }

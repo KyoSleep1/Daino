@@ -6,7 +6,7 @@
   <div class="view-header">
     <div>
       <h1>Materias</h1>
-      <p>Consulta el catálogo académico y las ofertas relacionadas.</p>
+      <p>Consulta el catálogo académico de materias.</p>
     </div>
     <a class="btn btn-primary" th:href="@{/admin/subjects/new}" th:if="${isAdmin}">Nueva materia</a>
   </div>
@@ -46,8 +46,6 @@
         Descripción</p>
       <div class="entity-tags">
         <span class="badge badge-blue" th:text="${subject.credits + ' créditos'}">0 créditos</span>
-        <span class="badge badge-green"
-              th:text="${subject.offeringCount + ' ofertas'}">0 ofertas</span>
         <span th:class="${subject.active ? 'badge badge-green' : 'badge badge-red'}"
               th:text="${subject.active ? 'Activa' : 'Inactiva'}">Activa</span>
       </div>
@@ -61,7 +59,7 @@
   </div>
 
   <div class="empty-state card" th:if="${#lists.isEmpty(subjects.items)}">
-    <div class="empty-ico">📚</div>
+    <div class="empty-ico"><svg aria-hidden="true" class="app-icon"><use href="#icon-book"></use></svg></div>
     <strong>No encontramos materias</strong>
     <span>Prueba con otros filtros o registra una nueva materia.</span>
   </div>

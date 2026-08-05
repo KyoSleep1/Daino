@@ -94,7 +94,7 @@ public class TeacherWebController {
       Authentication authentication, RedirectAttributes redirect) {
     try {
       teachers.assignOffering(id, offeringId, currentUser.require(authentication));
-      redirect.addFlashAttribute("successMessage", "Oferta académica asignada correctamente.");
+      redirect.addFlashAttribute("successMessage", "Asignación académica guardada correctamente.");
     } catch (DomainException exception) {
       redirect.addFlashAttribute("errorMessage", exception.getMessage());
     }

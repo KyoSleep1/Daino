@@ -37,7 +37,7 @@ class WebAuthenticationMailDisabledTests {
             .param("name", "Alumno Sin Correo")
             .param("email", email)
             .param("facultyId", "1")
-            .param("groupId", "1")
+            .param("group", "1-1")
             .param("password", "Alumno123")
             .param("confirmPassword", "Alumno123"))
         .andExpect(status().is3xxRedirection())

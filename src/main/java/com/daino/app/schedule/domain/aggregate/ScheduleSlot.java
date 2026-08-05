@@ -40,7 +40,7 @@ public final class ScheduleSlot {
 
   public ScheduleSlot assignOffering(long offeringId, String newRoom) {
     if (offeringId <= 0) {
-      throw new DomainValidationException("Selecciona una oferta académica válida.");
+      throw new DomainValidationException("Selecciona una asignación académica válida.");
     }
     String assignedRoom = newRoom == null || newRoom.isBlank() ? room : newRoom.strip();
     return new ScheduleSlot(id, day, startTime, endTime, subjectCode, subjectName, teacher,

@@ -48,7 +48,7 @@ public class JdbcHomeQueryRepository implements HomeQueryRepository {
         "Grupo " + rs.getString("group_label"), rs.getString("teacher_name")));
     return new HomeSnapshot("Panel de administración",
         "Resumen académico y operativo de Daino.", metrics,
-        "Ofertas académicas recientes", offerings, "Avisos recientes", recentNotices(null));
+        "Asignaciones académicas recientes", offerings, "Avisos recientes", recentNotices(null));
   }
 
   private HomeSnapshot teacherHome(long userId) {

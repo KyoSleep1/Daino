@@ -35,7 +35,7 @@
   </article>
 
   <article class="card detail-section">
-    <h2 class="section-title">Ofertas académicas y profesores</h2>
+    <h2 class="section-title">Grupos y profesores</h2>
     <div class="table-wrap" th:if="${!#lists.isEmpty(subject.offerings)}">
       <table>
         <thead>
@@ -60,8 +60,8 @@
       </table>
     </div>
     <div class="empty-state" th:if="${#lists.isEmpty(subject.offerings)}">
-      <div class="empty-ico">📋</div>
-      <strong>Sin ofertas relacionadas</strong>
+      <div class="empty-ico"><svg aria-hidden="true" class="app-icon"><use href="#icon-clipboard"></use></svg></div>
+      <strong>Sin grupos asignados</strong>
       <span>Esta materia todavía no está asignada a un grupo.</span>
     </div>
   </article>

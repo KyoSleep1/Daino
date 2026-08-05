@@ -81,7 +81,7 @@ public class JdbcSubjectRepository implements SubjectRepository {
       jdbc.update("DELETE FROM subject WHERE id = ?", id);
     } catch (DataIntegrityViolationException exception) {
       throw new DomainConflictException(
-          "No se puede eliminar una materia que tiene ofertas académicas relacionadas.");
+          "No se puede eliminar una materia que tiene asignaciones académicas relacionadas.");
     }
   }
 

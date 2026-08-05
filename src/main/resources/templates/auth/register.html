@@ -39,13 +39,13 @@
         </div>
         <div class="field">
           <label for="groupId">Grupo</label>
-          <select id="groupId" th:field="*{groupId}">
+          <select id="groupId" th:field="*{group}">
             <option value="">Selecciona tu grupo</option>
-            <option th:each="group : ${groups}" th:text="${'Cuatrimestre ' + group.term + ' · Grupo ' + group.group}"
-                    th:value="${group.id}">Grupo
+            <option th:each="group : ${groups}" th:text="${'Grupo ' + group.label}"
+                    th:value="${group.label}">Grupo
             </option>
           </select>
-          <span class="field-error" th:errors="*{groupId}"></span>
+          <span class="field-error" th:errors="*{group}"></span>
         </div>
       </div>
       <div class="field">

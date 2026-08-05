@@ -35,10 +35,10 @@
         <form class="inline-form" method="post" th:action="@{/admin/schedules/{id}/blocks/{slotId}(id=${schedule.id},slotId=${slot.id})}"
               th:if="${schedule.status.name() == 'DRAFT'}">
           <select name="courseOfferingId" required>
-            <option value="">Sin oferta relacionada</option>
+            <option value="">Sin asignación relacionada</option>
             <option th:each="offering : ${offerings}" th:selected="${offering.id == slot.courseOfferingId}"
                     th:text="${offering.label}"
-                    th:value="${offering.id}">Oferta
+                    th:value="${offering.id}">Asignación
             </option>
           </select>
           <input name="room" placeholder="Aula" th:value="${slot.room}">

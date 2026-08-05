@@ -45,13 +45,12 @@ public class JdbcSubjectQueryRepository implements SubjectQueryRepository {
     values.put("offset", (filter.page() - 1) * filter.size());
     List<SubjectListItem> items = namedJdbc.query("""
             SELECT s.id, s.name, COALESCE(s.code, '') code, s.credits,
-                   COALESCE(s.description, '') description, s.active,
-                   (SELECT COUNT(*) FROM course_offering co WHERE co.subject_id = s.id) offering_count
+                   COALESCE(s.description, '') description, s.active
               FROM subject s
             """ + where + " ORDER BY s.name LIMIT :limit OFFSET :offset",
         values, (rs, row) -> new SubjectListItem(rs.getLong("id"), rs.getString("name"),
             rs.getString("code"), rs.getInt("credits"), rs.getString("description"),
-            rs.getBoolean("active"), rs.getLong("offering_count")));
+            rs.getBoolean("active")));
     return new SubjectPage(items, total, filter.page(), filter.size());
   }
 

@@ -53,7 +53,7 @@ public class WebAuthController {
       try {
         auth.startRegistration(registrationForm.getName(), registrationForm.getEmail(),
             registrationForm.getPassword(), registrationForm.getConfirmPassword(),
-            registrationForm.getFacultyId(), registrationForm.getGroupId());
+            registrationForm.getFacultyId(), registrationForm.getGroup());
       } catch (DomainException ex) {
         errors.reject("registration", ex.getMessage());
       }

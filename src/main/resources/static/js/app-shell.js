@@ -16,6 +16,8 @@
   const applyTheme = (theme) => {
     document.documentElement.dataset.theme = theme;
     themeButton?.setAttribute("aria-pressed", String(theme === "dark"));
+    themeButton?.setAttribute("aria-label",
+        theme === "dark" ? "Cambiar a tema claro" : "Cambiar a tema oscuro");
   };
 
   const close = () => {

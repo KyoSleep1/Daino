@@ -52,7 +52,18 @@ class WebAuthenticationTests {
         .andExpect(content().string(containsString("name=\"_csrf\"")));
     mockMvc.perform(get("/register"))
         .andExpect(status().isOk())
-        .andExpect(content().string(containsString("Crear cuenta")));
+        .andExpect(content().string(containsString("Crear cuenta")))
+        .andExpect(content().string(org.hamcrest.Matchers.not(containsString("Cuatrimestre"))))
+        .andExpect(result -> {
+          var labels = java.util.regex.Pattern.compile("Grupo [1-9]-[1-5]")
+              .matcher(result.getResponse().getContentAsString()).results()
+              .map(java.util.regex.MatchResult::group)
+              .toList();
+          org.assertj.core.api.Assertions.assertThat(labels)
+              .hasSize(45)
+              .doesNotHaveDuplicates()
+              .contains("Grupo 1-1", "Grupo 9-5");
+        });
     mockMvc.perform(get("/"))
         .andExpect(status().is3xxRedirection())
         .andExpect(redirectedUrl("/login"));
@@ -110,6 +121,25 @@ class WebAuthenticationTests {
     Long count = jdbc.queryForObject("SELECT COUNT(*) FROM app_user WHERE email = ?", Long.class,
         email);
     org.assertj.core.api.Assertions.assertThat(count).isEqualTo(1L);
+  }
+
+  @Test
+  void registrationResolvesARepeatedGroupLabelWithinTheSelectedFaculty() throws Exception {
+    String email = "2023666666@upsin.edu.mx";
+
+    mockMvc.perform(post("/register").with(csrf())
+            .param("name", "Alumno Segunda Facultad")
+            .param("email", email)
+            .param("facultyId", "2")
+            .param("group", "1-1")
+            .param("password", "Alumno123")
+            .param("confirmPassword", "Alumno123"))
+        .andExpect(status().is3xxRedirection())
+        .andExpect(redirectedUrlPattern("/verification?email=**"));
+
+    Long groupId = jdbc.queryForObject(
+        "SELECT student_group_id FROM pending_registration WHERE email = ?", Long.class, email);
+    org.assertj.core.api.Assertions.assertThat(groupId).isEqualTo(3L);
   }
 
   @Test
@@ -196,7 +226,7 @@ class WebAuthenticationTests {
             .param("name", "Alumno Registro Web")
             .param("email", email)
             .param("facultyId", "1")
-            .param("groupId", "1")
+            .param("group", "1-1")
             .param("password", "Alumno123")
             .param("confirmPassword", "Alumno123"))
         .andExpect(status().is3xxRedirection())

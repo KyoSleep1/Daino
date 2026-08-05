@@ -10,16 +10,20 @@
   <div class="card form-card">
     <form enctype="multipart/form-data" method="post" th:action="@{/admin/schedules/upload}">
       <div class="form-grid">
-        <label>Periodo académico
-          <select name="periodId">
+        <div class="field">
+          <label for="periodId">Periodo académico</label>
+          <select id="periodId" name="periodId">
             <option value="">Detectar desde el PDF</option>
             <option th:each="period : ${periods}" th:text="${period.label}" th:value="${period.id}">
               Periodo
             </option>
           </select>
-        </label>
-        <label>Archivo PDF<input accept="application/pdf,.pdf" name="file" required
-                                 type="file"></label>
+        </div>
+        <div class="field">
+          <label for="schedule-file">Archivo PDF</label>
+          <input accept="application/pdf,.pdf" id="schedule-file" name="file" required
+                 type="file">
+        </div>
       </div>
       <p class="field-help">Máximo 15 MB. El nombre, la firma y el contenido PDF se validan en el
         servidor.</p>

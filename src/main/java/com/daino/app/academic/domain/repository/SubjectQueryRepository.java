@@ -22,7 +22,7 @@ public interface SubjectQueryRepository {
   }
 
   record SubjectListItem(long id, String name, String code, int credits, String description,
-                         boolean active, long offeringCount) {
+                         boolean active) {
 
   }
 

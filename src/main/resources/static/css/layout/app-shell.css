@@ -239,6 +239,19 @@
   position: sticky;
   top: 0;
   z-index: 30;
+  box-shadow: 0 1px 0 rgba(10, 45, 99, .02);
+}
+
+.theme-icon-sun {
+  display: none;
+}
+
+html[data-theme="dark"] .theme-icon-moon {
+  display: none;
+}
+
+html[data-theme="dark"] .theme-icon-sun {
+  display: inline-flex;
 }
 
 .menu-btn {

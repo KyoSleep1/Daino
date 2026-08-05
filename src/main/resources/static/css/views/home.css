@@ -76,9 +76,15 @@
 }
 
 .widget-empty .widget-empty-ico {
-  font-size: 26px;
-  display: block;
-  margin-bottom: 6px;
+  color: var(--secondary-blue);
+  display: flex;
+  justify-content: center;
+  margin-bottom: 8px;
+}
+
+.widget-empty .widget-empty-ico .app-icon {
+  width: 26px;
+  height: 26px;
 }
 
 .home-widgets {
@@ -111,16 +117,17 @@
   margin-left: auto;
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 10px;
 }
 
 .icon-btn {
-  background: transparent;
-  border: none;
-  font-size: 18px;
+  width: 38px;
+  height: 38px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
   position: relative;
-  padding: 6px;
-  border-radius: 8px;
+  padding: 0;
+  border-radius: 10px;
   color: var(--text-heading);
   display: inline-flex;
   align-items: center;
@@ -128,7 +135,8 @@
 }
 
 .icon-btn:hover {
-  background: var(--light-gray);
+  background: var(--bg-surface-2);
+  border-color: rgba(31, 107, 255, .28);
 }
 
 .icon-btn .dot {

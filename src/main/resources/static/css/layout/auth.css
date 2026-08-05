@@ -319,8 +319,20 @@
 }
 
 .verify-icon {
-  font-size: 40px;
-  margin-bottom: 6px;
+  width: 54px;
+  height: 54px;
+  margin: 0 auto 12px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(31, 107, 255, .1);
+  color: var(--secondary-blue);
+}
+
+.verify-icon .app-icon {
+  width: 26px;
+  height: 26px;
 }
 
 .success-icon {

@@ -46,7 +46,7 @@ class ScheduleDomainTests {
   @Test
   void authoritativePdfSlotCanBePublishedWithoutAnOfferingLink() {
     OfficialSchedule schedule = new OfficialSchedule(1, 2, "3-1", 1,
-        "May - August 2026", ScheduleStatus.DRAFT, "horario.pdf", null,
+        "Mayo - Agosto 2026", ScheduleStatus.DRAFT, "horario.pdf", null,
         List.of(new ScheduleSlot(10, DayOfWeek.MONDAY, LocalTime.of(8, 0),
             LocalTime.of(9, 0), "BDD-1", "Bases De Datos", "Luis Garcia Lopez",
             "LAB-1", null, null, false)), List.of());
@@ -57,7 +57,7 @@ class ScheduleDomainTests {
   }
 
   private OfficialSchedule schedule() {
-    return new OfficialSchedule(1, 2, "3-1", 1, "May - August 2026",
+    return new OfficialSchedule(1, 2, "3-1", 1, "Mayo - Agosto 2026",
         ScheduleStatus.DRAFT, "horario.pdf", null,
         List.of(new ScheduleSlot(10, DayOfWeek.MONDAY, LocalTime.of(8, 0),
             LocalTime.of(9, 0), "BDD-1", "Bases De Datos", "Luis Garcia Lopez",

@@ -74,7 +74,7 @@ public class AuthService {
 
   @Transactional
   public void startRegistration(String rawName, String rawEmail, String password,
-      String confirmPassword, long facultyId, long groupId) {
+      String confirmPassword, long facultyId, String rawGroup) {
     if (!settings.load().studentSelfRegistrationEnabled()) {
       throw new DomainAccessDeniedException(
           "El autoregistro de alumnos está desactivado temporalmente.");
@@ -92,16 +92,16 @@ public class AuthService {
       throw new DomainConflictException(
           "Ya existe una cuenta o registro pendiente con ese correo.");
     }
-    StudentGroup group = academicCatalog.findGroupById(groupId)
+    String groupLabel = required(rawGroup, "Selecciona tu grupo.");
+    StudentGroup group = academicCatalog.findGroupsByFacultyId(facultyId).stream()
         .filter(StudentGroup::active)
-        .orElseThrow(() -> new DomainValidationException("El grupo no existe."));
-    if (!group.belongsTo(facultyId)) {
-      throw new DomainValidationException(
-          "El grupo no pertenece a la carrera seleccionada.");
-    }
+        .filter(candidate -> candidate.group().equals(groupLabel))
+        .findFirst()
+        .orElseThrow(() -> new DomainValidationException(
+            "El grupo no pertenece a la carrera seleccionada."));
     String code = generateCode();
     authentication.savePendingRegistration(new PendingRegistration(name, email,
-        passwords.encode(password), studentNumber, facultyId, groupId, code,
+        passwords.encode(password), studentNumber, facultyId, group.id(), code,
         now.plus(codeValidity)));
     notifier.sendRegistrationCode(email.value(), code, codeValidity);
   }

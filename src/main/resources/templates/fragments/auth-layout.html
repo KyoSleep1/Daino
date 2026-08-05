@@ -13,6 +13,7 @@
   <link rel="stylesheet" th:href="@{/css/styles.css}">
 </head>
 <body>
+<th:block th:replace="~{fragments/icons :: icons}"></th:block>
 <div class="auth-wrap">
   <th:block th:replace="${content}"></th:block>
 </div>

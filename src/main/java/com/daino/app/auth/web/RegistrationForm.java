@@ -16,8 +16,8 @@ public class RegistrationForm {
   @NotNull(message = "Selecciona tu carrera.")
   private Long facultyId;
 
-  @NotNull(message = "Selecciona tu grupo.")
-  private Long groupId;
+  @NotBlank(message = "Selecciona tu grupo.")
+  private String group = "";
 
   @NotBlank(message = "Escribe una contraseña.")
   private String password = "";
@@ -49,12 +49,12 @@ public class RegistrationForm {
     this.facultyId = facultyId;
   }
 
-  public Long getGroupId() {
-    return groupId;
+  public String getGroup() {
+    return group;
   }
 
-  public void setGroupId(Long groupId) {
-    this.groupId = groupId;
+  public void setGroup(String group) {
+    this.group = group;
   }
 
   public String getPassword() {
