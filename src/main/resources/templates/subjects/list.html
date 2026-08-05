@@ -35,7 +35,8 @@
   <div class="grid grid-3" th:if="${!#lists.isEmpty(subjects.items)}">
     <article class="entity-card" th:each="subject : ${subjects.items}">
       <div class="entity-top">
-        <span class="avatar-lg" th:text="${#strings.substring(subject.name, 0, 1)}">M</span>
+        <span class="avatar-lg" th:classappend="${' avatar-tone-' + (subject.id % 4)}"
+              th:text="${#strings.substring(subject.name, 0, 1)}">M</span>
         <div>
           <strong th:text="${subject.name}">Materia</strong>
           <span

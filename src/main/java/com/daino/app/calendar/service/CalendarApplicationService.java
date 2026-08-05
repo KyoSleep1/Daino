@@ -14,6 +14,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.stream.IntStream;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -45,18 +46,18 @@ public class CalendarApplicationService {
     List<CalendarRepository.SchedulePattern> patterns = calendar.schedulePatterns(user);
     List<DayView> days = new ArrayList<>();
     for (LocalDate date = first; !date.isAfter(last); date = date.plusDays(1)) {
-      DayView current = day(date, selected, notes, patterns);
-      if (!current.notes().isEmpty() || !current.schedules().isEmpty()) {
-        days.add(current);
-      }
+      days.add(day(date, selected, notes, patterns));
     }
+    int leadingBlankDays = (first.getDayOfWeek().getValue() + 6) % 7;
+    int trailingBlankDays = (7 - ((leadingBlankDays + days.size()) % 7)) % 7;
     YearMonth previous = selected.minusMonths(1);
     YearMonth next = selected.plusMonths(1);
     String title = capitalize(selected.getMonth().getDisplayName(TextStyle.FULL, SPANISH))
         + " " + selected.getYear();
     return new MonthView(selected.getYear(), selected.getMonthValue(), title,
         previous.getYear(), previous.getMonthValue(), next.getYear(), next.getMonthValue(),
-        days);
+        !days.stream().noneMatch(DayView::hasActivity), blankCells(leadingBlankDays),
+        blankCells(trailingBlankDays), days);
   }
 
   public DayView day(LocalDate date, UserAccount user) {
@@ -147,8 +148,14 @@ public class CalendarApplicationService {
     return Character.toUpperCase(value.charAt(0)) + value.substring(1);
   }
 
+  private List<Integer> blankCells(int count) {
+    return IntStream.range(0, count).boxed().toList();
+  }
+
   public record MonthView(int year, int month, String title, int previousYear,
-                          int previousMonth, int nextYear, int nextMonth, List<DayView> days) {
+                          int previousMonth, int nextYear, int nextMonth,
+                          boolean hasActivities, List<Integer> leadingBlanks,
+                          List<Integer> trailingBlanks, List<DayView> days) {
 
   }
 
@@ -156,6 +163,9 @@ public class CalendarApplicationService {
                         boolean currentMonth, boolean today,
                         List<CalendarRepository.NoteItem> notes, List<ScheduleEvent> schedules) {
 
+    public boolean hasActivity() {
+      return !notes.isEmpty() || !schedules.isEmpty();
+    }
   }
 
   public record ScheduleEvent(long scheduleId, LocalTime start, LocalTime end, String subject,

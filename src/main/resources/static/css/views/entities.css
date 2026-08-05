@@ -33,6 +33,10 @@
   color: var(--text-muted);
 }
 
+.entity-card .entity-top .avatar-lg {
+  color: var(--avatar-fg);
+}
+
 .entity-tags {
   display: flex;
   flex-wrap: wrap;
@@ -46,11 +50,15 @@
 }
 
 .avatar-lg {
+  --avatar-bg: #DCE8FF;
+  --avatar-fg: #153C78;
+  --avatar-border: #B9CFFF;
   width: 56px;
   height: 56px;
   border-radius: 50%;
-  background: var(--secondary-blue);
-  color: #fff;
+  background: var(--avatar-bg);
+  border: 1px solid var(--avatar-border);
+  color: var(--avatar-fg);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -60,23 +68,51 @@
 }
 
 .avatar-lg.avatar-tone-0 {
-  background: var(--primary-blue);
-  color: #fff;
+  --avatar-bg: #DCE8FF;
+  --avatar-fg: #153C78;
+  --avatar-border: #B9CFFF;
 }
 
 .avatar-lg.avatar-tone-1 {
-  background: #154FC2;
-  color: #fff;
+  --avatar-bg: #DFF5EA;
+  --avatar-fg: #0B5B35;
+  --avatar-border: #B4E2C9;
 }
 
 .avatar-lg.avatar-tone-2 {
-  background: #146C43;
-  color: #fff;
+  --avatar-bg: #FFF0CC;
+  --avatar-fg: #6B4200;
+  --avatar-border: #E8C97E;
 }
 
 .avatar-lg.avatar-tone-3 {
-  background: #7A4900;
-  color: #fff;
+  --avatar-bg: #F5DFF0;
+  --avatar-fg: #70205E;
+  --avatar-border: #E4B7D8;
+}
+
+html[data-theme="dark"] .avatar-lg.avatar-tone-0 {
+  --avatar-bg: #294B82;
+  --avatar-fg: #F3F7FF;
+  --avatar-border: #4E76B8;
+}
+
+html[data-theme="dark"] .avatar-lg.avatar-tone-1 {
+  --avatar-bg: #19543A;
+  --avatar-fg: #E8FFF1;
+  --avatar-border: #3C8C67;
+}
+
+html[data-theme="dark"] .avatar-lg.avatar-tone-2 {
+  --avatar-bg: #6A4A16;
+  --avatar-fg: #FFF4D1;
+  --avatar-border: #A87928;
+}
+
+html[data-theme="dark"] .avatar-lg.avatar-tone-3 {
+  --avatar-bg: #67345A;
+  --avatar-fg: #FFF0FA;
+  --avatar-border: #A75C91;
 }
 
 .entity-description {

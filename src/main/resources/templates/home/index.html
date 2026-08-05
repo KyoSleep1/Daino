@@ -11,16 +11,6 @@
     <a class="btn btn-primary" th:href="@{/admin/subjects/new}" th:if="${isAdmin}">Nueva materia</a>
   </div>
 
-  <section class="home-overview" aria-labelledby="overview-title">
-    <h2 id="overview-title">Resumen</h2>
-    <dl class="home-metrics">
-      <div th:each="metric : ${home.metrics}">
-        <dt th:text="${metric.label}">Métrica</dt>
-        <dd th:text="${metric.value}">0</dd>
-      </div>
-    </dl>
-  </section>
-
   <div class="home-sections">
     <section class="home-section">
       <h2 th:text="${home.primaryTitle}">Actividad</h2>

@@ -8,47 +8,50 @@
       <p>Tus notas y horarios oficiales en una sola vista.</p></div>
   </div>
 
-  <section class="agenda-panel" aria-labelledby="agenda-title">
+  <section class="calendar-panel" aria-labelledby="calendar-title">
     <div class="cal-toolbar">
       <a class="btn btn-outline btn-sm"
          th:href="@{/calendar(year=${calendar.previousYear},month=${calendar.previousMonth})}">←
         Anterior</a>
-      <h2 id="agenda-title" th:text="${calendar.title}">Julio 2026</h2>
+      <h2 id="calendar-title" th:text="${calendar.title}">Julio 2026</h2>
       <a class="btn btn-outline btn-sm"
          th:href="@{/calendar(year=${calendar.nextYear},month=${calendar.nextMonth})}">Siguiente
         →</a>
     </div>
-    <div class="agenda-list" th:if="${!#lists.isEmpty(calendar.days)}">
-      <article class="agenda-day" th:classappend="${day.today} ? ' today'" th:each="day : ${calendar.days}">
-        <header class="agenda-day-head">
-          <div class="agenda-date">
-            <span class="agenda-date-number" th:text="${day.number}">1</span>
-            <span><strong th:text="${day.weekdayLabel}">Lunes</strong><small
-                th:text="${day.fullDateLabel}">Lunes 1 de julio</small></span>
+    <div class="calendar-grid-wrap">
+      <div class="calendar-grid" role="grid" aria-labelledby="calendar-title">
+        <div class="calendar-weekday" role="columnheader" th:each="weekday : ${ {'Lun','Mar','Mié','Jue','Vie','Sáb','Dom'} }"
+             th:text="${weekday}">Lun</div>
+        <div class="calendar-blank" role="gridcell" th:each="blank : ${calendar.leadingBlanks}"></div>
+        <article class="calendar-cell" role="gridcell"
+                 th:classappend="${day.today ? ' today' : (day.hasActivity() ? ' has-activity' : '')}"
+                 th:each="day : ${calendar.days}">
+          <header class="calendar-cell-head">
+            <a class="calendar-day-number" th:href="@{/calendar/day/{date}(date=${day.date})}"
+               th:attr="aria-label=${day.fullDateLabel}" th:text="${day.number}">1</a>
+            <span class="calendar-today" th:if="${day.today}">Hoy</span>
+          </header>
+          <div class="calendar-cell-events">
+            <div class="calendar-event class-event" th:each="event : ${day.schedules}"
+                 th:title="${event.subject + ' · ' + event.teacher}">
+              <time th:text="${#temporals.format(event.start,'HH:mm')}">08:00</time>
+              <strong th:text="${event.subject}">Materia</strong>
+            </div>
+            <a class="calendar-event note-event" th:each="note : ${day.notes}"
+               th:href="@{/calendar(year=${calendar.year},month=${calendar.month},editNote=${note.id})}"
+               th:title="${note.title}">
+              <time th:text="${#temporals.format(note.time,'HH:mm')}">10:00</time>
+              <strong th:text="${note.title}">Nota</strong>
+            </a>
           </div>
-          <span class="today-label" th:if="${day.today}">Hoy</span>
-        </header>
-        <div class="agenda-items">
-          <div class="agenda-item class-item" th:each="event : ${day.schedules}">
-            <time th:text="${#temporals.format(event.start,'HH:mm')} + '–' + ${#temporals.format(event.end,'HH:mm')}">08:00–09:00</time>
-            <span class="agenda-item-main"><strong th:text="${event.subject}">Materia</strong><small
-                th:text="${event.teacher} + (${#strings.isEmpty(event.room)} ? '' : ' · ' + ${event.room})">Docente</small></span>
-            <span class="agenda-kind">Clase</span>
-          </div>
-          <div class="agenda-item note-item" th:each="note : ${day.notes}">
-            <time th:text="${#temporals.format(note.time,'HH:mm')}">10:00</time>
-            <span class="agenda-item-main"><strong th:text="${note.title}">Nota</strong><small
-                th:if="${!#strings.isEmpty(note.info)}" th:text="${note.info}">Descripción</small></span>
-            <a class="btn btn-ghost btn-sm" th:href="@{/calendar(year=${calendar.year},month=${calendar.month},editNote=${note.id})}">Editar</a>
-          </div>
-        </div>
-        <a class="agenda-detail-link" th:href="@{/calendar/day/{date}(date=${day.date})}">Ver detalle del día →</a>
-      </article>
+          <a class="calendar-cell-link" th:if="${day.hasActivity()}"
+             th:href="@{/calendar/day/{date}(date=${day.date})}">Ver día</a>
+        </article>
+        <div class="calendar-blank" role="gridcell" th:each="blank : ${calendar.trailingBlanks}"></div>
+      </div>
     </div>
-    <div class="agenda-empty" th:if="${#lists.isEmpty(calendar.days)}">
-      <svg aria-hidden="true" class="app-icon"><use href="#icon-calendar"></use></svg>
-      <strong>No tienes actividades este mes</strong>
-      <span>Las clases y notas aparecerán aquí cuando correspondan.</span>
+    <div class="calendar-no-activity" th:if="${!calendar.hasActivities}">
+      <span>No hay clases ni notas registradas este mes.</span>
     </div>
   </section>
 

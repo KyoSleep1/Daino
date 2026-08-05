@@ -28,15 +28,6 @@ public class JdbcHomeQueryRepository implements HomeQueryRepository {
   }
 
   private HomeSnapshot administratorHome() {
-    List<Metric> metrics = List.of(
-        metric("Usuarios activos", count("SELECT COUNT(*) FROM app_user WHERE active = TRUE"),
-            "blue"),
-        metric("Profesores",
-            count("SELECT COUNT(*) FROM app_user WHERE UPPER(role) = 'TEACHER' AND active = TRUE"),
-            "green"),
-        metric("Materias", count("SELECT COUNT(*) FROM subject WHERE active = TRUE"), "amber"),
-        metric("Horarios publicados",
-            count("SELECT COUNT(*) FROM official_schedule WHERE UPPER(status) = 'PUBLISHED'"), "blue"));
     List<HomeItem> offerings = jdbc.query("""
         SELECT s.name subject_name, sg.label group_label, u.full_name teacher_name
           FROM course_offering co
@@ -49,24 +40,11 @@ public class JdbcHomeQueryRepository implements HomeQueryRepository {
         """, (rs, row) -> new HomeItem(rs.getString("subject_name"),
         "Grupo " + rs.getString("group_label"), rs.getString("teacher_name")));
     return new HomeSnapshot("Panel de administración",
-        "Resumen académico y operativo de Daino.", metrics,
-        "Asignaciones académicas recientes", offerings, "Avisos recientes", recentNotices(null));
+        "Actividad académica y avisos recientes.", "Asignaciones académicas recientes",
+        offerings, "Avisos recientes", recentNotices(null));
   }
 
   private HomeSnapshot teacherHome(long userId) {
-    List<Metric> metrics = List.of(
-        metric("Grupos asignados", count(
-            "SELECT COUNT(DISTINCT student_group_id) FROM course_offering WHERE teacher_user_id = ? AND active = TRUE",
-            userId), "blue"),
-        metric("Materias asignadas", count(
-            "SELECT COUNT(DISTINCT subject_id) FROM course_offering WHERE teacher_user_id = ? AND active = TRUE",
-            userId), "green"),
-        metric("Alumnos", count("""
-            SELECT COUNT(*) FROM student_profile sp
-             WHERE sp.active_group_id IN
-                   (SELECT student_group_id FROM course_offering WHERE teacher_user_id = ? AND active = TRUE)
-            """, userId), "amber"),
-        metric("Notificaciones sin leer", unread(userId), "blue"));
     List<HomeItem> groups = jdbc.query("""
         SELECT DISTINCT sg.label group_label, f.acronym faculty, s.name subject_name
           FROM course_offering co
@@ -79,31 +57,10 @@ public class JdbcHomeQueryRepository implements HomeQueryRepository {
         """, (rs, row) -> new HomeItem("Grupo " + rs.getString("group_label"),
         rs.getString("faculty"), rs.getString("subject_name")), userId);
     return new HomeSnapshot("Inicio del profesor", "Tus grupos, materias y avisos de hoy.",
-        metrics, "Grupos asignados", groups, "Avisos recientes", recentNotices(userId));
+        "Grupos asignados", groups, "Avisos recientes", recentNotices(userId));
   }
 
   private HomeSnapshot studentHome(long userId) {
-    List<Metric> metrics = List.of(
-        metric("Materias", count("""
-            SELECT COUNT(DISTINCT co.subject_id) FROM course_offering co
-             WHERE co.student_group_id =
-                   (SELECT active_group_id FROM student_profile WHERE user_id = ?)
-               AND co.active = TRUE
-            """, userId), "blue"),
-        metric("Profesores", count("""
-            SELECT COUNT(DISTINCT co.teacher_user_id) FROM course_offering co
-             WHERE co.student_group_id =
-                   (SELECT active_group_id FROM student_profile WHERE user_id = ?)
-               AND co.active = TRUE
-            """, userId), "green"),
-        metric("Clases en horario", count("""
-            SELECT COUNT(*) FROM schedule_slot ss
-            JOIN official_schedule os ON os.id = ss.official_schedule_id
-             WHERE os.student_group_id =
-                   (SELECT active_group_id FROM student_profile WHERE user_id = ?)
-               AND UPPER(os.status) = 'PUBLISHED'
-            """, userId), "amber"),
-        metric("Notificaciones sin leer", unread(userId), "blue"));
     List<HomeItem> schedule = jdbc.query("""
         SELECT ss.subject_text, ss.day_of_week, ss.start_time, ss.room
           FROM schedule_slot ss
@@ -118,7 +75,7 @@ public class JdbcHomeQueryRepository implements HomeQueryRepository {
             + time(rs.getObject("start_time", LocalTime.class)),
         rs.getString("room") == null ? "Sin aula" : rs.getString("room")), userId);
     return new HomeSnapshot("Inicio del alumno", "Tu actividad académica en un solo lugar.",
-        metrics, "Horario", schedule, "Avisos recientes", recentNotices(userId));
+        "Horario", schedule, "Avisos recientes", recentNotices(userId));
   }
 
   private List<HomeItem> recentNotices(Long userId) {
@@ -146,21 +103,6 @@ public class JdbcHomeQueryRepository implements HomeQueryRepository {
     String message = rs.getString("message");
     String preview = message.length() > 80 ? message.substring(0, 80) + "…" : message;
     return new HomeItem(rs.getString("title"), preview, rs.getString("sender"));
-  }
-
-  private long unread(long userId) {
-    return count(
-        "SELECT COUNT(*) FROM notification_recipient WHERE user_id = ? AND read_at IS NULL",
-        userId);
-  }
-
-  private long count(String sql, Object... arguments) {
-    Long value = jdbc.queryForObject(sql, Long.class, arguments);
-    return value == null ? 0 : value;
-  }
-
-  private Metric metric(String label, long value, String tone) {
-    return new Metric(label, value, tone);
   }
 
   private String time(LocalTime value) {
