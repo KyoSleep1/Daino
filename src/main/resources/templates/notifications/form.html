@@ -18,9 +18,9 @@
                                                                                th:errors="*{title}"></span>
       </div>
       <div class="field"><label>Tipo</label><select th:field="*{type}">
-        <option value="academic">Académica</option>
-        <option value="general">General</option>
         <option value="urgent">Urgente</option>
+        <option value="general">Normal</option>
+        <option value="academic">Avisos</option>
       </select></div>
       <div class="field form-full"><label>Mensaje</label><textarea rows="7"
                                                                    th:field="*{message}"></textarea><span

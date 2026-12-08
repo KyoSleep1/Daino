@@ -1,10 +1,10 @@
 package com.daino.app.notification.service;
 
+import com.daino.app.notification.domain.AbstractNotification;
 import com.daino.app.notification.domain.NotificationRepository;
 import com.daino.app.shared.domain.DomainAccessDeniedException;
 import com.daino.app.shared.domain.DomainNotFoundException;
 import com.daino.app.shared.domain.DomainValidationException;
-import com.daino.app.notification.domain.NotificationContent;
 import com.daino.app.user.domain.account.UserAccount;
 import com.daino.app.user.domain.account.UserRole;
 import java.util.List;
@@ -72,7 +72,8 @@ public class NotificationApplicationService {
       throw new DomainValidationException(
           "No hay usuarios activos para el destinatario seleccionado.");
     }
-    return notifications.create(actor.id(), new NotificationContent(title, message, type),
+    AbstractNotification notification = AbstractNotification.create(type, title, message);
+    return notifications.create(actor.id(), notification,
         cleanTarget, targetValue, recipients);
   }
 

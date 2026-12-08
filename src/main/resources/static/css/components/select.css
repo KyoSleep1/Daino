@@ -1,6 +1,3 @@
-/* ============================================================
-   CUSTOM SELECT (rounded, animated chevron) — replaces native <select>
-   ============================================================ */
 .dsel {
   position: relative;
   user-select: none;

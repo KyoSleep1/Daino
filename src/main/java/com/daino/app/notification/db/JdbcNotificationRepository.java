@@ -1,8 +1,8 @@
 package com.daino.app.notification.db;
 
+import com.daino.app.notification.domain.AbstractNotification;
 import com.daino.app.notification.domain.NotificationRepository;
 import com.daino.app.shared.domain.DomainValidationException;
-import com.daino.app.notification.domain.NotificationContent;
 import java.sql.PreparedStatement;
 import java.time.LocalDateTime;
 import java.util.LinkedHashSet;
@@ -32,8 +32,9 @@ public class JdbcNotificationRepository implements NotificationRepository {
               FROM notification_recipient nr JOIN notification n ON n.id=nr.notification_id
               JOIN app_user creator ON creator.id=n.created_by WHERE nr.user_id=?
              ORDER BY n.created_at DESC,n.id DESC LIMIT ? OFFSET ?
-            """, (rs, row) -> new NotificationItem(rs.getLong("id"), rs.getString("type"),
-            rs.getString("sender"), rs.getString("title"), preview(rs.getString("message")),
+            """, (rs, row) -> new NotificationItem(rs.getLong("id"), rs.getString("sender"),
+            AbstractNotification.create(rs.getString("type"), rs.getString("title"),
+                rs.getString("message")),
             rs.getTimestamp("read_at") != null, rs.getObject("created_at", LocalDateTime.class)),
         userId, size, (page - 1) * size);
     return new NotificationPage(items, total == null ? 0 : total, page, size);
@@ -46,8 +47,9 @@ public class JdbcNotificationRepository implements NotificationRepository {
               FROM notification_recipient nr JOIN notification n ON n.id=nr.notification_id
               JOIN app_user creator ON creator.id=n.created_by
              WHERE nr.notification_id=? AND nr.user_id=?
-            """, (rs, row) -> new NotificationDetails(rs.getLong("id"), rs.getString("type"),
-            rs.getString("sender"), rs.getString("title"), rs.getString("message"),
+            """, (rs, row) -> new NotificationDetails(rs.getLong("id"), rs.getString("sender"),
+            AbstractNotification.create(rs.getString("type"), rs.getString("title"),
+                rs.getString("message")),
             rs.getTimestamp("read_at") != null, rs.getObject("created_at", LocalDateTime.class)), id,
         userId).stream().findFirst();
   }
@@ -98,7 +100,7 @@ public class JdbcNotificationRepository implements NotificationRepository {
   }
 
   @Override
-  public long create(long actorId, NotificationContent content, String targetType,
+  public long create(long actorId, AbstractNotification notification, String targetType,
       String targetValue, Set<Long> recipients) {
     KeyHolder key = new GeneratedKeyHolder();
     jdbc.update(connection -> {
@@ -106,9 +108,9 @@ public class JdbcNotificationRepository implements NotificationRepository {
           "INSERT INTO notification (created_by,title,message,type) VALUES (?,?,?,?)",
           new String[]{"id"});
       statement.setLong(1, actorId);
-      statement.setString(2, content.title());
-      statement.setString(3, content.message());
-      statement.setString(4, content.type());
+      statement.setString(2, notification.title());
+      statement.setString(3, notification.message());
+      statement.setString(4, notification.getType());
       return statement;
     }, key);
     Number id = key.getKey();
@@ -168,10 +170,6 @@ public class JdbcNotificationRepository implements NotificationRepository {
 
   private Set<Long> ids(String sql, Object... args) {
     return new LinkedHashSet<>(jdbc.query(sql, (rs, row) -> rs.getLong(1), args));
-  }
-
-  private String preview(String value) {
-    return value.length() > 120 ? value.substring(0, 120) + "…" : value;
   }
 
   private String required(String value, String message) {

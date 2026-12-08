@@ -52,13 +52,11 @@
         sessionStorage.removeItem(key);
       }
     } catch (_ignored) {
-      // El formulario sigue funcionando cuando el almacenamiento no está disponible.
     }
     form.addEventListener("submit", () => {
       try {
         sessionStorage.setItem(key, JSON.stringify(valuesFrom(form)));
       } catch (_ignored) {
-        // El envío normal al servidor no depende del almacenamiento temporal.
       }
     });
   });
@@ -71,7 +69,6 @@
       }
     }
   } catch (_ignored) {
-    // No hay nada que limpiar si el navegador bloquea el almacenamiento.
   }
 
   document.querySelectorAll('input[type="password"]').forEach((input, index) => {

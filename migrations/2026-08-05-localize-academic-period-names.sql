@@ -1,5 +1,3 @@
--- Localizes the user-facing names of existing academic periods.
--- Period codes, dates, IDs, and foreign-key relationships stay unchanged.
 START TRANSACTION;
 
 UPDATE academic_period

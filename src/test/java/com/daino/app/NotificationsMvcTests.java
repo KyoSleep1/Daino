@@ -64,6 +64,8 @@ class NotificationsMvcTests {
     create("Aviso para profesores", "role", "roleValue", "TEACHER");
     Long roleId = jdbc.queryForObject(
         "SELECT id FROM notification WHERE title='Aviso para profesores'", Long.class);
+    org.assertj.core.api.Assertions.assertThat(jdbc.queryForObject(
+        "SELECT type FROM notification WHERE id=?", String.class, roleId)).isEqualTo("academic");
     org.assertj.core.api.Assertions.assertThat(
         jdbc.queryForObject("SELECT COUNT(*) FROM notification_recipient WHERE notification_id=?",
             Long.class, roleId)).isEqualTo(1L);
@@ -92,10 +94,39 @@ class NotificationsMvcTests {
   }
 
   @Test
+  void notificationFormAndDetailsUseTheRequestedTypesAndSpanishLabels() throws Exception {
+    mockMvc.perform(
+            get("/notifications/new").with(user("admin@upsin.edu.mx").roles("ADMIN")))
+        .andExpect(status().isOk())
+        .andExpect(content().string(containsString("value=\"urgent\">Urgente")))
+        .andExpect(content().string(
+            containsString("value=\"general\" selected=\"selected\">Normal")))
+        .andExpect(content().string(containsString("value=\"academic\">Avisos")));
+
+    mockMvc.perform(
+            post("/admin/notifications").with(csrf())
+                .with(user("admin@upsin.edu.mx").roles("ADMIN"))
+                .param("title", "Aviso urgente visual")
+                .param("message", "Mensaje urgente de prueba")
+                .param("type", "urgent").param("targetType", "user").param("userId", "3"))
+        .andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/notifications"));
+    Long id = jdbc.queryForObject(
+        "SELECT id FROM notification WHERE title='Aviso urgente visual'", Long.class);
+
+    mockMvc.perform(
+            get("/notifications/{id}", id)
+                .with(user("2023500378@upsin.edu.mx").roles("STUDENT")))
+        .andExpect(status().isOk())
+        .andExpect(content().string(containsString("Urgente")));
+    org.assertj.core.api.Assertions.assertThat(jdbc.queryForObject(
+        "SELECT type FROM notification WHERE id=?", String.class, id)).isEqualTo("urgent");
+  }
+
+  @Test
   void teachersCanPublishToEveryoneOrOnlyTheirAssignedGroups() throws Exception {
     mockMvc.perform(post("/notifications").with(csrf())
             .with(user("luis.garcia@upsin.edu.mx").roles("TEACHER"))
-            .param("title", "Aviso general del profesor")
+            .param("title", "Aviso normal del profesor")
             .param("message", "Mensaje dirigido a toda la comunidad")
             .param("type", "general").param("targetType", "all"))
         .andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/notifications"));

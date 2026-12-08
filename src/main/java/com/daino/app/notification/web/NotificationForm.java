@@ -13,7 +13,7 @@ public class NotificationForm {
   private String message = "";
   @NotBlank(message = "Selecciona el tipo.")
   @Size(max = 35)
-  private String type = "academic";
+  private String type = "general";
   @NotBlank(message = "Selecciona el tipo de destinatario.")
   private String targetType = "all";
   private String roleValue = "STUDENT";

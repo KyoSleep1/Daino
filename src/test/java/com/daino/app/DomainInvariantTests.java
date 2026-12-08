@@ -7,6 +7,10 @@ import com.daino.app.shared.domain.DomainValidationException;
 import com.daino.app.academic.domain.catalog.GroupGenerationPolicy;
 import com.daino.app.academic.domain.subject.Subject;
 import com.daino.app.academic.domain.subject.SubjectCode;
+import com.daino.app.notification.domain.AbstractNotification;
+import com.daino.app.notification.domain.NewsNotification;
+import com.daino.app.notification.domain.NormalNotification;
+import com.daino.app.notification.domain.UrgentNotification;
 import com.daino.app.user.domain.identity.FullName;
 import com.daino.app.user.domain.identity.InstitutionalEmail;
 import com.daino.app.user.domain.account.Student;
@@ -104,5 +108,30 @@ class DomainInvariantTests {
     assertThat(groups).hasSize(45);
     assertThat(groups).extracting(GroupGenerationPolicy.GroupCoordinates::label)
         .doesNotHaveDuplicates().contains("1-1", "9-5");
+  }
+
+  @Test
+  void notificationFactoryUsesTheRequestedTypeContractWithConcreteSubtypes() {
+    assertThat(AbstractNotification.create("academic", "Aviso", "Contenido"))
+        .isInstanceOf(NewsNotification.class)
+        .extracting(AbstractNotification::getType).isEqualTo("academic");
+    assertThat(AbstractNotification.create("general", "Aviso", "Contenido"))
+        .isInstanceOf(NormalNotification.class)
+        .extracting(AbstractNotification::getType).isEqualTo("general");
+    assertThat(AbstractNotification.create("urgent", "Aviso", "Contenido"))
+        .isInstanceOf(UrgentNotification.class)
+        .extracting(AbstractNotification::getType).isEqualTo("urgent");
+  }
+
+  @Test
+  void notificationModelProtectsContentAndRejectsUnknownTypes() {
+    AbstractNotification notification = new UrgentNotification("  Aviso urgente  ",
+        "  Contenido importante  ");
+
+    assertThat(notification.title()).isEqualTo("Aviso urgente");
+    assertThat(notification.message()).isEqualTo("Contenido importante");
+    assertThatThrownBy(() -> AbstractNotification.create("news", "Aviso", "Contenido"))
+        .isInstanceOf(DomainValidationException.class)
+        .hasMessageContaining("tipo de notificación");
   }
 }

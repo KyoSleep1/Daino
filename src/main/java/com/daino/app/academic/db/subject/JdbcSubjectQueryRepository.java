@@ -107,7 +107,6 @@ public class JdbcSubjectQueryRepository implements SubjectQueryRepository {
                               (SELECT active_group_id FROM student_profile WHERE user_id = :userId))
           """);
       case ADMIN -> {
-        // Administrators already have access to the complete catalog.
       }
     }
   }

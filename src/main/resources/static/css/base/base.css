@@ -1,7 +1,3 @@
-/* ============================================================
-   Daino — Comunidad universitaria inteligente
-   Tokens
-   ============================================================ */
 :root {
   --primary-blue: #0A2D63;
   --primary-blue-dark: #071f45;
@@ -26,7 +22,6 @@
   --topbar-h: 68px;
   --ease: cubic-bezier(.4, 0, .2, 1);
 
-  /* Semantic tokens (light theme default) */
   --bg-app: var(--light-gray);
   --bg-surface: #ffffff;
   --bg-surface-2: var(--light-gray);
@@ -39,7 +34,6 @@
   --overlay-scrim: rgba(10, 45, 99, .55);
 }
 
-/* ---------- Dark theme ---------- */
 html[data-theme="dark"] {
   --bg-app: #0B1220;
   --bg-surface: #141C2E;
@@ -265,7 +259,6 @@ a:hover {
   }
 }
 
-/* Focus visibility */
 button:focus-visible, input:focus-visible, a:focus-visible, [tabindex]:focus-visible {
   outline: 3px solid var(--secondary-blue);
   outline-offset: 2px;

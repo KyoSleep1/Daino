@@ -1,6 +1,3 @@
--- Adds Spanish accents and natural capitalization to seeded academic catalog data.
--- IDs and foreign-key relationships stay unchanged.
--- `WHERE id IN (...)` keeps MySQL safe-update mode happy in MySQL Workbench.
 START TRANSACTION;
 
 UPDATE faculty

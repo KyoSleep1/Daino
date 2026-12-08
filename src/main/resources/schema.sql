@@ -653,7 +653,7 @@ CREATE TABLE IF NOT EXISTS password_recovery_request
 ) ON DELETE CASCADE
     );
 
-CREATE INDEX IF NOT EXISTS ix_password_recovery_user_created
+CREATE INDEX ix_password_recovery_user_created
     ON password_recovery_request(user_id, created_at);
 
 CREATE TABLE IF NOT EXISTS user_note

@@ -15,7 +15,7 @@
   </div>
   <article class="card notification-detail">
     <div class="entity-tags"><span class="badge badge-blue"
-                                   th:text="${notification.type == 'academic' ? 'Académico' : (notification.type == 'urgent' ? 'Urgente' : 'General')}">Tipo</span>
+                                   th:text="${notification.type == 'urgent' ? 'Urgente' : (notification.type == 'academic' ? 'Avisos' : 'Normal')}">Tipo</span>
       <time th:text="${#temporals.format(notification.createdAt,'dd/MM/yyyy HH:mm')}">Fecha</time>
     </div>
     <p class="notification-message" th:text="${notification.message}">Mensaje</p></article>

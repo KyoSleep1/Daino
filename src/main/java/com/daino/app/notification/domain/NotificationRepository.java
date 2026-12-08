@@ -1,6 +1,5 @@
 package com.daino.app.notification.domain;
 
-import com.daino.app.notification.domain.NotificationContent;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -20,7 +19,7 @@ public interface NotificationRepository {
 
   Set<Long> resolveRecipients(String targetType, String targetValue);
 
-  long create(long actorId, NotificationContent content, String targetType, String targetValue,
+  long create(long actorId, AbstractNotification notification, String targetType, String targetValue,
       Set<Long> recipients);
 
   List<RecipientOption> users();
@@ -31,8 +30,20 @@ public interface NotificationRepository {
 
   boolean isGroupAssignedToTeacher(long groupId, long teacherId);
 
-  record NotificationItem(long id, String type, String sender, String title, String preview,
+  record NotificationItem(long id, String sender, AbstractNotification notification,
                           boolean read, LocalDateTime createdAt) {
+
+    public String type() {
+      return notification.getType();
+    }
+
+    public String title() {
+      return notification.title();
+    }
+
+    public String preview() {
+      return notification.preview();
+    }
 
   }
 
@@ -43,8 +54,20 @@ public interface NotificationRepository {
     }
   }
 
-  record NotificationDetails(long id, String type, String sender, String title, String message,
+  record NotificationDetails(long id, String sender, AbstractNotification notification,
                              boolean read, LocalDateTime createdAt) {
+
+    public String type() {
+      return notification.getType();
+    }
+
+    public String title() {
+      return notification.title();
+    }
+
+    public String message() {
+      return notification.message();
+    }
 
   }
 

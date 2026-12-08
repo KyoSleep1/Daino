@@ -1,8 +1,4 @@
-/* ============================================================
-   RESPONSIVE LAYOUTS
-   ============================================================ */
 
-/* Tablet and smaller: turn the fixed sidebar into a drawer. */
 @media (max-width: 900px) {
   .sidebar {
     width: min(82vw, 300px);
@@ -35,7 +31,6 @@
   }
 }
 
-/* Phone layouts. */
 @media (max-width: 640px) {
   :root {
     --topbar-h: 64px;
@@ -205,7 +200,6 @@
     max-width: none;
   }
 
-  /* A 16px control font prevents iOS from zooming on input focus. */
   .field input,
   .field select,
   .field textarea,
@@ -216,7 +210,6 @@
   }
 }
 
-/* Compact handsets. */
 @media (max-width: 520px) {
   .topbar-search {
     display: none;
@@ -335,7 +328,6 @@
   }
 }
 
-/* Small or landscape phones need the complete authentication card to scroll. */
 @media (max-width: 520px) and (max-height: 740px) {
   .auth-wrap {
     align-items: flex-start;
